@@ -767,7 +767,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             <span>이전</span>
           </button>
           <div>
-            <span>COMCBT PAGE</span>
+            <span>페이지</span>
             <strong>
               {session.page + 1}
               {' / '}

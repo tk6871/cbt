@@ -4,6 +4,7 @@ import {loadApiBank} from './serviceApi';
 import type { Catalog, CurriculumScope, Question, QuestionItem, Round } from './types';
 import { reviewedHansolHotspots } from './reviewedHansolHotspots';
 import {prepareEnergyQuestions} from './energyQuestionLayout';
+import {pastExamTitle} from './examDisplayText';
 export {withReviewedEnergyChoices} from './energyQuestionLayout';
 
 const primaryKeys = [
@@ -46,6 +47,7 @@ function prepareCatalog(source: Catalog, hvac?: PrepareHvacQuestion, energyQuest
     ? new Map<string, Question>((window.CBT_DATA_ENERGY?.rounds||[]).flatMap(r=>r.questions.map(q=>[`${r.id}:${q.number}`,q] as const))) : undefined;
   const rounds = (source.rounds || []).map((round) => ({
     ...round,
+    title: pastExamTitle(round.title),
     qualificationKey: source.key,
     qualification: round.qualification || source.name,
     shortQualification: round.shortQualification || source.shortName || source.name,
@@ -84,7 +86,7 @@ function loadBankFile(file: string): Promise<void> {
       const script = document.createElement('script');
       // Use the same URL as the bootstrap for the initially selected bank so a
       // range first opened on the mobile home can also be reopened offline.
-      const version = '842';
+      const version = '844';
       script.src = new URL(`data/${file}.js?v=${version}`, document.baseURI).href;
       script.onload = () => hasBank() ? resolve() : reject(new Error('문제 자료를 읽지 못했습니다.'));
       script.onerror = () => { script.remove(); reject(new Error('문제 자료에 연결하지 못했습니다.')); };

@@ -140,7 +140,7 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
       <section className="feature-layout-lab settings-feature-guide">
         <header>
           <div>
-            <span>기록 보호·해설 출처</span>
+            <span>기록 보호</span>
             <h2>서버 저장 단계와 다른 풀이 복구</h2>
           </div>
           <p>
@@ -148,10 +148,6 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
             다른 풀이 사본은 이 브라우저에 최근 100건까지 보관하며 필요한 풀이만 골라 복구할 수 있습니다.
           </p>
         </header>
-        <p>
-          해설 아래 출처 표시를 펼치면 COMCBT 이용자 해설, 기존 문항 연결, 학습용 작성·AI 보강 여부를
-          확인합니다. 출처 표시는 사실 검증 완료를 뜻하지 않습니다.
-        </p>
         <button
           type="button"
           onClick={() => {
@@ -192,7 +188,7 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
             <h2>시험 직전 공조 도구</h2>
           </div>
           <p>
-            이번 버전의 쉬운 계산 암기장, 즐겨찾기 문제 모아보기와 COMCBT 제출 동선을 바로 체험할 수 있습니다.
+            쉬운 계산 암기장, 즐겨찾기 문제 모아보기와 고밀도 CBT에서 시험을 제출하는 방법을 체험할 수 있습니다.
           </p>
         </header>
         <div>
@@ -224,7 +220,7 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
             }}
             className={normalizeClass([{ active: solveLayoutMode === 'comcbt' }])}
           >
-            <b>COM</b>
+            <b>2열</b>
             <strong>제출 버튼 체험</strong>
             <span>학습 결과 · 시험 제출을 하단에서 바로</span>
           </button>
@@ -511,8 +507,8 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
             }}
             className={normalizeClass([{ active: solveLayoutMode === 'comcbt' }])}
           >
-            <b>COM</b>
-            <strong>COMCBT 모드</strong>
+            <b>2열</b>
+            <strong>고밀도 CBT</strong>
             <span>고밀도 2열 · 고정 OMR · 빠른 이동</span>
           </button>
           <button
@@ -528,7 +524,7 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
           </button>
         </div>
         <footer>
-          <strong>COMCBT 전용 키보드</strong>
+          <strong>고밀도 CBT 단축키</strong>
           <span>1~4 답 선택 · ←/→ 이동 · K 킵 · B 북마크 · E 해설</span>
         </footer>
       </section>

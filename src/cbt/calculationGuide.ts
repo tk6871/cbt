@@ -1,4 +1,5 @@
 import type { QuestionItem } from './types';
+import {studyExplanationText} from './examDisplayText';
 
 export type CalculationGuide = {
   goal: string;
@@ -29,10 +30,10 @@ export function comcbtCalculationExplanation(item: QuestionItem): string {
   if (['book-verified-correction','book-original-reviewed'].includes(item.question.explanationProvenance||'')) return '';
   const raw = item.question.explanation || item.question.explanationHtml || '';
   const supplement = raw.split('[COMCBT 동일 문제 추가 해설]')[1];
-  if (supplement) return plainText(supplement.replace(/\[해설작성자[^\]]*\]/g, ' '));
+  if (supplement) return plainText(studyExplanationText(supplement));
   const provenance = item.question.explanationProvenance || '';
   if (!/(?:^|\.)comcbt\.com(?:\/|$)/i.test(item.question.source || '') || /local-|ai-reference|beginner-authored/i.test(provenance)) return '';
-  return plainText(raw.replace(/\[해설작성자[^\]]*\]/g, ' '));
+  return plainText(studyExplanationText(raw));
 }
 
 function numericTokens(value: string): string[] {
@@ -81,10 +82,10 @@ function comcbtEquationGuide(item: QuestionItem, explanation: string): Pick<Calc
     && answerNumbers.some((number) => line.replace(/,/g, '').includes(number))
     && numericTokens(line).length >= 2);
   return {
-    formula: `COMCBT 풀이식: ${formula}`,
+    formula,
     reason: nativeComcbt
-      ? '이 문제의 COMCBT 원문 해설에서 계산식을 확인해 그대로 기준으로 삼았습니다.'
-      : '동일 문제의 COMCBT 추가 해설에 계산식과 정답값이 함께 확인되어 이 식을 기준으로 정리했습니다.',
+      ? '계산식의 기호를 문제에 주어진 값에 대응해 보세요.'
+      : '계산식을 적용해 보기의 정답값과 일치하는지 확인하세요.',
     symbols: '식에 나온 기호와 숫자는 문제 조건을 같은 순서로 대응해 확인하세요.',
     substitution,
     unitTip: '',

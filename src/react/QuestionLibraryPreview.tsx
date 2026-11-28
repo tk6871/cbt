@@ -3,6 +3,7 @@ import { assetReading, hasPrintedInline, printedQuestion, replacePrintedInline }
 import { problemImage, problemImageHtml } from '../cbt/problemImages';
 import type { QuestionItem } from '../cbt/types';
 import { usePrintedStudy } from './session/usePrintedStudy';
+import { removeExamProvider } from '../cbt/examDisplayText';
 import { useSourceTranscription } from './session/useSourceTranscription';
 import './session/transcription-figure.css';
 import './question-library-preview.css';
@@ -31,7 +32,7 @@ export default function QuestionLibraryPreview({
   const hasReading = Boolean(visible || entry?.question || hasPartReading);
   const stemHtml = visible?.stemHtml ?? (!entry?.question && hasPartReading && question.html
     ? replacePrintedInline(question.html) : undefined);
-  const sourceLabel = visible?.sourceLabel || (visible?.partial ? '원문 부분 판독' : undefined)
+  const sourceLabel = removeExamProvider(visible?.sourceLabel) || (visible?.partial ? '원문 부분 판독' : undefined)
     || (entry?.status === 'provisional' ? 'OCR 초안' : undefined);
   const image = print?.image || question.sourceImage;
   const imageClass = 'restored-image-' + (imageTheme || 'auto');

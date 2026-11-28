@@ -92,8 +92,7 @@ return <>
 <button type={"button"} onClick={loadCurrentScope}>{"다시 불러오기"}</button></p>) : null}
 {(qualificationLoadError) ? (<p role={"alert"}>{qualificationLoadError}</p>) : null}
 <div className={normalizeClass(["page-content", { 'mobile-book-navigation': resolvedDisplayMode === 'mobile' && view === 'rounds' && textbookPagesOpen }])}>{(selectedKey === 'maintenance-engineer' && !session) ? (<p role={"note"} className={"qualification-scope-notice"}>{"설비보전기사 수록 범위: 2006~2022년 공개 기출 27회차. 2022년 4과목과 이전 5과목을 구분합니다. 2025년부터 개편된 현행 과목과는 다르며, 최신 시험 준비 시 출제기준을 함께 확인하세요."}</p>) : null}
-{(selectedKey === 'safety-engineer' && !session) ? (<p role={"note"} className={"qualification-scope-notice"}>{"산업안전기사 2018~2022년 구 6과목 기출. 현행 모의시험이 아니며, 법령 문항의 답은 출제 당시 기준일 수 있습니다. "}
-<a href={"https://safetygwajang.com/?audience=jobseeker"} target={"_blank"} rel={"noopener noreferrer"}>{"회차 자료: 안전과장"}</a></p>) : null}
+{(selectedKey === 'safety-engineer' && !session) ? (<p role={"note"} className={"qualification-scope-notice"}>{"산업안전기사 2018~2022년 구 6과목 기출. 법령 문항의 답은 출제 당시 기준일 수 있습니다."}</p>) : null}
 {(showHydrationSkeleton) ? (<div aria-label={"학습 화면을 준비하는 중"} className={"dashboard-skeleton"}><i className={"skeleton-title"}/>
 <i />
 <i />

@@ -1,4 +1,5 @@
 import {assetReading} from '../../cbt/printedStudy';
+import {removeExamProvider} from '../../cbt/examDisplayText';
 import {SourceImageStage} from '../reader/SourceImageStage';
 import {questionSubject,subjectLabel} from '../../cbt/printedSubject';
 import {ExplanationReadingTools} from './ExplanationReadingTools';
@@ -96,6 +97,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
     verifiedHotspots,
   } = m;
   const { printAvailable, printText, sourcePhoto } = m;
+  const questionPage = removeExamProvider(item.question.sourcePage);
   const keyDifference = m.print?.printedAnswer && m.print.printedAnswer !== item.question.answer
     ? <p className="printed-key-note">인쇄 정답 {circles[m.print.printedAnswer-1]} · 앱 채점 {circles[item.question.answer-1]}</p> : null;
   const supplement = m.print?.learningSolution;
@@ -134,9 +136,9 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
           },
         ])}
       >
-        {presentation!=='book' && item.round.kind==='textbook-pages' && <small className="printed-subject">{item.question.sourcePage||item.round.title}</small>}
-        {item.round.id==='school-final-forklift' && <small className="printed-subject">{item.question.sourcePage || '수업 범위 기반 · 자체 예상문제'}</small>}
-        {item.round.id==='school-final-metal' && <small className="printed-subject">{item.question.sourcePage}</small>}
+        {presentation!=='book' && item.round.kind==='textbook-pages' && <small className="printed-subject">{questionPage||item.round.title}</small>}
+        {item.round.id==='school-final-forklift' && <small className="printed-subject">{questionPage || '수업 범위 기반 · 자체 예상문제'}</small>}
+        {item.round.id==='school-final-metal' && questionPage && <small className="printed-subject">{questionPage}</small>}
         {subjectStart && presentation !== 'book' ? (
           <div className="subject-divider" role="heading" aria-level={2}>
             <span>
@@ -187,8 +189,8 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 {item.question.sourceQualification}
               </span>
             ) : null}
-            {item.round.kind === 'school-midterm' ? (
-              <span className="source-chip school-source-chip">{item.question.sourcePage}</span>
+            {item.round.kind === 'school-midterm' && questionPage ? (
+              <span className="source-chip school-source-chip">{questionPage}</span>
             ) : null}
             {item.question.midtermOccurrences?.length ? (
               <details className="source-chip school-source-chip energy-occurrences">
@@ -337,7 +339,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
             <small>
               {printText || transcribedQuestion || (m.hasPartReading && m.showAssetReadings)
                 ? printText || m.hasPartReading || sourceTranscription?.status === 'reviewed'
-                  ? printText?.sourceLabel || (printText?.partial ? '원문 부분 판독' : '원문 대조 텍스트')
+                  ? removeExamProvider(printText?.sourceLabel) || (printText?.partial ? '원문 부분 판독' : '원문 대조 텍스트')
                   : 'OCR 임시 텍스트 · 오타 가능'
                 : '원문 이미지'}
             </small>
@@ -762,7 +764,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
               >
                 <summary>
                   <span>추가 해설</span>
-                  <strong>{section.label}</strong>
+                  {section.label && <strong>{section.label}</strong>}
                   <b>열기</b>
                 </summary>
 
@@ -963,7 +965,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                         >
                           <summary>
                             <span>추가 해설</span>
-                            <strong>{section.label}</strong>
+                            {section.label && <strong>{section.label}</strong>}
                             <b>열기</b>
                           </summary>
 

@@ -266,7 +266,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             className={solveLayoutMode === 'comcbt' ? 'active' : ''}
           >
             <strong>COM</strong>
-            <span>COMCBT 모드</span>
+            <span>고밀도 CBT</span>
             <small>선택형 · 고밀도 시험지형</small>
           </button>
           <button

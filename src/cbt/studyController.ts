@@ -4476,7 +4476,7 @@ function setSolveLayoutMode(mode: SolveLayoutMode): void {
   showToast(mode === 'combat'
     ? '컴뱃 CBT 다중 문제 HUD 화면으로 전환했습니다.'
     : mode === 'comcbt'
-      ? 'COMCBT형 고밀도 시험 화면으로 전환했습니다.'
+      ? '고밀도 CBT 화면으로 전환했습니다.'
       : '기존 v2.7 CBT 화면으로 돌아왔습니다.');
 }
 

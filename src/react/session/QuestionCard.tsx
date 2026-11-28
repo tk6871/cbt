@@ -5,6 +5,7 @@ import {equipmentLessons} from '../modelPreference';
 import {problemImage as choiceImage, problemImageHtml as choiceHtml} from '../../cbt/problemImages';
 import {hotspotStyle, unifiedAnswerHotspots} from '../../cbt/answerHotspotGeometry';
 import {assetReading, hasPrintedInline, printedQuestion, printedSolutionHtml, replacePrintedInline} from '../../cbt/printedStudy';
+import {studyExplanationText} from '../../cbt/examDisplayText';
 import {isImagePrimary} from '../../cbt/catalog';
 import {calculationGuideFor, commonCalculationNumberOrigins, isCalculationItem} from '../../cbt/calculationGuide';
 import {submitQuestionIssue, type QuestionIssueType} from '../../cbt/cloudSync';
@@ -219,23 +220,26 @@ function useQuestionCard(props:QuestionCardProps) {
   const explanationRaw = String(
     props.item.question.explanationHtml || props.item.question.explanation || '',
   );
-  const primaryExplanationText = readableText(explanationRaw
-    .split(/\n\n\[(?:COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설|정답·해설 대조 완료)\]\n/)[0]);
+  const primaryExplanationText = readableText(studyExplanationText(explanationRaw
+    .split(/\n\n\[(?:COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설|정답·해설 대조 완료)\]\n/)[0]));
   const legacyAdditionalExplanation = useMemo(() => {
-    const source = explanationRaw;
-    const matched = source.split(/\[(?:COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설)\]/)[1];
-    if (matched) return readableText(matched
-      .split(/\[정답·해설 대조 완료\]/)[0]
-      .replace(/\[해설작성자[^\]]*\]/g, ' '));
-    return '';
+    const match = /\[(COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설)\]([\s\S]*)/.exec(explanationRaw);
+    if (!match) return undefined;
+    const [, label, body] = match;
+    const text = readableText(studyExplanationText(body.split(/\[정답·해설 대조 완료\]/)[0]));
+    return text ? { label: label.includes('한솔') ? label : '', source: label, text } : undefined;
   }, [explanationRaw]);
   const additionalExplanationSections = useMemo(() => {
     if(props.finalBook&&props.item.question.bookCorrection)return [];
     const sections = [...(props.item.question.additionalExplanations || [])]
-      .map((entry) => ({ ...entry, text: readableText(entry.text) }))
+      .map((entry) => ({
+        ...entry,
+        label: entry.label.includes('한솔') ? entry.label : entry.label.includes('검토 교정') ? '검토 교정' : '',
+        text: readableText(studyExplanationText(entry.text)),
+      }))
       .filter((entry) => entry.text);
-    if (legacyAdditionalExplanation && !sections.some((entry) => entry.text === legacyAdditionalExplanation)) {
-      sections.push({ label: '추가 해설', source: '동일 문제 원문', text: legacyAdditionalExplanation });
+    if (legacyAdditionalExplanation && !sections.some((entry) => entry.text === legacyAdditionalExplanation.text)) {
+      sections.push(legacyAdditionalExplanation);
     }
     return sections;
   }, [props.item, props.finalBook, legacyAdditionalExplanation]);
