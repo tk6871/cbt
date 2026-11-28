@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {applyPrintedStudyErrata} from '../src/cbt/printedStudyErrata';
 import type {PrintedStudyData, PrintedStudyQuestion} from '../src/cbt/printedStudy';
-import errata from '../data/printed-study-errata-2026-11-29.json';
+import errata from '../data/printed-study-errata-2026-11-29.json' with { type: 'json' };
 import {chooseBookPage, switchTextbook} from './textbook-reader-test-helpers';
 
 const cases = [

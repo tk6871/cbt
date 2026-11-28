@@ -1,4 +1,4 @@
-import errata from '../../data/printed-study-errata-2026-11-29.json';
+import errata from '../../data/printed-study-errata-2026-11-29.json' with { type: 'json' };
 import type { PrintedStudyData, PrintedStudyQuestion } from './printedStudy';
 
 const bookErrata: Record<string, {answer: number; image: string; solutionHtml: string}> = errata;
