@@ -3,7 +3,7 @@
 declare const __CBT_BUILD_VERSION__: string;
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
-const CACHE = `unified-industrial-cbt-v${__CBT_BUILD_VERSION__}`;
+const CACHE = `unified-industrial-cbt-v${__CBT_BUILD_VERSION__}-errata-20261129`;
 const versionQuery = `v=${__CBT_BUILD_VERSION__}`;
 const CORE = [
   './', './index.html', './jewelry.html', './next.html', './recovery.html', './manifest.webmanifest', './jewelry.webmanifest',

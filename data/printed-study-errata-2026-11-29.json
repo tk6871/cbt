@@ -1,0 +1,27 @@
+{
+  "book-study::energy::415::24::energy-book-earlier-2020-1·2통합:24": {
+    "answer": 1,
+    "image": "assets/problem-webp90/16d05bc43daaf58ad72634c664a93484.webp",
+    "solutionHtml": "힘의 단위<br>• 뉴턴(N): 질량 1 kg의 물체에 1 m/s²의 가속도를 일으키는 힘이다. 힘은 질량 × 가속도이므로 1 N = 1 kg × 1 m/s²이다.<br>• 다인(dyn): 질량 1 g의 물체에 1 cm/s²의 가속도를 일으키는 힘이다.<br>• 킬로그램힘(kgf): 질량 1 kg인 물체가 표준 중력가속도(약 9.8 m/s²)에서 받는 무게다.<p>학습용 정정: 스캔에서 흐린 지수 두 곳은 가속도의 정의에 따라 m/s²로 바로잡았다. 인쇄 원본은 그대로 보존했다.</p>"
+  },
+  "book-study::energy::459::8::energy-industrial-restored-2021-2:8": {
+    "answer": 4,
+    "image": "assets/problem-webp90/6e0c9d29fb4705dcf0107e1e6e82dddb.webp",
+    "solutionHtml": "정압비열 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub></mrow><annotation encoding=\"application/x-tex\">C_p</annotation></semantics></math></span>는 압력을 일정하게, 정적비열 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mi>v</mi></msub></mrow><annotation encoding=\"application/x-tex\">C_v</annotation></semantics></math></span>는 부피를 일정하게 유지할 때의 비열이다. 이상기체는 같은 온도만큼 올릴 때 정압 과정에서 팽창하는 데도 에너지를 쓰므로 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub><mo>&gt;</mo><msub><mi>C</mi><mi>v</mi></msub></mrow><annotation encoding=\"application/x-tex\">C_p&gt;C_v</annotation></semantics></math></span>이다. 단위 질량 기준으로 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub><mo>−</mo><msub><mi>C</mi><mi>v</mi></msub><mo>=</mo><mi>R</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">C_p-C_v=R&gt;0</annotation></semantics></math></span>이다. 따라서 정압비열이 정적비열보다 작을 수도 있다는 ④가 틀리다.<p>학습용 정정: 첫 줄의 흐린 첨자는 해설 둘째 줄의 비와 표준 표기를 대조해 정적비열 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mi>v</mi></msub></mrow><annotation encoding=\"application/x-tex\">C_v</annotation></semantics></math></span>로 바로잡았다.</p>"
+  },
+  "book-study::hansol::5-71::40::hvac-hansol-2024-3:40": {
+    "answer": 1,
+    "image": "https://bjwimcjatdcxjcuxikui.supabase.co/storage/v1/object/public/study-assets/media/21cd713bb288b596b7da9b82ad18a2906abe3bc66c9f0d6f32abdd2bd37a3fa8.webp",
+    "solutionHtml": "비공비 혼합냉매는 액체와 증기의 조성이 다를 수 있다. 증기 쪽만 취하면 조성이 달라질 수 있으므로 액체 상태로 취해 충전한다. 보기 중 해당하는 것은 ① R-401A다.<p>학습용 정정: 하단 정답표에 40번이 없지만, 냉매의 종류와 보기 순서를 직접 대조하면 ① R-401A다.</p>"
+  },
+  "book-study::hansol::5-104::33::hvac-hansol-2025-3:33": {
+    "answer": 4,
+    "image": "https://bjwimcjatdcxjcuxikui.supabase.co/storage/v1/object/public/study-assets/media/ba8c52bcf073f7e62aa5bae72a7cd69de266e9b91d9ee2912901c9cde9337f5b.webp",
+    "solutionHtml": "염화나트륨·염화마그네슘·염화칼슘은 무기염이다. 그 수용액은 무기질 브라인으로 분류한다. 에틸렌글리콜은 유기 화합물이므로 ④가 무기질 브라인이 아니다.<p>학습용 정정: 하단 정답표에는 33번이 없다. 지문과 인쇄 해설의 브라인 분류에서 ④를 확인했다.</p>"
+  },
+  "hansol-direct-5-104-1": {
+    "answer": 3,
+    "image": "assets/hvac-hansol-book/appendix/5-104-34.webp",
+    "solutionHtml": "(1) 열효율 <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mi>η</mi><mo>=</mo><mfrac><mtext>유효열</mtext><mtext>공급열</mtext></mfrac><mo>=</mo><mfrac><mi>W</mi><msub><mi>Q</mi><mn>1</mn></msub></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>T</mi><mn>2</mn></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac></mstyle></mrow><annotation encoding=\"application/x-tex\">\\displaystyle \\eta=\\frac{\\text{유효열}}{\\text{공급열}}=\\frac{W}{Q_1}=1-\\frac{T_2}{T_1}</annotation></semantics></math></span><br><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mi>η</mi><mo>=</mo><mfrac><mn>790</mn><mrow><mn>4.2</mn><mo>×</mo><msup><mn>10</mn><mn>3</mn></msup></mrow></mfrac><mo>=</mo><mn>0.188</mn></mstyle></mrow><annotation encoding=\"application/x-tex\">\\displaystyle \\eta=\\frac{790}{4.2\\times10^3}=0.188</annotation></semantics></math></span><br>(2) <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mn>273</mn><mo>+</mo><mn>300</mn><mo stretchy=\"false\">)</mo><mo>×</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mn>0.188</mn><mo stretchy=\"false\">)</mo><mo>≒</mo><mn>465</mn><mtext> </mtext><mo stretchy=\"false\">[</mo><mi mathvariant=\"normal\">K</mi><mo stretchy=\"false\">]</mo></mrow><annotation encoding=\"application/x-tex\">T_2=T_1(1-\\eta)=(273+300)\\times(1-0.188)\\fallingdotseq465\\,[\\mathrm{K}]</annotation></semantics></math></span><br><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>=</mo><mn>192</mn><msup><mrow></mrow><mo>∘</mo></msup><mi mathvariant=\"normal\">C</mi></mrow><annotation encoding=\"application/x-tex\">=192{}^\\circ\\mathrm{C}</annotation></semantics></math></span><p>학습용 정정: 하단 정답표에는 34번에 ④와 ③이 함께 찍혀 있다. 카르노식의 두 결과와 일치하는 보기는 ③이다.</p>"
+  }
+}

@@ -1,6 +1,7 @@
 import {useEffect, useSyncExternalStore} from 'react';
 import {fetchJson} from '../../cbt/fetchJson';
 import type {PrintedStudyData} from '../../cbt/printedStudy';
+import {applyPrintedStudyErrata} from '../../cbt/printedStudyErrata';
 
 type Groups<T> = [string[], T][];
 type Archive = {
@@ -45,9 +46,9 @@ async function load(retry = true) {
       integrity: meta.dataset.integrity,
       credentials: 'omit',
     });
-    window.CBT_PRINTED_STUDY = {
+    window.CBT_PRINTED_STUDY = applyPrintedStudyErrata({
       books: expand(archive.books), assets: expand(archive.assets), placements: archive.placements,
-    };
+    });
     clearRetry();
     for (const listener of listeners) listener();
   } catch {
