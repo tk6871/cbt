@@ -100,7 +100,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
   const questionPage = removeExamProvider(item.question.sourcePage);
   const keyDifference = m.print?.printedAnswer && m.print.printedAnswer !== item.question.answer
     ? <p className="printed-key-note">인쇄 정답 {circles[m.print.printedAnswer-1]} · 앱 채점 {circles[item.question.answer-1]}</p> : null;
-  const supplement = m.print?.learningSolution;
+  const {supplement} = m;
   const learningSolution = supplement && <section className="printed-study">
     <strong>{supplement.label}</strong>
     <div dangerouslySetInnerHTML={{__html:problemImageHtml(supplement.html)}} />

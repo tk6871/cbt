@@ -4,6 +4,7 @@
   changelog.entries = changelog.entries || [];
 
   const entries = [
+    {version:'6.7.8',scope:'industrial',date:'2026.11.29',title:'산업안전기사 해설 512문항 추가',summary:'지문·보기·정답이 일치한 문제의 검수 해설을 연결했습니다.',changes:['학습에서 정답을 확인하면 512문항의 해설을 읽을 수 있습니다.']},
     {version:'6.7.7',scope:'industrial',date:'2026.11.29',title:'기출 문제 표시와 교재 풀이 정리',summary:'기출 회차에 연도·회차와 기출 문제를 표시합니다.',changes:['기출 회차, 풀이, 미리보기의 출처 이름을 정리했습니다. 한솔 교재 이름은 유지합니다.','한솔 65문항에 검수한 지문·보기·해설과 교재 사진을 표시합니다.']},
     {version:'6.7.6',scope:'industrial',date:'2026.11.27',title:'기말고사 풀이와 학습 화면 정리',summary:'주관식 기말고사는 한 문제씩 쓰고 예시 답안을 확인할 수 있습니다.',
       changes:['공조·에너지 기말고사와 교재의 문제 자료 요청을 보완했습니다.','기말고사의 빙하 배경을 주요 학습 화면에 적용했습니다.','이전 시험 바로가기를 제거하고 모바일 3D 해설 설정을 다른 항목과 동일한 형식으로 표시합니다.']},
@@ -3284,8 +3285,8 @@
       changelog.entries.unshift(entry);
     }
   });
-  changelog.versions.industrial = '6.7.7';
+  changelog.versions.industrial = '6.7.8';
   changelog.versions.jewelry = '4.0.1';
-  changelog.currentVersion = '6.7.7';
+  changelog.currentVersion = '6.7.8';
   window.CBT_CHANGELOG = changelog;
 })();

@@ -16,6 +16,8 @@ export type AnswerHotspot = AnswerHotspotSegment & {
   segments?: AnswerHotspotSegment[];
 };
 
+export type LearningSolution = {label: string; html: string; source?: string; url?: string};
+
 export type Question = {
   number: number;
   text?: string;
@@ -30,7 +32,7 @@ export type Question = {
     figures?: string[];
     choiceFigures?: string[][];
     solutionHtml?: string;
-    learningSolution?: {label: string; html: string; source: string; url?: string};
+    learningSolution?: LearningSolution;
     solutionImage?: string;
     solutionPages?: string[];
     answerKey?: number;

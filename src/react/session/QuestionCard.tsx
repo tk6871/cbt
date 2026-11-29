@@ -6,6 +6,7 @@ import {problemImage as choiceImage, problemImageHtml as choiceHtml} from '../..
 import {hotspotStyle, unifiedAnswerHotspots} from '../../cbt/answerHotspotGeometry';
 import {assetReading, hasPrintedInline, printedQuestion, printedSolutionHtml, replacePrintedInline} from '../../cbt/printedStudy';
 import {studyExplanationText} from '../../cbt/examDisplayText';
+import {coolingBookFingerprint} from '../../cbt/questionFingerprint';
 import {isImagePrimary} from '../../cbt/catalog';
 import {calculationGuideFor, commonCalculationNumberOrigins, isCalculationItem} from '../../cbt/calculationGuide';
 import {submitQuestionIssue, type QuestionIssueType} from '../../cbt/cloudSync';
@@ -222,6 +223,12 @@ function useQuestionCard(props:QuestionCardProps) {
   );
   const primaryExplanationText = readableText(studyExplanationText(explanationRaw
     .split(/\n\n\[(?:COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설|정답·해설 대조 완료)\]\n/)[0]));
+  const question = props.item.question;
+  const candidate = study?.solutions?.[props.item.id];
+  const bankSolution = candidate?.answerKey === question.answer && !explanationRaw.trim() && !printedSolution &&
+    !question.explanationFormula && !question.explanationImages?.length && !question.additionalExplanations?.length &&
+    candidate.fingerprint === coolingBookFingerprint(question) ? candidate : undefined;
+  const supplement = print?.learningSolution || bankSolution;
   const legacyAdditionalExplanation = useMemo(() => {
     const match = /\[(COMCBT 동일 문제 추가 해설|한솔아카데미 동일 문제 보충 해설)\]([\s\S]*)/.exec(explanationRaw);
     if (!match) return undefined;
@@ -354,7 +361,7 @@ function useQuestionCard(props:QuestionCardProps) {
   function keepExplanation() {
     stopExplanationAutoClose();
     pinSolution?.({ id:props.item.id, number:props.item.question.number,round:props.item.round.title,
-      text:[printedSolution !== undefined ? readableText(printedSolution) : primaryExplanationText,print?.learningSolution && readableText(print.learningSolution.html),...additionalExplanationSections.map(entry=>entry.text)].filter(Boolean).join('\n\n'),
+      text:[printedSolution !== undefined ? readableText(printedSolution) : primaryExplanationText,supplement && readableText(supplement.html),...additionalExplanationSections.map(entry=>entry.text)].filter(Boolean).join('\n\n'),
       images:(printedSolution !== undefined && print?.solutionImage ? [print.solutionImage] : props.item.question.explanationImages||[]).map(choiceImage).filter((src):src is string=>Boolean(src)) });
     closeInlineExplanation();
     closeCompactExplanation();
@@ -534,7 +541,7 @@ function useQuestionCard(props:QuestionCardProps) {
     inlineCompactExplanation, issueReportDetails, issueReportError,
     issueReportOpen, issueReportSending, issueReportSubmitted,
     issueReportTypes, issueTypeOptions, keepExplanation,
-    modelLesson, pinSolution, primaryExplanationText,
+    modelLesson, pinSolution, primaryExplanationText, supplement,
     showAssetReadings, hasPartReading, displayMode, printedSolution, print, printAvailable, printText, sourcePhoto, primaryImage, reactChoices, reopenExplanation,
     restoredImageClass, restoredQuestion, selectedAnswerState,
     selectedAreaHighlightStyles, selectedMarkerStyle, sendIssueReport,

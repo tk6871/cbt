@@ -8,6 +8,7 @@ type Archive = {
   books: Groups<PrintedStudyData['books'][string]>;
   assets: Groups<PrintedStudyData['assets'][string]>;
   placements: PrintedStudyData['placements'];
+  solutions?: PrintedStudyData['solutions'];
 };
 
 const listeners = new Set<() => void>();
@@ -47,7 +48,7 @@ async function load(retry = true) {
       credentials: 'omit',
     });
     window.CBT_PRINTED_STUDY = applyPrintedStudyErrata({
-      books: expand(archive.books), assets: expand(archive.assets), placements: archive.placements,
+      books: expand(archive.books), assets: expand(archive.assets), placements: archive.placements, solutions: archive.solutions,
     });
     clearRetry();
     for (const listener of listeners) listener();
