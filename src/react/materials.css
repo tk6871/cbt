@@ -209,7 +209,7 @@
 }
 .learn-topbar .session-leading button { min-width: 44px; min-height: 44px; }
 @media (max-width: 820px), (pointer: coarse) {
-  .question-card .question-head > button, .question-card .choice-grid button.choice-button,
+  .question-card .choice-grid button.choice-button,
   .learn-topbar .session-status-strip > button {
     min-width: 44px; min-height: 44px;
   }

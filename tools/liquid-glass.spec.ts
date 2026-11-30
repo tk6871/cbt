@@ -122,10 +122,11 @@ for (const theme of ['simpsons','sunjae'] as const) {
         expect(new Set(boxes.map(b=>b.x)).size).toBe(1);
         expect(boxes[0]!.width).toBeGreaterThan(w*.85);
         for(const b of await card.locator('.question-utilities button').all()){
-          const size=await b.evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight,face:el.querySelector<HTMLElement>('.utility-face')!.offsetHeight}));
-          expect(size.height).toBeGreaterThanOrEqual(44);expect(size.width).toBeGreaterThanOrEqual(44);
-          expect(size.face).toBe(26);
+          const size=await b.evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
+          expect(size.height).toBe(44);expect(size.width).toBeGreaterThanOrEqual(44);
         }
+        const fonts=await card.locator('.question-utilities button').evaluateAll(es=>es.map(e=>getComputedStyle(e).font));
+        expect(new Set(fonts).size).toBe(1);
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(w+1);
       }
     }

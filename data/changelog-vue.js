@@ -4,6 +4,7 @@
   changelog.entries = changelog.entries || [];
 
   const entries = [
+    {version:'6.7.10',scope:'industrial',date:'2026.11.30',title:'풀이 버튼 크기와 글꼴 통일',summary:'모든 종목의 풀이 도구를 같은 높이와 글자 스타일로 표시합니다.',changes:['AI 질문, 집중 보기, 저장, 킵과 신고의 버튼을 맞췄습니다.','상단 도구와 페이지 이동 버튼도 공통 글자 스타일을 사용합니다.']},
     {version:'6.7.9',scope:'industrial',date:'2026.11.30',title:'한솔 공조 교재 447개 추가',summary:'교재 쪽번호에서 객관식 276문항과 예제 171개를 열 수 있습니다.',changes:['지문과 보기, 인쇄 해설을 텍스트와 수식으로 표시합니다.','선도·회로도·그림 보기는 원래 도해를 표시합니다.']},
     {version:'6.7.8',scope:'industrial',date:'2026.11.29',title:'산업안전기사 해설 512문항 추가',summary:'지문·보기·정답이 일치한 문제의 검수 해설을 연결했습니다.',changes:['학습에서 정답을 확인하면 512문항의 해설을 읽을 수 있습니다.']},
     {version:'6.7.7',scope:'industrial',date:'2026.11.29',title:'기출 문제 표시와 교재 풀이 정리',summary:'기출 회차에 연도·회차와 기출 문제를 표시합니다.',changes:['기출 회차, 풀이, 미리보기의 출처 이름을 정리했습니다. 한솔 교재 이름은 유지합니다.','한솔 65문항에 검수한 지문·보기·해설과 교재 사진을 표시합니다.']},
@@ -3286,7 +3287,7 @@
       changelog.entries.unshift(entry);
     }
   });
-  changelog.versions.industrial = '6.7.9';
+  changelog.versions.industrial = '6.7.10';
   changelog.versions.jewelry = '4.0.1';
   changelog.currentVersion = '6.7.8';
   window.CBT_CHANGELOG = changelog;

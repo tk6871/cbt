@@ -164,7 +164,6 @@ body:has(#textbook-navigator[open]){overflow:hidden}
 .textbook-pages .book-sheet .choice-button .choice-number{background:none;color:inherit;border:0;min-width:20px;width:20px;font-size:15px}
 .textbook-pages .book-sheet .choice-button.selected{border-color:var(--book-accent);background:var(--primary-soft)}
 .textbook-pages .book-sheet .book-question-tools{display:flex;justify-content:flex-end;gap:12px;margin-top:3px}
-.textbook-pages .book-sheet .book-question-tools>button{font:inherit;font-size:10px;min-height:26px;cursor:pointer;color:var(--muted);background:none;border:0;padding:3px 0}
 .textbook-pages .book-sheet .book-question-tools>button:hover,.textbook-pages .book-sheet .book-question-tools>button[aria-pressed=true]{color:var(--book-accent)}
 .textbook-pages .book-sheet .book-correction-note{font-size:11px;background:transparent;border:0;border-left:2px solid var(--book-line);padding:0 8px;margin:5px 0}
 .textbook-pages .book-sheet .book-correction-note>summary{font-size:11px;padding:5px 0;color:var(--muted);cursor:pointer}
@@ -207,7 +206,6 @@ body:has(#textbook-navigator[open]){overflow:hidden}
 .textbook-pages .book-play button{min-height:40px;font-size:11px;flex:1}
 .textbook-pages .book-sheet-columns{padding-top:18px}
 .textbook-pages .book-sheet-question{margin-bottom:22px}
-.textbook-pages .book-sheet .book-question-tools>button{min-height:36px;font-size:11px}
 .textbook-pages .book-sheet .source-image-zoom-hint{min-height:32px}
 .textbook-pages .reader-navigator-trigger{order:initial;width:auto;font-size:12px;gap:8px;flex:1}
 .textbook-pages .reader-toolbar{flex-wrap:nowrap;gap:5px}

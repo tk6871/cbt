@@ -3,7 +3,7 @@ import {removeExamProvider} from '../../cbt/examDisplayText';
 import {SourceImageStage} from '../reader/SourceImageStage';
 import {questionSubject,subjectLabel} from '../../cbt/printedSubject';
 import {ExplanationReadingTools} from './ExplanationReadingTools';
-import {Check, Flag, Pin, Star} from 'lucide-react';
+import {Check, Flag, Pin, Sparkles, Star} from 'lucide-react';
 import {clsx as normalizeClass} from 'clsx';
 import {lazy, Suspense} from 'react';
 import { problemImage, problemImageHtml } from '../../cbt/problemImages';
@@ -208,21 +208,21 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 <span>{item.question.midtermOccurrences.join(' · ')}</span>
               </details>
             ) : null}
-            {mode === 'learn' ? (
-              <button
-                type="button"
-                onClick={() => {
-                  m.onAskAi?.();
-                }}
-                className="ai-question-button"
-              >
-                ✦ AI 질문
-              </button>
-            ) : null}
-            {m.onReadingFocus && (m.readingSize === 4 || m.readingSize === 1) && <button type="button"
-              className="reading-focus" aria-label={m.readingSize === 4 ? `${displayNumber}번 한 문제로 크게 보기` : '네 문제로 돌아가기'}
-              onClick={m.onReadingFocus}>{m.readingSize === 4 ? '집중 보기' : '네 문제로'}</button>}
             <span className="question-utilities">
+              {mode === 'learn' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    m.onAskAi?.();
+                  }}
+                  className="ai-question-button"
+                >
+                  <span className="utility-face"><Sparkles size={15} aria-hidden="true"/>AI 질문</span>
+                </button>
+              ) : null}
+              {m.onReadingFocus && (m.readingSize === 4 || m.readingSize === 1) && <button type="button"
+                className="reading-focus" aria-label={m.readingSize === 4 ? `${displayNumber}번 한 문제로 크게 보기` : '네 문제로 돌아가기'}
+                onClick={m.onReadingFocus}>{m.readingSize === 4 ? '집중 보기' : '네 문제로'}</button>}
               <button
                 type="button"
                 aria-label={bookmarked ? '북마크 제거' : '북마크 추가'} aria-pressed={bookmarked}
@@ -242,7 +242,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 }}
                 className={normalizeClass(['keep-button', { active: kept }])}
               >
-                <span className="utility-face"><Pin size={13} fill={kept ? 'currentColor' : 'none'} aria-hidden="true"/>킵</span>
+                <span className="utility-face"><Pin size={15} fill={kept ? 'currentColor' : 'none'} aria-hidden="true"/>킵</span>
               </button>
               <button
                 type="button"
@@ -256,7 +256,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                   { active: issueReportOpen, submitted: issueReportSubmitted },
                 ])}
               >
-                <span className="utility-face">{issueReportSubmitted ? <Check size={13} aria-hidden="true"/> : <Flag size={13} aria-hidden="true"/>}{issueReportSubmitted ? '접수됨' : <><span className="utility-long-label">이상 </span>신고</>}</span>
+                <span className="utility-face">{issueReportSubmitted ? <Check size={15} aria-hidden="true"/> : <Flag size={15} aria-hidden="true"/>}<span>{issueReportSubmitted ? '접수됨' : <><span className="utility-long-label">이상 </span>신고</>}</span></span>
               </button>
             </span>
           </header>
@@ -785,7 +785,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 m.onToggleBookmark?.();
               }}
             >
-              <span className="utility-face"><Star size={14} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true"/>저장</span>
+              <span className="utility-face"><Star size={15} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true"/>저장</span>
             </button>
             <button
               type="button"
@@ -793,7 +793,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 m.onAskAi?.();
               }}
             >
-              <span className="utility-face">✦ AI 질문</span>
+              <span className="utility-face"><Sparkles size={15} aria-hidden="true"/>AI 질문</span>
             </button>
             <button
               type="button"
@@ -803,7 +803,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 m.setIssueReportOpen(!issueReportOpen);
               }}
             >
-              <span className="utility-face"><Flag size={13} aria-hidden="true"/>{issueReportSubmitted ? '접수됨' : <><span className="utility-long-label">이상 </span>신고</>}</span>
+              <span className="utility-face"><Flag size={15} aria-hidden="true"/><span>{issueReportSubmitted ? '접수됨' : <><span className="utility-long-label">이상 </span>신고</>}</span></span>
             </button>
           </div>
         ) : null}
