@@ -6345,6 +6345,10 @@ img {
 .patch-release h1 {
   font-size: clamp(1.3rem, 3vw, 1.75rem);
 }
+/* 상세 이동 때 읽히는 제목은 프로그램으로만 초점을 받는다. */
+.patch-release-header h1:focus {
+  outline: none;
+}
 .patch-release h2 {
   font-size: 1.1rem;
 }

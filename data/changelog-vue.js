@@ -30,6 +30,14 @@
           description: '버전과 날짜를 포함한 상세 주소를 읽어 새로고침과 브라우저 뒤로 가기를 지원합니다.',
           after: "const patchReleasePath = '/study/updates/:release';",
         },
+        {
+          path: 'src/cbt/studyController.ts',
+          description: '상세 간 이동을 브라우저 이력에 기록해 뒤로 가면 앞서 본 버전을 복원합니다.',
+        },
+        {
+          path: 'src/cbt/cbt-shell.css',
+          description: '상세 탐색과 코드 비교에 작은 화면에서도 줄바꿈되는 배치를 적용했습니다.',
+        },
       ],
     },
   };
