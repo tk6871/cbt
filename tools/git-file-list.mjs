@@ -1,4 +1,4 @@
-/* Git 파일 목록 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+/* Git이 출력한 NUL 구분 경로를 한글이 끊기지 않도록 스트림으로 읽는다. */
 
 import { spawn } from 'node:child_process';
 

@@ -1,15 +1,12 @@
 /* 직접 관리하는 코드의 파일 역할 주석과 JS·TS 실행문 배치를 검사한다. */
 
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { readGitFileList } from './git-file-list.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const trackedPaths = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
-  .split('\0')
-  .filter(Boolean);
 const codeExtension = /\.(?:[cm]?[jt]sx?|css|py|html|java|sql|gradle|pro|properties|swift|zsh|ps1|ya?ml|toml|xml)$/;
 const scriptExtension = /\.[cm]?[jt]sx?$/;
 const authoredDataScripts = new Set([
@@ -76,7 +73,8 @@ function packedStatements(path, text) {
   return lines;
 }
 
-const sourceFiles = trackedPaths.filter(isAuthoredSource);
+const trackedPaths = await readGitFileList({ cwd: root });
+const sourceFiles = [...trackedPaths].filter(isAuthoredSource);
 const issues = [];
 for (const path of sourceFiles) {
   const text = readFileSync(join(root, path), 'utf8');
