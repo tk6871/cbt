@@ -32,6 +32,7 @@
     "test:gem-target-exam": "node tools/test-gem-target-exam.mjs",
     "test:hotspot-editor": "node tools/test-hvac-hotspot-editor.mjs",
     "test:pwa": "node tools/test-pwa-build.mjs",
+    "test:pages": "playwright test tools/pages-smoke.spec.ts --project desktop",
     "test:search-policy": "node tools/test-search-visibility.mjs",
     "typecheck": "tsc --noEmit"
   },

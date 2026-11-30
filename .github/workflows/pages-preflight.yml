@@ -1,0 +1,43 @@
+name: Pages release checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-release-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+          verbose: false
+
+      - name: Check deployable files and total size
+        run: node tools/check-pages-release.mjs _site
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Verify the published file layout in a browser
+        env:
+          CBT_TEST_CHROMIUM: 'bundled'
+          CBT_TEST_SITE: '_site'
+        run: pnpm run test:pages

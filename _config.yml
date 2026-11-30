@@ -1,0 +1,31 @@
+# GitHub Pages는 main에서 운영 파일만 게시한다. work와 원본 검수 자료는 Git에 보존한다.
+include:
+  - '_commonjsHelpers-*.js'
+exclude:
+  - AGENTS.md
+  - CHANGELOG.md
+  - CODE_OF_CONDUCT.md
+  - CONTRIBUTING.md
+  - LICENSE.md
+  - README.md
+  - SECURITY.md
+  - WORK_STATE.md
+  - work.md
+  - work
+  - docs
+  - tools
+  - src
+  - server
+  - supabase
+  - android
+  - node_modules
+  - build-summary.json
+  - capacitor.config.ts
+  - cloud-config.example.js
+  - package.json
+  - playwright.config.ts
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - render.yaml
+  - tsconfig.json
+  - vite.config.ts

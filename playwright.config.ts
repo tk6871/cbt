@@ -8,13 +8,14 @@ export default defineConfig({
     ? undefined
     : {
         command: 'python3 -m http.server 4173 --bind 127.0.0.1',
+        cwd: process.env.CBT_TEST_SITE,
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: true,
       },
   use: {
     baseURL: process.env.CBT_TEST_URL || 'http://127.0.0.1:4173',
     headless: true,
-    channel: 'chrome',
+    channel: process.env.CBT_TEST_CHROMIUM === 'bundled' ? 'chromium' : 'chrome',
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
