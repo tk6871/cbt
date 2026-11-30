@@ -17,6 +17,7 @@ import { StudyImageButton, StudyImageDialog } from '../StudyImageDialog';
 
 const MathFormula = lazy(() => import('../practical/MathFormula'));
 
+// 풀이·교재 카드의 화면을 그린다. 표시할 원문과 사용자 동작은 QuestionCard에서 준비한다.
 export function renderQuestionCardView(m: QuestionCardViewModel) {
   const {
     active,

@@ -11,6 +11,7 @@ type Archive = {
   solutions?: PrintedStudyData['solutions'];
 };
 
+// 여러 문항을 한 번에 열어도 전사 자료를 한 번만 읽고 같은 결과를 구독한다.
 const listeners = new Set<() => void>();
 const snapshot = () => window.CBT_PRINTED_STUDY;
 function subscribe(listener: () => void) {

@@ -120,6 +120,7 @@ function QuestionCardBody(props: QuestionCardProps) {
   return renderQuestionCardView(useQuestionCard(props));
 }
 
+// 풀이 카드와 교재 카드가 같은 원문 표시 우선순위 및 채점 상태를 사용한다.
 function useQuestionCard(props: QuestionCardProps) {
   const study = usePrintedStudy();
   const print = printedQuestion(props.item);
@@ -225,6 +226,7 @@ function useQuestionCard(props: QuestionCardProps) {
     correct: props.mode === 'learn' && props.selected === props.item.question.answer,
     wrong: props.mode === 'learn' && props.selected !== props.item.question.answer,
   };
+  // 검수 전사, 이미지 전사, 문제은행 문구 순으로 지문과 보기를 고른다.
   const displayedQuestionMarkup = useMemo(() => {
     if (printText) return printText.stemHtml;
     if (transcribedQuestion) return escapeTranscription(transcribedQuestion.stem);

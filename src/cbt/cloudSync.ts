@@ -265,6 +265,7 @@ async function localPayload(): Promise<SyncPayload> {
   };
 }
 
+// 서버 기록을 로컬에 쓰는 동안 변경 감지로 다시 업로드를 예약하지 않는다.
 async function applyPayload(payload: SyncPayload): Promise<void> {
   applyingRemote = true;
   try {
@@ -306,6 +307,7 @@ export async function syncLearningData(): Promise<void> {
   cloudSyncState.status = 'syncing';
   const userId = session.user.id;
   const owner = recoveryOwner();
+  // 요청을 기다리는 동안 로그아웃하거나 계정이 바뀌면 이전 계정의 처리를 중단한다.
   const sameAccount = () => session?.user.id === userId;
   try {
     for (let attempt = 0; attempt < 4; attempt += 1) {

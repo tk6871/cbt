@@ -92,15 +92,16 @@ function unifiedAnswerHotspots(imageHotspots, imageSegments = {}) {
   return boxes;
 }
 
-const hotspotCss =
-  fs.readFileSync('src/cbt/cbt.css', 'utf8').match(/\.image-answer-hotspot\s*\{[^}]+\}/)?.[0] || '';
-if (/min-(?:width|height)\s*:/.test(hotspotCss)) {
+const hotspotCss = fs
+  .readFileSync('src/cbt/cbt-session.css', 'utf8')
+  .match(/\.image-answer-hotspot\s*\{[^}]+\}/)?.[0];
+if (!hotspotCss || /min-(?:width|height)\s*:/.test(hotspotCss)) {
   errors.push('모바일에서 답안 클릭 구역을 겹치게 만드는 CSS 최소 크기가 남아 있습니다.');
 }
 
 const questionCard = fs.readFileSync('src/react/session/QuestionCard.tsx', 'utf8');
 if (
-  !/unifiedHotspots\.map\(hit =>/.test(questionCard) ||
+  !/unifiedHotspots\.map\(\s*\(?hit\)?\s*=>/.test(questionCard) ||
   !/return \[hotspotStyle\(hotspot\)\]/.test(questionCard)
 ) {
   errors.push('마우스 올림·클릭·선택 표시가 같은 단일 답안 박스를 사용하지 않습니다.');

@@ -158,6 +158,7 @@ import {
   type PracticalPrompt,
 } from './hvacPracticalTypes';
 import { qualificationRuleFor } from './qualificationRules';
+import { scoreSession, type ExamResult } from './scoreSession';
 import {
   applyDynamicUiPreference,
   applyTheme,
@@ -187,6 +188,7 @@ import type {
   StudyMode,
 } from './types';
 
+/** 목록, 풀이, 교재 화면에서 공유하는 상태와 사용자 동작을 연결한다. */
 export function createStudyController(initialCatalogs: Catalog[]) {
   const observers = createObservers();
   const watch = observers.observe;
@@ -362,16 +364,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     note?: string;
     at?: number;
     modes?: Partial<Record<StudyMode, BetaModeMeta>>;
-  };
-  type ExamResult = {
-    score: number;
-    correct: number;
-    total: number;
-    passed: boolean;
-    official: boolean;
-    criteria: string;
-    source?: string;
-    subjectRows: Array<{ subject: string; correct: number; total: number; score: number; passed: boolean }>;
   };
   type CbtHistoryState = {
     cbtSpace: string;
@@ -1109,6 +1101,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
   }
 
+  // 동기화된 초기화도 저장으로 취급해야 다른 기기에서 초기화한 풀이가 되살아나지 않는다.
   function readSavedLearningSession(): SavedLearningSession | null {
     const local = readLocalLearningSession();
     const synced = learningProgressValue();
@@ -3527,6 +3520,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
   }
 
+  // 같은 교재 요청을 공유하고 실패한 요청은 캐시에서 지워 다시 열 수 있게 한다.
   const bookSourceLoads = new Map<TextbookKey, Promise<void>>();
   function ensureBookSources(book: TextbookKey): Promise<void> {
     const pending = bookSourceLoads.get(book);
@@ -4075,6 +4069,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     };
   }
 
+  // 새로고침할 때 URL의 화면과 브라우저 이력에 저장된 교재 열림 상태를 함께 복원한다.
   function initializeNavigationHistory(): void {
     const current = ownHistoryState();
     let openUpdatesAfterRefresh = false;
@@ -4376,6 +4371,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     );
   }
 
+  // 답, 킵, 페이지, 남은 시간을 함께 저장해 기기가 바뀌어도 같은 위치에서 이어간다.
   function saveActiveLearningSession(): void {
     window.clearTimeout(learningSessionSaveHandle);
     learningSessionSaveHandle = 0;
@@ -5093,6 +5089,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     beginSession('learn', `합격 엔진 · ${subject} 집중 훈련`, items);
   }
 
+  // 학습은 선택 즉시 누적 기록에 남긴다. 시험은 제출 전까지 세션의 선택만 저장한다.
   function chooseAnswer(item: QuestionItem, choice: number): void {
     if (!session.value || session.value.finished) return;
     if (session.value.answers[item.id] === choice) {
@@ -5345,57 +5342,15 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   }
 
   function calculateSessionResult(): (ExamResult & { unanswered: number }) | null {
-    if (!session.value) return null;
-    const grouped = new Map<string, { correct: number; total: number }>();
-    let correct = 0;
-    session.value.items.forEach((item) => {
-      const isCorrect = session.value?.answers[item.id] === item.question.answer;
-      if (isCorrect) correct += 1;
-      const row = grouped.get(item.subject) || { correct: 0, total: 0 };
-      row.total += 1;
-      if (isCorrect) row.correct += 1;
-      grouped.set(item.subject, row);
-    });
-    const score = Math.round((correct / session.value.items.length) * 100);
-    const rule = officialRule.value;
-    const subjectMinimum = rule?.scoring === 'subject-average' ? rule.subjectMinimum || 40 : 0;
-    const subjectRows = [...grouped.entries()].map(([subject, row]) => ({
-      subject,
-      ...row,
-      score: Math.round((row.correct / row.total) * 100),
-      passed: subjectMinimum === 0 || (row.correct / row.total) * 100 >= subjectMinimum,
-    }));
-    const roundIds = [...new Set(session.value.items.map((item) => item.round.id))];
-    const fullSingleRound =
-      roundIds.length === 1 && session.value.items.length === session.value.items[0]?.round.questions.length;
-    const balancedFullExam =
-      session.value.mode === 'exam' &&
-      subjectRows.length === selectedSubjects.value.length &&
-      subjectRows.every((row) => row.total === rule?.questionsPerSubject);
-    const official = Boolean(
-      rule &&
-      (rule.scoring === 'subject-average'
-        ? (fullSingleRound || balancedFullExam) &&
-          subjectRows.every((row) => row.total === rule.questionsPerSubject)
-        : fullSingleRound && session.value.items.length === rule.totalQuestions)
-    );
-    const passed =
-      official && rule ? score >= rule.passScore && subjectRows.every((row) => row.passed) : false;
-    return {
-      score,
-      correct,
-      total: session.value.items.length,
-      passed,
-      official,
-      criteria: rule
-        ? `${official ? '' : '전체 시험 분량을 푼 경우 적용 · '}${rule.note}`
-        : coolingSessionActive.value || selectedKey.value === 'energy-midterm'
-          ? '중간고사 연습 점수입니다. 학교의 실제 채점 기준과는 다를 수 있습니다.'
-          : '공식 합격 기준 확인이 필요합니다.',
-      source: rule?.officialSource,
-      subjectRows,
-      unanswered: session.value.items.length - answeredCount.value,
-    };
+    const active = session.value;
+    if (!active) return null;
+
+    const practiceCriteria =
+      coolingSessionActive.value || selectedKey.value === 'energy-midterm'
+        ? '중간고사 연습 점수입니다. 학교의 실제 채점 기준과는 다를 수 있습니다.'
+        : '공식 합격 기준 확인이 필요합니다.';
+
+    return scoreSession(active, officialRule.value, selectedSubjects.value.length, practiceCriteria);
   }
 
   function sendSessionResult(result: ExamResult & { unanswered: number }): void {
