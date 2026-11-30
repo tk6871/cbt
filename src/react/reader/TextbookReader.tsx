@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import type {HansolRecovery} from '../../cbt/hansolRecovery';
 import {useSnapshot} from 'valtio';
 import QuestionCard from '../session/QuestionCard';
 import type {QuestionItem,StudyMode} from '../../cbt/types';
@@ -22,7 +23,7 @@ import {showStudyOverlay} from '../../cbt/studyOverlayHistory';
 import './reader.css';
 
 interface Props {
-  book:TextbookKey; items:QuestionItem[];
+  book:TextbookKey; items:QuestionItem[]; recovery?:HansolRecovery; recoveryError?:string;
   loading:boolean;error:string;answerLayout:'classic'|'inline'|'hotspot';hotspotIndicator:'marker'|'area';
   restoredImageTheme:'auto'|'original';onClose():void;onCalculator():void;onSettings():void;onRetry():void;
   onBook(book:TextbookKey):void;onRound(id:string):Promise<void>;onChoose(item:QuestionItem,choice:number):void;
@@ -65,11 +66,13 @@ export default function TextbookReader(p:Props){
  const root=useRef<HTMLElement>(null);
  const [active,setActive]=useState('');
  const display=useSyncExternalStore(subscribeDisplay,getDisplay);
- const entries=useMemo(()=>textbookEntries.filter(e=>e.book===book),[book]);
- const pages=useMemo(()=>[...new Set(entries.map(e=>e.page))].sort(compareBookPages),[entries]);
+ const entries=useMemo(()=>[...textbookEntries,...(p.recovery?.entries ?? [])]
+   .filter(e=>e.book===book).sort((a,b)=>compareBookPages(a.page,b.page)||a.number-b.number),[book,p.recovery]);
+ const allExamples=useMemo(()=>[...textbookWorkedExamples,...(p.recovery?.examples ?? [])],[p.recovery]);
+ const pages=useMemo(()=>[...new Set([...entries.map(e=>e.page),...allExamples.filter(e=>e.book===book).flatMap(e=>e.pages)])].sort(compareBookPages),[entries,allExamples,book]);
  const chapterIndex=useMemo(()=>{
   const eligible=new Set(entries.filter(entry=>entry.directSourceId || (entry.sourceId && !entry.reviewHold)).map(entry=>entry.page));
-  for(const example of textbookWorkedExamples) if(example.book===book) for(const page of example.pages) eligible.add(page);
+  for(const example of allExamples) if(example.book===book) for(const page of example.pages) eligible.add(page);
   const ordered=[...eligible].sort(compareBookPages);
   return bookContents[book].map(part=>({title:part.title,tabs:(part.children || []).flatMap(node=>{
     if(!node.from)return [];
@@ -77,7 +80,7 @@ export default function TextbookReader(p:Props){
     const page=ordered.find(p=>(!node.prefix || p.startsWith(node.prefix)) && compareBookPages(p,from)>=0 && (!node.to || compareBookPages(p,node.to)<=0));
     return page ? [{id:node.id,title:node.title,page,from,to:node.to,prefix:node.prefix}] : [];
   })})).filter(part=>part.tabs.length);
- },[book,entries]);
+ },[book,entries,allExamples]);
  const locations=useMemo(()=>entries.filter(e=>!e.workedExampleId && !invalid && start && inRange(e.page,start,end)),[entries,start,end,invalid]);
  const byId=useMemo(()=>new Map(items.map(item=>[item.id,item])),[items]);
  const matched=useMemo(()=>{
@@ -94,7 +97,7 @@ export default function TextbookReader(p:Props){
   return [0,1].map(col=>rows.flatMap((entry,i)=>(entry.column??Number(i>=Math.ceil(rows.length/2)))===col?
     [{entry,item:byId.get(textbookStudyId(entry)),direct:entry.directSourceId?directById.get(entry.directSourceId):undefined}]:[]));
  },[entries,start,byId]);
- const examples=useMemo(()=>textbookWorkedExamples.filter(e=>e.book===book && e.pages.some(page=>inRange(page,start,end))),[book,start,end]);
+ const examples=useMemo(()=>allExamples.filter(e=>e.book===book && e.pages.some(page=>inRange(page,start,end))),[allExamples,book,start,end]);
  const round=book==='hansol' && start ? latest.find(n=>compareBookPages(start,n.from!)>=0 && compareBookPages(end||start,n.to!)<=0):undefined;
  const [starting,setStarting]=useState(false);
  async function startSession(start:()=>Promise<void>){
@@ -135,7 +138,7 @@ export default function TextbookReader(p:Props){
    });
  },[starting,p.loading,p.error]);
  function selectRow(row:ContentsRow){
-  const ready=readableBookPages(book,row.node.from||'',row.node.to||'',row.entries,new Set(byId.keys()));
+  const ready=readableBookPages(book,row.node.from||'',row.node.to||'',row.entries,new Set(byId.keys()),allExamples);
   const from=ready[0]?.page||row.node.from||'',to=row.node.to||ready.at(-1)?.page||'';
   update({from,to:to===from?'':to,contentsId:row.node.id,contentsLabel:[...row.path.slice(1),row.node.title].join(' › ')});
  }
@@ -152,7 +155,7 @@ export default function TextbookReader(p:Props){
     if(direct?.dataset.sourceId){setActive(direct.dataset.sourceId);direct.classList.add('keyboard-active');}
     else if(!e.target.closest('.book-linked-question'))setActive('');
   }}}><div data-react-view="textbook-reader" style={{display:'contents'}}>
-  <BookSurface chapterIndex={<>{!p.loading&&<details className="final-tool"><summary>범위 풀이 설정</summary><BookPracticeFilterControls value={filters} onChange={setFilters}/></details>}{book==='energy'&&!p.loading&&paperPools.length>0&&<details className="final-tool"><summary>에너지 교재 · 과목만 풀기</summary>
+  <BookSurface chapterIndex={<>{book==='hansol' && p.recoveryError && <p role="alert">{p.recoveryError} <button onClick={p.onRetry}>다시 불러오기</button></p>}{!p.loading&&<details className="final-tool"><summary>범위 풀이 설정</summary><BookPracticeFilterControls value={filters} onChange={setFilters}/></details>}{book==='energy'&&!p.loading&&paperPools.length>0&&<details className="final-tool"><summary>에너지 교재 · 과목만 풀기</summary>
     <div className="final-inline"><StudyChoiceOverlay title="풀이 과목" value={paper} choices={[{value:'',label:'과목 선택'},...paperPools.map(([name,list])=>({value:name,label:name,hint:list.length+'문제'}))]} onSelect={setPaper}/>
     {(['learn','exam'] as const).map(mode=><button key={mode} disabled={!selectedPaper?.[1].length} onClick={()=>{if(selectedPaper)void startSession(()=>p.onStart({items:selectedPaper[1],mode,label:'에너지설비 교재 · '+paper}));}}>{mode==='learn'?'학습모드':'CBT 시험모드'}</button>)}</div></details>}
     <details className="book-edge-index"><summary>단원 색인</summary>
@@ -174,6 +177,6 @@ export default function TextbookReader(p:Props){
    navigator={{book,start,tab,visited,draftFrom,draftTo,invalid:draftInvalid,pages,selectedPages:[...new Set(locations.map(e=>e.page))],
     changeTab,changeBook:p.onBook,changeFrom:setDraftFrom,changeTo:setDraftTo,
     apply:()=>{if(!draftInvalid)jump(fromPage,toPage);},select:jump,close,afterClose:()=>trigger.current?.focus({preventScroll:true}),
-    dialogRef:el=>{dialog.current=el;},contents:visited?<ContentsTree key={book} book={book} items={items} selected={selection.contentsId} onSelect={selectRow}/>:undefined}}/>
+    dialogRef:el=>{dialog.current=el;},contents:visited?<ContentsTree key={book} book={book} items={items} entries={entries} examples={allExamples} selected={selection.contentsId} onSelect={selectRow}/>:undefined}}/>
  </div></section>;
 }

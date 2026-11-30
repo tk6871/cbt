@@ -1,3 +1,4 @@
+import type {HansolRecoveredExample} from '../../cbt/hansolRecovery';
 import {usePrintedStudy} from '../session/usePrintedStudy';
 import {lazy, Suspense, useCallback, useState, type ReactNode} from 'react';
 import {assetReading} from '../../cbt/printedStudy';
@@ -6,7 +7,7 @@ import {TranscribedFigure} from '../session/ExplanationFigures';
 import {isImagePrimary} from '../../cbt/catalog';
 import {problemImage,problemImageHtml} from '../../cbt/problemImages';
 import type {QuestionItem,StudyMode} from '../../cbt/types';
-import {textbookAssetUrl,textbookDirectPageMap,textbookNames,textbookWorkedExamples,type TextbookEntry,type TextbookDirectSource,type TextbookKey} from '../../cbt/textbookPages';
+import {textbookAssetUrl,textbookDirectPageMap,textbookNames,textbookWorkedExamples,type TextbookEntry,type TextbookExample,type TextbookDirectSource,type TextbookKey} from '../../cbt/textbookPages';
 import {BookNavigator,type NavigatorProps} from './BookNavigator';
 import {DirectQuestion} from './DirectQuestion';
 import {bookSubject,subjectLabel} from '../../cbt/printedSubject';
@@ -22,7 +23,7 @@ export interface BookSurfaceProps {
   answers:Record<string,number>; saveDirect:(id:string,choice:number)=>void;
   navigator:NavigatorProps; book:TextbookKey; start:string; end:string; title:string; loading:boolean; error:string;
   invalid:boolean; matched:number; excluded?:number; directCount:number; pending:number; hasLocations:boolean;
-  reference?:string; examples:typeof textbookWorkedExamples; columns:PageRow[][];
+  reference?:string; examples:TextbookExample[]; columns:PageRow[][];
   original:boolean; showText:boolean; previous:boolean; next:boolean; register?:RegisterTarget;renderLinked?:(item:QuestionItem,number:number)=>ReactNode;
   navigationRef:(node:HTMLButtonElement|null)=>void;
   openNavigator:(tab:'contents'|'pages')=>void; close:()=>void; calculator:()=>void; settings:()=>void;
@@ -49,6 +50,21 @@ function Example({example,original}:{example:(typeof textbookWorkedExamples)[num
         <figure className="textbook-explanation-image"><figcaption>교재 원문 풀이·정답</figcaption>
           <img className={cls} src={problemImage(textbookAssetUrl(example.solution))} width={example.solutionSize[0]} height={example.solutionSize[1]} alt={example.title+' 원문 풀이·정답'} loading="lazy"/>
         </figure>}
+    </details>
+  </article>;
+}
+
+function RecoveredExample({example}: {example:HansolRecoveredExample}) {
+  const {recovered:row}=example;
+  return <article className="book-worked-example" data-recovered-example={row.id}>
+    <h2>예제 {String(row.number).padStart(2,'0')}</h2>
+    <div className="printed-study" dangerouslySetInnerHTML={{__html:problemImageHtml(row.stemHtml)}}/>
+    <ol className="recovered-example-choices">{row.choices.map((choice,index)=><li key={index}>
+      <span>{choice.marker}</span><div className="printed-study" dangerouslySetInnerHTML={{__html:problemImageHtml(choice.html)}}/>
+    </li>)}</ol>
+    <details><summary>풀이와 답 보기</summary>
+      <div className="printed-study" dangerouslySetInnerHTML={{__html:problemImageHtml(row.solutionHtml)}}/>
+      {row.note && <p>{row.note}</p>}
     </details>
   </article>;
 }
@@ -82,7 +98,7 @@ export function BookSurface(p:BookSurfaceProps) {
       {(p.hasLocations||p.examples.length>0)&&<article className={'book-sheet'+(p.columns.some(c=>!c.length)?' one-print-column':'')} key={p.book+p.start} aria-label="교재 페이지 풀이">
         <header className="printed-page-heading"><div><small>{p.book==='hansol'?'HANSOL · 공조냉동':'ENERGY · 에너지설비'}</small><strong>{p.title.split(' › ').at(-1)||'기출 · 예상문제'}</strong></div>
           <button type="button" className="printed-page-number" aria-label={pageButtonLabel} onClick={()=>p.openNavigator('pages')}>{p.start} <span>쪽 ▾</span></button></header>
-        {p.examples.map(ex=><Example key={ex.id} example={ex} original={p.original}/>)}
+        {p.examples.map(ex=>'recovered' in ex ? <RecoveredExample key={ex.id} example={ex}/> : <Example key={ex.id} example={ex} original={p.original}/>)}
         {p.hasLocations&&<div className="book-sheet-columns">{p.columns.map((column,i)=><div className="book-sheet-column" key={i}>
           {column.map(({entry,item,direct})=>{
             const page=direct&&textbookDirectPageMap.get(entry.page);

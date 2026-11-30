@@ -1,4 +1,5 @@
 import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
+import type {HansolRecovery} from '../../cbt/hansolRecovery';
 import type {QuestionItem} from '../../cbt/types';
 import type {ContentsRow} from '../../cbt/textbookContents';
 import {readBookSelection, type BookSelection} from '../../cbt/textbookReaderState';
@@ -26,6 +27,8 @@ interface Props {
   error: string;
   items: QuestionItem[];
   pages?: Pages;
+  recovery?: HansolRecovery;
+  recoveryError?: string;
   onBook(book:TextbookKey): void;
   onOpen(selection:BookSelection): void;
   onRound(id:string): void;
@@ -33,7 +36,7 @@ interface Props {
   onRetry(): void;
 }
 
-export default function TextbookLibrary({book,choosing,loading,error,items,pages,onBook,onOpen,onRound,onStudy,onRetry}:Props) {
+export default function TextbookLibrary({book,choosing,loading,error,items,pages,recovery,recoveryError,onBook,onOpen,onRound,onStudy,onRetry}:Props) {
   const ContentsTree = readyTree ?? LazyTree;
   useEffect(()=>{
     if (!choosing) {
@@ -47,11 +50,13 @@ export default function TextbookLibrary({book,choosing,loading,error,items,pages
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const byId = useMemo(() => new Map(items.map(item => [item.id,item])),[items]);
+  const entries = useMemo(() => [...(pages?.textbookEntries ?? []),...(recovery?.entries ?? [])],[pages,recovery]);
+  const examples = useMemo(() => [...(pages?.textbookWorkedExamples ?? []),...(recovery?.examples ?? [])],[pages,recovery]);
   const available = useMemo(() => {
     if (!pages) return [];
-    const rows = picked?.entries ?? pages.textbookEntries.filter(entry => entry.book===book && entry.page===selection.from);
-    return pages.readableBookPages(book,selection.from,selection.to,rows,new Set(byId.keys()));
-  },[book,byId,pages,picked,selection]);
+    const rows = picked?.entries ?? entries.filter(entry => entry.book===book && entry.page===selection.from);
+    return pages.readableBookPages(book,selection.from,selection.to,rows,new Set(byId.keys()),examples);
+  },[book,byId,pages,picked,selection,entries,examples]);
   const round = useMemo(() => {
     if (!picked || !pages || !/^(energy-exam|hansol-mock|hansol-latest)-/.test(picked.node.id)) return [];
     const numbered = new Map<number,QuestionItem>();
@@ -76,11 +81,12 @@ export default function TextbookLibrary({book,choosing,loading,error,items,pages
     <div className="library-books" aria-label="교재 선택">{(Object.keys(textbookNames) as TextbookKey[]).map(key=><button key={key} aria-pressed={!choosing && book===key} onClick={()=>onBook(key)}>
       <span className={'book-spine '+key} aria-hidden="true">{key==='hansol'?'HVAC':'ENERGY'}</span><span><small>{key==='hansol'?'공조냉동기계산업기사':'에너지관리산업기사'}</small><strong>{textbookNames[key]}</strong><em>{key==='hansol'?'과목 · 장 · 핵심예상 · 모의고사':'이론 · 기출 · CBT 복원'}</em></span><b aria-hidden="true">{!choosing && book===key?'✓':'→'}</b>
     </button>)}</div>
+    {!choosing && book==='hansol' && recoveryError && <p role="alert">{recoveryError} <button onClick={onRetry}>다시 불러오기</button></p>}
     {error && <p role="alert">{error} <button onClick={onRetry}>다시 불러오기</button></p>}
     {!choosing && !pages && loading && <p role="status">교재 목차를 불러오는 중…</p>}
     {!choosing && pages && <div className="library-desk">
       <div className="library-index"><div className="index-caption"><span>CONTENTS</span><strong>목차</strong></div>
-        <Suspense fallback={<p role="status">목차를 불러오는 중…</p>}><ContentsTree book={book} items={items} selected={selection.contentsId} onSelect={pick}/></Suspense></div>
+        <Suspense fallback={<p role="status">목차를 불러오는 중…</p>}><ContentsTree book={book} items={items} entries={entries} examples={examples} selected={selection.contentsId} onSelect={pick}/></Suspense></div>
       <aside className={'library-selection'+(picked?' has-picked':'')} aria-label="선택한 교재 범위">
         <small>{picked?'선택한 단원':'마지막으로 펼친 쪽'}</small><h2>{picked?.node.title || selection.from+'쪽'}</h2>{picked && <p className="selection-path">{picked.path.join(' / ')}</p>}
         <div className="selection-page-label"><span>PAGE</span><strong>{selection.from}{selection.to && ' — '+selection.to}</strong></div>

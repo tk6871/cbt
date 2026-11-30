@@ -646,6 +646,16 @@ const allItems = computed(() => [
 }))));
 const coolingItems = computed(() => coolingMidtermItems(allItems.value).map(coolingRecordItem));
 const coolingSafetyPool = computed(() => coolingSafetyItems(allItems.value).map(coolingRecordItem));
+const hansolRecovery = shallowRef<import('./hansolRecovery').HansolRecovery>();
+const textbookRecoveryError = shallowRef('');
+let hansolRecoveryLoad: Promise<void> | undefined;
+function loadHansolRecovery(): Promise<void> {
+  if (hansolRecovery.value) return Promise.resolve();
+  return hansolRecoveryLoad ??= import('./hansolRecovery').then(module=>module.fetchHansolRecovery())
+    .then(data=>{hansolRecovery.value=data; textbookRecoveryError.value='';})
+    .catch(()=>{textbookRecoveryError.value='한솔 추가 문제를 불러오지 못했습니다.';})
+    .finally(()=>{hansolRecoveryLoad=undefined;});
+}
 const textbookSupplement = shallowRef<QuestionItem[]>([]);
 const textbooksReady = new Set<TextbookKey>();
 type TextbookModule = typeof import('./textbookPages').browserTextbookData;
@@ -663,7 +673,10 @@ function loadTextbookModule(): Promise<TextbookModule> {
     throw error;
   });
 }
-const textbookItems = computed(() => textbookModule.value?.buildTextbookItems([...allItems.value,...textbookSupplement.value],prepareEnergyBook.value) ?? []);
+const textbookItems = computed(() => [
+  ...(textbookModule.value?.buildTextbookItems([...allItems.value,...textbookSupplement.value],prepareEnergyBook.value) ?? []),
+  ...(hansolRecovery.value?.items ?? []),
+]);
 const textbookAnswers = computed(() => textbookAnswersIn(studyStore.progress || {}));
 const itemMap = computed(() => new Map([...allItems.value,...finalAuthoredItems, ...textbookItems.value, ...coolingRecordSourceItems(allItems.value).map(coolingRecordItem), ...coolingItemsWithOccurrences(coolingItems.value), ...coolingItemsWithOccurrences(coolingSafetyPool.value)].map((item) => [item.id, item])));
 const coolingDrawKey = 'school-cooling-midterm-draws';
@@ -2481,11 +2494,11 @@ async function loadCoolingMidterm(): Promise<void> {
 const bookSourceLoads = new Map<TextbookKey, Promise<void>>();
 function ensureBookSources(book: TextbookKey): Promise<void> {
  const pending = bookSourceLoads.get(book);
- if (pending) return pending;
+ if (pending) return book==='hansol' ? Promise.all([pending,loadHansolRecovery()]).then(()=>{}) : pending;
  const energy = book === 'energy'
    ? import('./energyQuestionLayout').then(module => {prepareEnergyBook.value = module.prepareEnergyBookItem;})
    : undefined;
- const load = Promise.all([energy, (async () => {
+ const load = Promise.all([energy, book==='hansol' ? loadHansolRecovery() : undefined, (async () => {
   let sources: QuestionItem[] | undefined;
   if (location.protocol !== 'file:') {
    try { sources = await fetchTextbookSources(book); }
@@ -2504,7 +2517,7 @@ async function loadTextbookPages():Promise<void> {
  const book=textbookKey.value;
  const revision=++textbookLoadRevision;
  if(choosingTextbook.value){textbookLoading.value=false;textbookError.value='';return;}
- if(textbooksReady.has(book)){textbookLoading.value=false;textbookError.value='';return;}
+ if(textbooksReady.has(book)&&(book!=='hansol'||hansolRecovery.value)){textbookLoading.value=false;textbookError.value='';return;}
  textbookLoading.value=true;textbookError.value='';
  try{
   await Promise.all([loadTextbookModule(), ensureBookSources(book)]);
@@ -5599,6 +5612,8 @@ sunjaePortraitImageAt,
 sunjaeRotationLabel,
 sunjaeRotationSeconds,
 textbookError,
+hansolRecovery,
+textbookRecoveryError,
 textbookItems,
 textbookKey,
 textbookLoading,

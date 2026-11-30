@@ -1,7 +1,7 @@
 import '../../cbt/textbookContents.css';
 import { useEffect, useMemo, useState } from 'react';
 import type { QuestionItem } from '../../cbt/types';
-import { textbookEntries, textbookStudyId, type TextbookKey } from '../../cbt/textbookPages';
+import { textbookEntries, textbookWorkedExamples, textbookStudyId, type TextbookEntry, type TextbookExample, type TextbookKey } from '../../cbt/textbookPages';
 import {
   bookContents,
   contentsRows,
@@ -16,6 +16,8 @@ import {
 interface Props {
   book: TextbookKey;
   items: QuestionItem[];
+  entries?: TextbookEntry[];
+  examples?: TextbookExample[];
   selected: string;
   onSelect: (row: ContentsRow) => void;
 }
@@ -96,7 +98,7 @@ function Branch({ node, counts, selected, select }: BranchProps) {
   );
 }
 
-export function ContentsTree({ book, items, selected, onSelect }: Props) {
+export function ContentsTree({ book, items, entries = textbookEntries, examples = textbookWorkedExamples, selected, onSelect }: Props) {
   const [query, setQuery] = useState(''),
     [debounced, setDebounced] = useState(''),
     [limit, setLimit] = useState(20);
@@ -137,7 +139,7 @@ export function ContentsTree({ book, items, selected, onSelect }: Props) {
       active = false;
     };
   }, [needsIndex, attempt]);
-  const rows = useMemo(() => contentsRows(bookContents[book], textbookEntries), [book]);
+  const rows = useMemo(() => contentsRows(bookContents[book], entries), [book,entries]);
   const itemMap = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const counts = useMemo(
     () =>
@@ -149,17 +151,17 @@ export function ContentsTree({ book, items, selected, onSelect }: Props) {
               .size,
             direct: row.entries.filter((e) => e.directSourceId).length,
             pending: row.entries.filter((e) => !e.directSourceId && !e.workedExampleId && !itemMap.has(textbookStudyId(e))).length,
-            examples: contentsExamples(row.node).length,
+            examples: contentsExamples(row.node,examples).length,
           },
         ]),
       ),
-    [rows, itemMap],
+    [rows, itemMap, examples],
   );
   const results = useMemo(() => {
     if (!debounced) return [];
     if (examQuery(debounced)) return searchContents(rows, debounced);
     const text = { ...ocr };
-    for (const entry of textbookEntries) {
+    for (const entry of entries) {
       const item = itemMap.get(textbookStudyId(entry));
       if (!item || !entry.sourceId) continue;
       const q = item.question;
@@ -173,7 +175,7 @@ export function ContentsTree({ book, items, selected, onSelect }: Props) {
         .join(' ');
     }
     return searchContents(addContentsQuestionText(rows, text), debounced);
-  }, [rows, itemMap, ocr, debounced]);
+  }, [rows, itemMap, ocr, debounced, entries]);
   function select(id: string) {
     const row = rows.find((r) => r.node.id === id);
     if (row?.node.from) onSelect(row);

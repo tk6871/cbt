@@ -1,3 +1,4 @@
+import type {HansolRecoveredExample} from './hansolRecovery';
 import numberReview from '../../data/textbook-direct-number-review.json' with {type:'json'};
 import links from '../../data/textbook-pages.json' with { type: 'json' };
 import variantExplanations from '../../data/textbook-variant-explanations.json' with { type: 'json' };
@@ -79,6 +80,7 @@ export const textbookEntries: TextbookEntry[] = [...links.entries as TextbookEnt
  .sort((a,b)=>a.book.localeCompare(b.book)||compareBookPages(a.page,b.page)||a.number-b.number);
 export { textbookNames };
 export const textbookWorkedExamples=workedExamples.entries.filter(example=>!example.promotedToGraded);
+export type TextbookExample = (typeof textbookWorkedExamples)[number] | HansolRecoveredExample;
 const auditedPages=new Map(pageAudit.pages.map(row=>[row.page,row]));
 export const textbookAuditPages=pageAudit.pages;
 export function textbookPageAudit(book:TextbookKey,page:string){return book==='hansol'?auditedPages.get(normalizeBookPage(page)):undefined;}
@@ -147,7 +149,7 @@ function buildTextbookItems(items: QuestionItem[], prepareEnergy: typeof prepare
  });
 }
 
-export function readableBookPages(book:TextbookKey,from:string,to:string,entries:TextbookEntry[],ready:Set<string>){
+export function readableBookPages(book:TextbookKey,from:string,to:string,entries:TextbookEntry[],ready:Set<string>,examples:TextbookExample[]=textbookWorkedExamples){
  const pages=new Map<string,{page:string;count:number;direct:number;examples:number}>();
  function pageRow(page:string){
   let row=pages.get(page);
@@ -159,7 +161,7 @@ export function readableBookPages(book:TextbookKey,from:string,to:string,entries
   if(ready.has(textbookStudyId(entry)))pageRow(entry.page).count++;
   else if(entry.directSourceId)pageRow(entry.page).direct++;
  }
- for(const example of textbookWorkedExamples){
+ for(const example of examples){
   if(example.book!==book)continue;
   for(const page of example.pages){
    if(compareBookPages(page,from)>=0&&compareBookPages(page,to||from)<=0)pageRow(page).examples++;
@@ -167,4 +169,4 @@ export function readableBookPages(book:TextbookKey,from:string,to:string,entries
  }
  return [...pages.values()].sort((a,b)=>compareBookPages(a.page,b.page));
 }
-export const browserTextbookData = {readableBookPages,buildTextbookItems, textbookEntries, compareBookPages, textbookStudyId, normalizeBookPage};
+export const browserTextbookData = {readableBookPages,buildTextbookItems, textbookEntries, textbookWorkedExamples, compareBookPages, textbookStudyId, normalizeBookPage};

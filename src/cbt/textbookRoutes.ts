@@ -6,6 +6,6 @@ export const textbookSourceKeys = (book: TextbookKey) => book === 'hansol' ? ['h
 
 // Route and saved-record recognition must not import the book page indexes.
 export function bookForStudyId(id: string): TextbookKey | undefined {
-  if (id.startsWith('hansol-direct-')) return 'hansol';
+  if (id.startsWith('hansol-direct-') || /^hansol-print-[1-3]-\d+-\d+$/.test(id)) return 'hansol';
   return /^book-study::(hansol|energy)::/.exec(id)?.[1] as TextbookKey | undefined;
 }

@@ -1,4 +1,4 @@
-import type {TextbookEntry,TextbookKey} from './textbookPages';
+import type {TextbookEntry,TextbookExample,TextbookKey} from './textbookPages';
 import {compareBookPages,textbookWorkedExamples} from './textbookPages';
 import {coolingAppendixRounds} from './textbookRoundInfo';
 export type BookContentsNode={id:string;book:TextbookKey;title:string;from?:string;to?:string;roundBankId?:string;prefix?:string;pages?:string[];keywords?:string[];children?:BookContentsNode[];note?:string};
@@ -86,9 +86,9 @@ export function contentsEntries(node:BookContentsNode,entries:TextbookEntry[]):T
  if(!node.from){if(node.prefix)return entries.filter(e=>e.book===node.book&&e.page.startsWith(node.prefix!));return [...new Map((node.children||[]).flatMap(child=>contentsEntries(child,entries)).map(e=>[`${e.page}:${e.number}`,e])).values()];}
  return entries.filter(e=>e.book===node.book&&(!node.prefix||e.page.startsWith(node.prefix))&&compareBookPages(e.page,node.from!)>=0&&(!node.to||compareBookPages(e.page,node.to)<=0));
 }
-export function contentsExamples(node:BookContentsNode):typeof textbookWorkedExamples {
- if(!node.from)return [...new Map((node.children||[]).flatMap(contentsExamples).map(e=>[e.id,e])).values()];
- return textbookWorkedExamples.filter(e=>e.book===node.book&&e.pages.some(page=>compareBookPages(page,node.from!)>=0&&(!node.to||compareBookPages(page,node.to)<=0)));
+export function contentsExamples(node:BookContentsNode,examples:TextbookExample[]=textbookWorkedExamples):TextbookExample[] {
+ if(!node.from)return [...new Map((node.children||[]).flatMap(child=>contentsExamples(child,examples)).map(e=>[e.id,e])).values()];
+ return examples.filter(e=>e.book===node.book&&e.pages.some(page=>compareBookPages(page,node.from!)>=0&&(!node.to||compareBookPages(page,node.to)<=0)));
 }
 export type ContentsRow={node:BookContentsNode;path:string[];entries:TextbookEntry[];text:string;terms:string[]};
 const normalize=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}]/gu,'');

@@ -255,3 +255,8 @@ body:has(#textbook-navigator[open]){overflow:hidden}
 .book-edge-index button{min-height:44px;padding:5px 9px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:4px 10px 10px 4px;font:inherit;font-size:.72rem}
 .book-edge-index button small{margin-left:5px;color:var(--muted)}
 .book-edge-index [aria-current=location]{border-inline-start:3px solid var(--primary)}
+
+.recovered-example-choices { list-style: none; padding-inline-start: 0; }
+.recovered-example-choices li { display: flex; align-items: baseline; gap: .55rem; margin-block: .35rem; }
+.recovered-example-choices li > div { min-width: 0; }
+.recovered-book-table { overflow-x: auto; }
