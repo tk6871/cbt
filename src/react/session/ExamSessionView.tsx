@@ -1,5 +1,6 @@
 import './session.css';
 import { clsx as normalizeClass } from 'clsx';
+import { ArrowLeft, Calculator, Menu, NotebookPen, Settings } from 'lucide-react';
 import QuestionCard from './QuestionCard';
 import type { ExamSessionViewModel } from '../../cbt/studyController';
 import { useState } from 'react';
@@ -99,7 +100,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             aria-label="뒤로가기"
             className="back-button"
           >
-            {'← '}
+            <ArrowLeft size={14} aria-hidden="true" />
             <span>뒤로가기</span>
           </button>
           <button
@@ -111,7 +112,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             aria-expanded={sessionMenuOpen}
             className="session-menu-button"
           >
-            {'☰ '}
+            <Menu size={14} aria-hidden="true" />
             <span>메뉴</span>
           </button>
         </div>
@@ -137,7 +138,8 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
               m.panelCalculator = true;
             }}
           >
-            ▦ 계산기
+            <Calculator size={14} aria-hidden="true" />
+            계산기
           </button>
           <button
             type="button"
@@ -145,6 +147,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
               m.panelNotes = true;
             }}
           >
+            <NotebookPen size={14} aria-hidden="true" />
             풀이 메모
           </button>
           <button
@@ -153,7 +156,8 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
               m.settingsOpen = true;
             }}
           >
-            ⚙ 설정
+            <Settings size={14} aria-hidden="true" />
+            설정
           </button>
           <div aria-label="문자 크기 조절" className="session-font-control">
             <button
@@ -806,6 +810,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             type="button"
             disabled={session.page === 0}
             aria-keyshortcuts="ArrowLeft"
+            aria-label="이전 문제 페이지"
             onClick={() => {
               goToPage(session.page - 1);
             }}
@@ -835,6 +840,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           <button
             type="button"
             disabled={session.page >= pageCount - 1}
+            aria-label="다음 문제 페이지"
             onClick={() => {
               goToPage(session.page + 1);
             }}
@@ -844,8 +850,14 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             {' →'}
           </button>
           {session.mode === 'learn' ? (
-            <button type="button" onClick={submitLearning} className="compact-submit learning">
-              학습 결과 보기
+            <button
+              type="button"
+              onClick={submitLearning}
+              className="compact-submit learning"
+              aria-label="학습 결과 보기"
+            >
+              <span>학습 결과 보기</span>
+              <span className="compact-short-label">결과 보기</span>
             </button>
           ) : (
             <button
@@ -854,8 +866,10 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                 submitExam(false);
               }}
               className="compact-submit exam"
+              aria-label="시험 제출·채점"
             >
-              시험 제출·채점
+              <span>시험 제출·채점</span>
+              <span className="compact-short-label">제출·채점</span>
             </button>
           )}
         </nav>

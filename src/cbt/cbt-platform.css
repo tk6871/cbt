@@ -1762,20 +1762,15 @@
   .pager {
     gap: 18px;
   }
-  .pager button {
-    min-height: 48px;
-  }
   .compact-session-pager {
-    min-height: 78px;
+    min-height: 62px;
     gap: 12px;
     padding-top: 10px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .compact-session-pager > button {
     min-width: 122px;
-    min-height: 54px;
     border-radius: 12px;
-    font-size: 0.72rem;
   }
   .compact-session-pager > div {
     min-width: 176px;
@@ -1791,7 +1786,6 @@
   .pager button {
     width: 100%;
     min-width: 0;
-    min-height: 48px;
   }
   .pager > .pager-position {
     grid-column: 1 / -1;

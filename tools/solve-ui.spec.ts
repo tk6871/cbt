@@ -1,0 +1,152 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/functions/v1/cbt-analytics', (route) => route.abort());
+  await page.addLocatorHandler(page.locator('.pwa-error-notice'), (notice) =>
+    notice.getByRole('button', { name: '나중에', exact: true }).click()
+  );
+});
+
+async function launchRound(page: Page, key: string, round: string, mode: string) {
+  await page.addInitScript((qualification) => {
+    localStorage.setItem('modern-cbt-qualification-industrial', qualification);
+  }, key);
+  await page.goto('./?safe=1#/study/rounds');
+  await page.locator(`#round-card-${round}`).getByRole('button', { name: mode, exact: true }).click();
+}
+
+async function visibleButtonStyles(buttons: Locator, family: string, height: number, cardTools = false) {
+  await expect(buttons.first()).toBeVisible();
+  const styles = await buttons.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const button = node as HTMLElement;
+      const style = getComputedStyle(button);
+      const face = getComputedStyle(button, '::before');
+      return {
+        height: button.offsetHeight,
+        width: button.offsetWidth,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        lineHeight: style.lineHeight,
+        faceHeight: button.offsetHeight - parseFloat(face.top) - parseFloat(face.bottom),
+        textClipped: button.scrollWidth > button.clientWidth + 1,
+      };
+    })
+  );
+  expect(styles.length).toBeGreaterThanOrEqual(2);
+  for (const style of styles) {
+    expect(style.height).toBe(height);
+    expect(style.width).toBeGreaterThanOrEqual(height);
+    expect(style.fontFamily).toContain(family);
+    expect(style.fontSize).toBe('13px');
+    expect(style.fontWeight).toBe('600');
+    expect(style.lineHeight).toBe('15.6px');
+    expect(style.textClipped).toBe(false);
+    if (cardTools) expect(style.faceHeight).toBe(32);
+  }
+}
+
+async function expectNoOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+}
+
+const cardTools = '.question-utilities > button:visible';
+const topTools = ':is(.session-leading, .session-tools) > button:not(.timer-button):visible';
+const buttonHeight = (project: string) => (project === 'desktop' ? 32 : 44);
+
+test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타일과 작은 버튼을 사용한다', async ({ page }, info) => {
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 2048, height: 996 });
+  await page.goto('./?safe=1#/study/school-sports');
+  const full = page.locator('.final-tool').filter({ hasText: '전체 문제' });
+  await full.locator('summary').click();
+  await full.getByRole('button', { name: '학습모드', exact: true }).click();
+  const first = page.locator('#session-question-1');
+  await expect(first).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const height = buttonHeight(info.project.name);
+  await expect(first.locator(cardTools)).toHaveCount(5);
+  await visibleButtonStyles(first.locator(cardTools), 'CBT UI Sans', height, true);
+  await visibleButtonStyles(page.locator(topTools), 'CBT UI Sans', height);
+  await visibleButtonStyles(page.locator('.pager > button:visible'), 'CBT UI Sans', height);
+
+  await first.locator('.choice-button').nth(2).click();
+  await expect(first.locator('.explanation-box')).toBeVisible();
+  await visibleButtonStyles(first.locator('.explanation-title button:visible'), 'CBT UI Sans', height);
+  const reading = await first
+    .locator('.question-text, .choice-grid:not(.choice-layout-probe) .choice-copy, .explanation-copy')
+    .evaluateAll((nodes) =>
+      nodes
+        .filter((node) => node.getClientRects().length)
+        .map((node) => {
+          const style = getComputedStyle(node);
+          return [style.fontSize, style.lineHeight, style.fontFamily];
+        })
+    );
+  expect(reading).toHaveLength(6);
+  expect(new Set(reading.map((value) => JSON.stringify(value))).size).toBe(1);
+  expect(reading[0]?.slice(0, 2)).toEqual(['16px', '27.2px']);
+  await expectNoOverflow(page);
+
+  if (info.project.name === 'desktop') {
+    const gutter = () =>
+      page.locator('.session-main').evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return Math.abs(bounds.left - (innerWidth - bounds.right));
+      });
+    await expect.poll(gutter).toBeLessThan(1);
+    await expect(page.locator('.session-main')).toHaveCSS('width', '1600px');
+    await first.locator('.reading-focus').click();
+    await expect(page.locator('.question-columns')).toHaveClass(/reading-one/);
+    await expect(page.locator('.question-columns')).toHaveCSS('width', '900px');
+    await expect(page.locator('.pager')).toHaveCSS('width', '900px');
+  }
+});
+
+test('공조 고밀도 풀이 도구와 이동 버튼에 선택한 D2Coding을 적용한다', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('unified-cbt-solve-layout', 'comcbt');
+    localStorage.setItem('unified-cbt-font-family', 'd2coding');
+  });
+  await launchRound(page, 'hvac', 'hvac-20160306', '학습모드');
+  const height = buttonHeight(info.project.name);
+  await expect(page.locator('.session-shell')).toHaveClass(/layout-comcbt/);
+  await visibleButtonStyles(page.locator('#session-question-1').locator(cardTools), 'D2Coding', height, true);
+  await visibleButtonStyles(page.locator('.compact-session-pager > button:visible'), 'D2Coding', height);
+  await expectNoOverflow(page);
+});
+
+test('산업안전 시험에서 문항 도구와 OMR을 함께 연다', async ({ page }, info) => {
+  await launchRound(page, 'safety-engineer', 'safety-engineer-20220305', 'CBT 시험모드');
+  const first = page.locator('#session-question-1');
+  const height = buttonHeight(info.project.name);
+  await expect(first.locator(cardTools)).toHaveCount(4);
+  await visibleButtonStyles(first.locator(cardTools), 'CBT UI Sans', height, true);
+  const sheet = page.locator('.omr-sheet');
+  if (!(await sheet.isVisible())) {
+    await page.getByRole('button', { name: 'OMR 열기', exact: true }).click();
+  }
+  await expect(sheet).toBeVisible();
+  await expectNoOverflow(page);
+});
+
+test('교재 풀이의 저장·AI 질문·신고도 같은 글꼴과 버튼 크기를 쓴다', async ({ page }, info) => {
+  await page.goto('./?safe=1#/study/rounds');
+  await page.getByRole('button', { name: '교재 페이지별', exact: true }).click();
+  await page
+    .locator('.library-books')
+    .getByRole('button', { name: /에너지설비 교재/ })
+    .click();
+  await page.getByRole('button', { name: '쪽번호로 바로 열기 ↗', exact: true }).click();
+  await page.getByRole('textbox', { name: '쪽번호', exact: true }).fill('415');
+  await page.getByRole('button', { name: '문제 풀기 →', exact: true }).click();
+  const card = page.locator('.book-sheet-question').filter({
+    has: page.getByRole('heading', { name: '교재 24번', exact: true }),
+  });
+  const buttons = card.locator('.book-question-tools > button:visible');
+  await expect(buttons).toHaveCount(3);
+  await visibleButtonStyles(buttons, 'CBT UI Sans', buttonHeight(info.project.name), true);
+});

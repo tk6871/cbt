@@ -34,6 +34,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm run test:pwa
+
       - run: pnpm exec playwright install --with-deps chromium
 
       - name: Verify the published file layout in a browser
@@ -41,3 +43,9 @@ jobs:
           CBT_TEST_CHROMIUM: 'bundled'
           CBT_TEST_SITE: '_site'
         run: pnpm run test:pages
+
+      - name: Check solve controls at desktop, phone, and tablet sizes
+        env:
+          CBT_TEST_CHROMIUM: 'bundled'
+          CBT_TEST_SITE: '_site'
+        run: pnpm exec playwright test tools/solve-ui.spec.ts

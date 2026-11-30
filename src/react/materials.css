@@ -670,20 +670,15 @@
   flex-shrink: 0;
 }
 .question-card .explanation-title button {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--solve-control-height, 32px);
+  min-width: var(--solve-control-height, 32px);
   white-space: nowrap;
   padding-inline: 0.65rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--text);
   background: var(--surface-2);
-  font: inherit;
-  font-size: 0.77rem;
-}
-.learn-topbar .session-leading button {
-  min-width: 44px;
-  min-height: 44px;
+  font: var(--solve-control-font, inherit);
 }
 @media (max-width: 820px), (pointer: coarse) {
   .question-card .choice-grid button.choice-button,

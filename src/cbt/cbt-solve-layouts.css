@@ -440,13 +440,7 @@
   border-radius: 5px 5px 0 0;
 }
 .layout-comcbt .question-utilities {
-  --solve-control-height: 36px;
   gap: 4px;
-}
-@media (max-width: 820px), (pointer: coarse) {
-  .layout-comcbt .question-utilities {
-    --solve-control-height: 44px;
-  }
 }
 :is(.layout-standard, .layout-comcbt) .choice-button {
   border-color: transparent;
@@ -522,14 +516,14 @@
   .layout-standard .question-columns:has(> .question-column:only-child) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  /* 지문·보기·해설의 기본 크기를 맞추되 기존 가± 설정에 비례해 조절한다. */
-  .layout-standard
-    .question-area
-    :is(.question-text, .choice-copy, .explanation-copy, .explanation-box > .printed-study) {
-    font-size: calc(var(--question-text-size, 0.96rem) / 0.96);
-    line-height: 1.7;
-  }
+/* 지문·보기·해설의 기본 크기를 맞추되 기존 가± 설정에 비례해 조절한다. */
+.layout-standard
+  .question-area
+  :is(.question-text, .choice-copy, .explanation-copy, .explanation-box > .printed-study) {
+  font-size: calc(var(--question-text-size, 0.96rem) / 0.96);
+  line-height: 1.7;
 }
 
 .subject-source-chip {
@@ -617,13 +611,15 @@
 }
 .compact-session-pager > button {
   min-width: 86px;
-  min-height: 42px;
+  min-height: var(--solve-control-height);
   padding: 0 13px;
   border-radius: 9px;
   color: var(--on-primary);
   background: var(--primary);
-  font-size: 0.65rem;
-  font-weight: 850;
+  font: var(--solve-control-font);
+}
+.compact-submit .compact-short-label {
+  display: none;
 }
 .compact-session-pager > button:disabled {
   opacity: 0.35;
@@ -1160,7 +1156,9 @@
   .compact-session-pager > .compact-submit {
     min-width: 78px;
     padding: 0 5px;
-    font-size: 0.53rem;
+  }
+  .compact-submit .compact-short-label {
+    display: inline;
   }
 }
 
@@ -1180,10 +1178,7 @@
   }
   .compact-session-pager > button {
     min-width: 0;
-    min-height: 44px;
     padding: 0 4px;
-    font-size: 0.57rem;
-    line-height: 1.25;
   }
   .compact-session-pager > div {
     min-width: 0;
