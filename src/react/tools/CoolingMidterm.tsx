@@ -1,3 +1,5 @@
+/* 냉동공학 기말의 연습 범위와 회차를 고르고 풀이를 시작하게 한다. */
+
 import { useEffect, useMemo, useState } from 'react';
 import type { QuestionItem, StudyMode } from '../../cbt/types';
 import type { ExamRecord } from '../../cbt/storage';

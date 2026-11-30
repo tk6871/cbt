@@ -1,3 +1,5 @@
+/* 패치노트 목록과 현재 버전을 표시하고 상세 화면으로 이동한다. */
+
 import type { PatchViewModel } from '../../cbt/studyController';
 import { problemImage } from '../../cbt/problemImages';
 import { PatchReleaseDetail, PatchReleaseLink, PatchChanges, patchReleaseKey } from './PatchReleaseDetail';
@@ -21,11 +23,7 @@ export function renderPatchView(m: PatchViewModel) {
 
   if (activePatchRelease) {
     return (
-      <PatchReleaseDetail
-        release={activePatchRelease}
-        entries={patchEntries}
-        onOpenRelease={openRelease}
-      />
+      <PatchReleaseDetail release={activePatchRelease} entries={patchEntries} onOpenRelease={openRelease} />
     );
   }
 

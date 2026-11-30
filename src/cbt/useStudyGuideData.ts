@@ -1,3 +1,5 @@
+/* use 학습 안내 데이터에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import { signal as shallowRef } from '@preact/signals-core';
 import type { PracticalPrompt, StudyGuidePage } from './qualificationStudyGuides';
 

@@ -1,3 +1,5 @@
+/* 문항이나 교재 풀이에서 식과 단위를 확인할 수 있는 계산 안내를 구성한다. */
+
 import type { QuestionItem } from './types';
 import { studyExplanationText } from './examDisplayText';
 

@@ -1,3 +1,5 @@
+/* 날짜별 운영 집계와 문제 풀이 통계를 표시한다. */
+
 import { useMemo } from 'react';
 import type { AdminOverviewModel } from '../adminController';
 

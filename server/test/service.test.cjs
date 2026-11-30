@@ -1,3 +1,5 @@
+/* 서버의 콘텐츠와 학습 기록 API가 계약대로 응답하는지 확인한다. */
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');

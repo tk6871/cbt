@@ -1,3 +1,5 @@
+/* 학습 방식을 선택하는 오버레이와 선택 결과를 연결한다. */
+
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { showStudyOverlay } from '../cbt/studyOverlayHistory';

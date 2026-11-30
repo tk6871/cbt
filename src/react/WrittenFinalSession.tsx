@@ -1,3 +1,5 @@
+/* 기말 주관식을 한 문제씩 보여 주고 작성한 답과 채점 기준을 연결한다. */
+
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface WrittenQuestion {

@@ -1,3 +1,5 @@
+/* 실기 계산 풀이에 나오는 분수와 수식 줄을 읽기 형식으로 변환한다. */
+
 /** Explicitly reviewed fraction layouts shared by the web and printable booklet. */
 export type MathPart = string | { top: MathPart[]; bottom: MathPart[] };
 export type FractionLine = { parts: MathPart[]; note?: string };

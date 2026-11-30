@@ -1,3 +1,5 @@
+/* 공조냉동 학습 안내에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 export type HvacGuideSection = {
   title: string;
   summary: string;

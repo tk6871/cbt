@@ -1,3 +1,5 @@
+/* 운영 보고서 조회와 표시 조건을 관리 화면에 배치한다. */
+
 import { useMemo, useState } from 'react';
 import type { AdminIssuesModel, AdminResultsModel, QuestionIssueStatus } from '../adminController';
 

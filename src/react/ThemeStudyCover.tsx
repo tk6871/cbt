@@ -1,3 +1,5 @@
+/* 학습 화면에 적용한 테마의 표지와 배경을 그린다. */
+
 import { subjectPhoto } from './subjectPhotos';
 import { problemImage } from '../cbt/problemImages';
 import { responsiveImageAttrs, restoreOriginalImage } from '../cbt/responsiveImages';

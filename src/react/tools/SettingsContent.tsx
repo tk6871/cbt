@@ -1,3 +1,5 @@
+/* 설정 항목을 그룹으로 배치하고 사용자가 고른 설정을 적용한다. */
+
 import { GlassScene } from '../GlassScene';
 import { lazy, type ReactNode } from 'react';
 import { GlassPicker } from '../GlassPicker';

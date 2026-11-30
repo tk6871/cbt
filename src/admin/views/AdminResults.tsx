@@ -1,3 +1,5 @@
+/* 저장된 시험 결과와 점수 필터를 관리 화면에 표시한다. */
+
 import type { AdminResultsModel } from '../adminController';
 import { clsx as normalizeClass } from 'clsx';
 export function renderAdminResults(m: AdminResultsModel) {

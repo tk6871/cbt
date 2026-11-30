@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘공조 기말 4-27쪽 36번 지문·분수 보기·선도·해설’ 시나리오를 확인한다. */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // 배포 후보의 실제 정적 파일과 공개 자료 응답으로 검증한다.

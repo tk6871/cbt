@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘세 재질이 학습과 관리자에 공유되고 재접속 뒤에도 유지된다’ 시나리오를 확인한다. */
+
 import { expect, test } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });

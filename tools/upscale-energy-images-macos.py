@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 에너지설비 이미지 macOS 자료의 해상도를 높여 대조용 이미지를 만든다.
+
 """Stage, validate, and apply Energy Manager CBT image upscales on macOS.
 
 Pipeline:
@@ -40,10 +42,7 @@ STAGE_ROOT = PROJECT_ROOT / "work" / "energy-upscaled"
 TEMP_ROOT = PROJECT_ROOT / "work" / "energy-upscale-temp"
 LOG_ROOT = PROJECT_ROOT / "work" / "energy-upscale-logs"
 DEFAULT_ENGINE_ROOT = (
-    PROJECT_ROOT
-    / "tools"
-    / "realesrgan"
-    / "realesrgan-ncnn-vulkan-20220424-macos"
+    PROJECT_ROOT / "tools" / "realesrgan" / "realesrgan-ncnn-vulkan-20220424-macos"
 )
 DEFAULT_ENGINE = DEFAULT_ENGINE_ROOT / "realesrgan-ncnn-vulkan"
 
@@ -79,13 +78,9 @@ def discover_items() -> list[Item]:
         if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg"}
     )
     if len(gifs) != EXPECTED_GIF_COUNT:
-        raise RuntimeError(
-            f"Expected {EXPECTED_GIF_COUNT} Energy GIF files, found {len(gifs)}."
-        )
+        raise RuntimeError(f"Expected {EXPECTED_GIF_COUNT} Energy GIF files, found {len(gifs)}.")
     if len(jpgs) != EXPECTED_JPG_COUNT:
-        raise RuntimeError(
-            f"Expected {EXPECTED_JPG_COUNT} Energy JPG files, found {len(jpgs)}."
-        )
+        raise RuntimeError(f"Expected {EXPECTED_JPG_COUNT} Energy JPG files, found {len(jpgs)}.")
 
     items: list[Item] = []
     for source in gifs:
@@ -119,9 +114,7 @@ def discover_items() -> list[Item]:
         )
 
     if len(items) != EXPECTED_TOTAL_COUNT:
-        raise RuntimeError(
-            f"Expected {EXPECTED_TOTAL_COUNT} Energy images, found {len(items)}."
-        )
+        raise RuntimeError(f"Expected {EXPECTED_TOTAL_COUNT} Energy images, found {len(items)}.")
     return items
 
 
@@ -217,10 +210,7 @@ def run_engine(items: list[Item], engine: Path, tile_size: int) -> None:
         "-f",
         "png",
     ]
-    print(
-        f"MODEL - {len(pending)} images / {MODEL_NAME} / "
-        f"4x / tile {tile_size}px"
-    )
+    print(f"MODEL - {len(pending)} images / {MODEL_NAME} / 4x / tile {tile_size}px")
     with log_path.open("w", encoding="utf-8") as log:
         result = subprocess.run(
             command,
@@ -231,9 +221,7 @@ def run_engine(items: list[Item], engine: Path, tile_size: int) -> None:
         )
     if result.returncode != 0:
         tail = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-20:])
-        raise RuntimeError(
-            f"Real-ESRGAN failed with exit code {result.returncode}.\n{tail}"
-        )
+        raise RuntimeError(f"Real-ESRGAN failed with exit code {result.returncode}.\n{tail}")
 
     for item in pending:
         output = pending_output / item.four_x_path.name
@@ -242,8 +230,7 @@ def run_engine(items: list[Item], engine: Path, tile_size: int) -> None:
         expected = tuple(dimension * 4 for dimension in image_size(item.source))
         if image_size(output) != expected:
             raise RuntimeError(
-                f"Invalid 4x dimensions: {output} / "
-                f"{image_size(output)} != {expected}"
+                f"Invalid 4x dimensions: {output} / {image_size(output)} != {expected}"
             )
         shutil.copy2(output, item.four_x_path)
 
@@ -317,8 +304,7 @@ def validate(items: list[Item]) -> list[dict[str, object]]:
         writer.writeheader()
         writer.writerows(rows)
     print(
-        f"VALIDATED - {EXPECTED_GIF_COUNT} GIF→PNG + "
-        f"{EXPECTED_JPG_COUNT} JPG / {len(rows)} images"
+        f"VALIDATED - {EXPECTED_GIF_COUNT} GIF→PNG + {EXPECTED_JPG_COUNT} JPG / {len(rows)} images"
     )
     return rows
 

@@ -1,3 +1,5 @@
+/* 지게차 기말의 주관식 답을 입력하고 예시 답안과 비교할 수 있게 한다. */
+
 import { useEffect, useState } from 'react';
 import { WrittenFinalSession } from './WrittenFinalSession';
 

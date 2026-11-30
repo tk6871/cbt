@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 공조냉동 답안 영역 audit 자료을 브라우저나 보고서에서 확인할 수 있게 만든다.
+
 """Render review sheets for every HVAC restored-question answer highlight.
 
 The sheets are review artifacts only. They crop the answer area, preserve the
@@ -65,21 +67,26 @@ def unified_boxes(hotspots, segments):
         top = min(item["y"] for item in items)
         right = max(item["x"] + item["width"] for item in items)
         bottom = max(item["y"] + item["height"] for item in items)
-        boxes.append({
-            "choice": hotspot["choice"],
-            "x": left,
-            "y": top,
-            "width": right - left,
-            "height": bottom - top,
-        })
+        boxes.append(
+            {
+                "choice": hotspot["choice"],
+                "x": left,
+                "y": top,
+                "width": right - left,
+                "height": bottom - top,
+            }
+        )
 
     min_x = min(item["x"] for item in hotspots)
     max_x = max(item["x"] for item in hotspots)
     two_columns = max_x - min_x > 24
     columns = (
-        ([box for box in boxes if box["choice"] in (1, 3)],
-         [box for box in boxes if box["choice"] in (2, 4)])
-        if two_columns else (boxes,)
+        (
+            [box for box in boxes if box["choice"] in (1, 3)],
+            [box for box in boxes if box["choice"] in (2, 4)],
+        )
+        if two_columns
+        else (boxes,)
     )
     if two_columns:
         left_column, right_column = columns
@@ -136,7 +143,9 @@ def render_panel(
     overlay = Image.new("RGBA", image.size)
     draw = ImageDraw.Draw(overlay)
     missing = []
-    normalized = {item["choice"]: item for item in unified_boxes(hotspots, segments)} if unified else {}
+    normalized = (
+        {item["choice"]: item for item in unified_boxes(hotspots, segments)} if unified else {}
+    )
     for hotspot in hotspots:
         choice = hotspot["choice"]
         items = segments.get(str(choice), [])
@@ -168,7 +177,12 @@ def render_panel(
     short_name = relative.split("/questions/", 1)[-1]
     missing_label = f"  |  미검출: {','.join(map(str, missing))}" if missing else ""
     segment_count = sum(len(items) for items in segments.values())
-    header.text((10, 8), f"{short_name}  |  박스 {segment_count}개{missing_label}", font=font(21), fill=(20, 24, 31))
+    header.text(
+        (10, 8),
+        f"{short_name}  |  박스 {segment_count}개{missing_label}",
+        font=font(21),
+        fill=(20, 24, 31),
+    )
     panel.paste(image, (0, header_height))
     return panel
 
@@ -186,13 +200,21 @@ def main() -> None:
     parser.add_argument("--reviewed-segments", type=Path)
     parser.add_argument("--include", action="append", default=[])
     parser.add_argument("--match", default="", help="경로에 이 문자열이 들어간 이미지만 검수")
-    parser.add_argument("--unified", action="store_true", help="실제 화면처럼 답마다 통합 박스 한 개를 표시")
+    parser.add_argument(
+        "--unified", action="store_true", help="실제 화면처럼 답마다 통합 박스 한 개를 표시"
+    )
     args = parser.parse_args()
 
-    generated = read_typescript_object(args.generated_hotspots or args.root / "src/cbt/generatedHvacHotspots.ts")
-    reviewed = read_typescript_object(args.reviewed_hotspots or args.root / "src/cbt/reviewedHvacHotspots.ts")
+    generated = read_typescript_object(
+        args.generated_hotspots or args.root / "src/cbt/generatedHvacHotspots.ts"
+    )
+    reviewed = read_typescript_object(
+        args.reviewed_hotspots or args.root / "src/cbt/reviewedHvacHotspots.ts"
+    )
     hotspots = {**generated, **reviewed}
-    segments = read_typescript_object(args.segments or args.root / "src/cbt/generatedHvacAnswerSegments.ts")
+    segments = read_typescript_object(
+        args.segments or args.root / "src/cbt/generatedHvacAnswerSegments.ts"
+    )
     reviewed_segments = read_typescript_object(
         args.reviewed_segments or args.root / "src/cbt/reviewedHvacAnswerSegments.ts"
     )
@@ -201,10 +223,14 @@ def main() -> None:
         for path in set(segments) | set(reviewed_segments)
     }
     selected = set(args.include)
-    paths = sorted((
-        path for path in hotspots
-        if (not selected or path in selected) and (not args.match or args.match in path)
-    ), key=natural_key)
+    paths = sorted(
+        (
+            path
+            for path in hotspots
+            if (not selected or path in selected) and (not args.match or args.match in path)
+        ),
+        key=natural_key,
+    )
     if selected - set(paths):
         missing = ", ".join(sorted(selected - set(paths)))
         raise ValueError(f"좌표 데이터에 없는 이미지: {missing}")
@@ -217,7 +243,14 @@ def main() -> None:
     for sheet_index, start in enumerate(range(0, len(paths), args.per_sheet), 1):
         batch = paths[start : start + args.per_sheet]
         panels = [
-            render_panel(args.root, path, hotspots[path], segments.get(path, {}), args.panel_width, args.unified)
+            render_panel(
+                args.root,
+                path,
+                hotspots[path],
+                segments.get(path, {}),
+                args.panel_width,
+                args.unified,
+            )
             for path in batch
         ]
         rows = math.ceil(len(panels) / args.columns)

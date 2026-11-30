@@ -1,3 +1,5 @@
+/* 운영 조회에 필요한 방문 통계와 방문 기록을 표시한다. */
+
 import type { AdminVisitorsModel } from '../adminController';
 export function renderAdminVisitors(m: AdminVisitorsModel) {
   const {

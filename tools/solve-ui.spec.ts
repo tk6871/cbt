@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘스포츠리더십 문항 도구·상단·이동은 같은 글자 스타일과 작은 버튼을 사용한다’ 시나리오를 확인한다. */
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });

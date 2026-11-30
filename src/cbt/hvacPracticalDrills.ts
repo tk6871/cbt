@@ -1,3 +1,5 @@
+/* 공조냉동 실기 drills에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 
 const sourceNote =

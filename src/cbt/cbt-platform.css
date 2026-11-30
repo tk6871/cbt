@@ -1,3 +1,5 @@
+/* 입력 장치, 플랫폼과 동적 테마에 따른 학습 화면 보정을 적용한다. */
+
 /* Capacitor Android app: the website keeps its existing layout; native builds use
    touch-first phone/tablet navigation and system safe areas. */
 .native-app-tabbar,

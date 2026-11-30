@@ -1,3 +1,5 @@
+-- 사용자 이름으로 로그인하는 동기화 계정에 필요한 저장 구조를 추가한다.
+
 create table if not exists public.sync_account_recovery (
   user_id uuid primary key references auth.users(id) on delete cascade,
   username_key text not null unique,

@@ -1,3 +1,5 @@
+/* 유리 테마의 렌즈와 굴절 효과를 학습 화면에 적용한다. */
+
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { activeWallpaper, wallpapers } from './wallpaper';
 import { glassMaterial } from './glassMaterial';

@@ -1,3 +1,5 @@
+/* 학습 검색어와 보기 조건을 입력받고 조회 결과를 표시한다. */
+
 import type { SearchViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';

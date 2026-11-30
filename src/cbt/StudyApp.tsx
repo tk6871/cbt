@@ -1,3 +1,5 @@
+/* 학습 앱의 컨트롤러와 React 렌더링을 연결한다. */
+
 import { PinSolutionContext } from '../react/workspaceTypes';
 import { useControllerView } from '../react/useControllerView';
 import { createStudyController, type StudyController } from './studyController';

@@ -1,3 +1,5 @@
+/* Pages에 게시할 파일의 경로, 누락과 배포 용량을 검사한다. */
+
 import { lstat, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { readGitFileList } from './git-file-list.mjs';

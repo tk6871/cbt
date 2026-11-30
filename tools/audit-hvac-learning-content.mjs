@@ -1,3 +1,5 @@
+/* 공조냉동 학습 content 자료을 점검하고 문제 있는 항목을 확인한다. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';

@@ -1,3 +1,5 @@
+/* 교재와 시험지의 전사문, 인쇄 해설과 그림을 풀이용으로 연결한다. */
+
 import { coolingOriginalId } from './coolingRecordId';
 import { problemImage } from './problemImages';
 import type { LearningSolution, Question, QuestionItem } from './types';
@@ -26,6 +28,7 @@ export function assetReading(source?: string | null) {
   return normalized && window.CBT_PRINTED_STUDY ? window.CBT_PRINTED_STUDY.assets[normalized] : undefined;
 }
 
+// 문제 ID와 원본 이미지 배치 정보를 이용해 현재 문항의 인쇄 자료를 찾는다.
 export function printedQuestion(item: QuestionItem) {
   const data = window.CBT_PRINTED_STUDY;
   const question = item.question;

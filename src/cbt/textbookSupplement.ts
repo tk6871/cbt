@@ -1,3 +1,5 @@
+/* 검수된 보충 지문, 보기와 해설을 기존 교재 문항과 연결한다. */
+
 import { questionId, subjectFor } from './catalog';
 import type { TextbookKey } from './textbookRoutes';
 import type { QuestionItem } from './types';

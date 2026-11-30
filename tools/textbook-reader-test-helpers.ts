@@ -1,3 +1,5 @@
+/* 교재 교재 읽기 검사 보조 함수 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 import { expect, type Page } from '@playwright/test';
 
 export async function enterBookReader(page: Page) {

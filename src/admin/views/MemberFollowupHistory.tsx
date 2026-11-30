@@ -1,3 +1,5 @@
+/* 회원 후속 조치의 상태와 담당 변경 기록을 표시한다. */
+
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 

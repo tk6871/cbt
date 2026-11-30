@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘홈과 설정의 심각한 접근성 오류가 없다’ 시나리오를 확인한다. */
+
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 

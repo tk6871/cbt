@@ -1,3 +1,5 @@
+/* 문항의 원본 전사를 읽고 표시할 내용을 구성한다. */
+
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { explanationDisplay } from '../../cbt/explanationDisplay';
 import {

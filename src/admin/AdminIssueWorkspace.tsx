@@ -1,3 +1,5 @@
+/* 문항 이상 신고 상세와 검수 조치 도구를 연결한다. */
+
 import { useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Group, Panel, Separator } from 'react-resizable-panels';

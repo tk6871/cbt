@@ -1,3 +1,5 @@
+-- 이벤트 위치 정보를 저장할 필드와 색인을 추가한다.
+
 alter table public.visitor_profiles
   add column if not exists location_country text,
   add column if not exists location_country_code text,

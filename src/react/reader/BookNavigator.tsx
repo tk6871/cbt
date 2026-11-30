@@ -1,3 +1,5 @@
+/* 교재 쪽번호를 입력하거나 앞뒤로 이동하는 탐색을 처리한다. */
+
 import type { ReactNode } from 'react';
 import { textbookNames, type TextbookKey } from '../../cbt/textbookPages';
 

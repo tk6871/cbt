@@ -1,3 +1,5 @@
+/* 회차 로딩의 배치, 색상과 조작 요소 스타일을 정의한다. */
+
 .rounds-loading {
   display: flex;
   align-items: center;

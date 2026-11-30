@@ -1,3 +1,5 @@
+/* 팬 모형과 유체가 지나가는 경로를 설명하는 화면을 만든다. */
+
 import { useMemo, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei/core/OrbitControls';

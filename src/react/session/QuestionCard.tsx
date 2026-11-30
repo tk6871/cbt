@@ -1,3 +1,5 @@
+/* 현재 문제의 전사, 이미지, 답안과 해설 표시 상태를 구성한다. */
+
 import { usePrintedStudy } from './usePrintedStudy';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PinSolutionContext } from '../workspaceTypes';

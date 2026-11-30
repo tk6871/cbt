@@ -1,3 +1,5 @@
+/* 공조냉동 답안 영역을 점검하고 문제 있는 항목을 확인한다. */
+
 import fs from 'node:fs';
 
 function readObject(path) {

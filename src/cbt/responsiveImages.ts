@@ -1,3 +1,5 @@
+/* 기기와 화면 폭에 맞는 문제 사진 후보를 고른다. */
+
 import manifest from '../../data/responsive-images.json';
 
 type Entry = { width: number; height: number; variants: { src: string; width: number }[] };

@@ -1,3 +1,5 @@
+/* Android WebView에서 사용할 CBT 웹 진입점과 화면 설정을 연결한다. */
+
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {

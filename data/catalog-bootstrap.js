@@ -1,3 +1,5 @@
+/* 선택한 종목의 문제은행 스크립트를 불러오고 로딩 결과를 학습 앱에 전달한다. */
+
 (function () {
   var DISPLAY_KEY = 'unified-cbt-display-mode';
   var QUALIFICATION_KEY = 'modern-cbt-qualification-industrial';

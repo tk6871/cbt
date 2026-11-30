@@ -1,3 +1,5 @@
+/* 문제를 열기 전에 문항과 보기, 원본 이미지를 미리 확인할 수 있게 한다. */
+
 import { useState } from 'react';
 import { assetReading, hasPrintedInline, printedQuestion, replacePrintedInline } from '../cbt/printedStudy';
 import { problemImage, problemImageHtml } from '../cbt/problemImages';

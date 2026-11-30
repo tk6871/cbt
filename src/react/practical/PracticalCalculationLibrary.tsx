@@ -1,3 +1,5 @@
+/* 실기 계산 예제를 문제 유형과 공식으로 탐색할 수 있게 한다. */
+
 import './PracticalCalculationLibrary.css';
 import type { PracticalPrompt } from '../../cbt/hvacPracticalTypes';
 import { practicalSourceLabel } from '../../cbt/practicalLabels';

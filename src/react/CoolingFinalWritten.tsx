@@ -1,3 +1,5 @@
+/* 냉동공학 기말의 필답형 연습 문제와 예시 답안 화면을 구성한다. */
+
 import { useEffect, useState } from 'react';
 import { WrittenFinalSession } from './WrittenFinalSession';
 import { shuffle } from '../cbt/finalSelection';

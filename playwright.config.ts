@@ -1,3 +1,5 @@
+/* 학습 회귀 검사의 브라우저, 화면 크기와 로컬 테스트 서버를 설정한다. */
+
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({

@@ -1,3 +1,5 @@
+/* 공식을 선택하고 입력값을 바꿔 계산 결과를 확인하게 한다. */
+
 import { useMemo, useState } from 'react';
 import { ComputeEngine } from '@cortex-js/compute-engine';
 import { Calculator, RotateCcw, X } from 'lucide-react';

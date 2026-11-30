@@ -1,3 +1,5 @@
+/* 공조냉동 실기 공개 정답에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 type CuratedPracticalAnswer = { answer: string; explanation: string };
 
 export const curatedPracticalAnswers: Record<number, CuratedPracticalAnswer> = {

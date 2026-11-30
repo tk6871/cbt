@@ -1,3 +1,5 @@
+/* 시험·문제은행 자료를 서버에서 조회 가능한 형태로 변환하고 페이지를 제공한다. */
+
 import { Controller, Get, NotFoundException, Param, ParseIntPipe, StreamableFile } from '@nestjs/common';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';

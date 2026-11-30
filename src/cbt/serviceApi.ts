@@ -1,3 +1,5 @@
+/* 웹 앱이 사용하는 서버 요청 주소와 응답 형식을 공통 처리한다. */
+
 import type { Catalog } from './types';
 
 export function publicApiBase() {

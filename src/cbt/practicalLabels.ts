@@ -1,3 +1,5 @@
+/* 실기 문항의 작업 유형, 자료 구분과 화면에 표시할 이름을 제공한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 
 export function practicalSourceLabel(prompt: PracticalPrompt): string {

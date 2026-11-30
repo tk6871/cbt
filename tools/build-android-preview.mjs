@@ -1,3 +1,5 @@
+/* Android 미리보기를 정해진 형식으로 생성한다. */
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

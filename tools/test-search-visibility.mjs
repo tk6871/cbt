@@ -1,3 +1,5 @@
+/* 검색 노출의 예상 동작을 자동으로 검사한다. */
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';

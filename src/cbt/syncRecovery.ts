@@ -1,3 +1,5 @@
+/* 동기화 전에 남긴 사본을 저장하고 필요할 때 계정별로 복구한다. */
+
 import Dexie, { type EntityTable } from 'dexie';
 import type { LegacyStore } from './types';
 

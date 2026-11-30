@@ -1,3 +1,5 @@
+/* 자료 요청과 JSON 읽기에 시간 제한을 적용한다. */
+
 /** Bound the request and JSON read, including on WebViews without AbortSignal.timeout. */
 export async function fetchJson<T>(url: string | URL, timeout: number, options?: RequestInit): Promise<T> {
   const controller = new AbortController();

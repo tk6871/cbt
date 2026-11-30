@@ -1,3 +1,5 @@
+/* 플러그인 experiences에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 type PluginExperience = {
   name: string;
   area: string;

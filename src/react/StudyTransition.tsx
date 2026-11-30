@@ -1,3 +1,5 @@
+/* 학습 화면 사이의 전환과 움직임 줄이기 설정을 적용한다. */
+
 import {
   Children,
   cloneElement,

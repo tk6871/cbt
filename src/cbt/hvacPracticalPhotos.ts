@@ -1,3 +1,5 @@
+/* 공조냉동 실기 사진에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import rows from '../../data/hvac-practical-photo-20260917.json';
 import { curatedPracticalAnswers, completePracticalPublicAnswer } from './hvacPracticalPublicAnswers';
 import type { PracticalCategory, PracticalPrompt } from './hvacPracticalTypes';

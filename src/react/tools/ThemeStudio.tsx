@@ -1,3 +1,5 @@
+/* 학습 화면의 배경, 색상, 재질을 미리 보고 선택하게 한다. */
+
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReadonlySignal as Ref, Signal } from '@preact/signals-core';
 import { Gauge, Palette, RotateCcw, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react';

@@ -1,3 +1,5 @@
+/* 문제와 해설의 수학 표기를 KaTeX로 표시한다. */
+
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';

@@ -1,3 +1,5 @@
+/* 권한과 현재 화면을 기준으로 사용할 수 있는 관리 메뉴를 표시한다. */
+
 import { adminHref } from '../navigation';
 import type { AdminHeaderModel } from '../adminController';
 

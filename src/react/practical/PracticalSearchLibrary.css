@@ -1,3 +1,5 @@
+/* 실기 검색 자료실의 배치, 색상과 조작 요소 스타일을 정의한다. */
+
 .practical-search-form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

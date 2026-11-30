@@ -1,3 +1,5 @@
+/* 공조냉동 실기의 회차별 복원 자료를 학습용 문항 목록으로 연결한다. */
+
 import restoredRows from '../../data/hvac-practical-restored.json';
 import scanEnhancement from '../../data/hvac-practical-scan-enhancement-20261007.json';
 import publicVideos from '../../data/hvac-practical-public-video-sources.json';

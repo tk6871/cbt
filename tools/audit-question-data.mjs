@@ -1,3 +1,5 @@
+/* 문항 데이터를 점검하고 문제 있는 항목을 확인한다. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { readQuestionBanks } from './read-question-banks.mjs';

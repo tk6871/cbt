@@ -1,4 +1,7 @@
+# Android 학습을 정해진 기준으로 측정한다.
+
 """Sample Android battery temperature, thermal status and the main Chrome process over USB."""
+
 import argparse
 import json
 import os
@@ -76,8 +79,12 @@ def sample(shell):
     pss = number(memory, r"\bTOTAL PSS:\s*([\d,]+)")
     if pss is None:
         pss = number(memory, r"^\s*TOTAL\s+([\d,]+)\s")
-    return {"batteryCelsius": None if temp is None else temp / 10, "thermalStatus": thermal,
-            "chromeMainPid": int(processes[0]), "chromeMainPssKiB": pss}
+    return {
+        "batteryCelsius": None if temp is None else temp / 10,
+        "thermalStatus": thermal,
+        "chromeMainPid": int(processes[0]),
+        "chromeMainPssKiB": pss,
+    }
 
 
 def write_report(path, report):
@@ -140,22 +147,49 @@ def keep_usb_screen_awake(shell):
 def verify_flow(serial, shell, interval, path, report, stage):
     repo = Path(__file__).resolve().parents[1]
     with chrome_forwarding(serial) as port:
-        env = {**os.environ, "CBT_USB_CHROME_PORT": port, "CBT_USB_SERIAL": serial, "CBT_TEST_URL": "http://127.0.0.1:4310/",
-               "CBT_BOOK_SOURCE": "static", "CBT_BOOK_ROUTE": "first-visit", "CBT_BOOK_PWA": "1",
-               "CBT_STUDY_ENDURANCE": "1"}
-        for log, script in [("first-answer.jsonl", "measure-textbook-mobile.mjs"),
-                            ("sync.log", "verify-local-supabase.mjs")]:
+        env = {
+            **os.environ,
+            "CBT_USB_CHROME_PORT": port,
+            "CBT_USB_SERIAL": serial,
+            "CBT_TEST_URL": "http://127.0.0.1:4310/",
+            "CBT_BOOK_SOURCE": "static",
+            "CBT_BOOK_ROUTE": "first-visit",
+            "CBT_BOOK_PWA": "1",
+            "CBT_STUDY_ENDURANCE": "1",
+        }
+        for log, script in [
+            ("first-answer.jsonl", "measure-textbook-mobile.mjs"),
+            ("sync.log", "verify-local-supabase.mjs"),
+        ]:
             if stage not in ("all", log.split(".")[0]):
                 continue
             with (path.parent / log).open("w") as output:
-                subprocess.run(["node", "tools/" + script], cwd=repo, env=env,
-                               stdout=output, check=True, timeout=300)
+                subprocess.run(
+                    ["node", "tools/" + script],
+                    cwd=repo,
+                    env=env,
+                    stdout=output,
+                    check=True,
+                    timeout=300,
+                )
         if stage not in ("all", "3d"):
             return
-        command = ["npx", "--no-install", "playwright", "test", "tools/react-equipment-pdf.spec.ts",
-                   "--project=iphone-14-pro", "--grep", "원통다관식", "--output", str(path.parent / "browser")]
+        command = [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "tools/react-equipment-pdf.spec.ts",
+            "--project=iphone-14-pro",
+            "--grep",
+            "원통다관식",
+            "--output",
+            str(path.parent / "browser"),
+        ]
         with (path.parent / "endurance.log").open("w") as log:
-            child = subprocess.Popen(command, cwd=repo, env=env, stdout=log, stderr=log, start_new_session=True)
+            child = subprocess.Popen(
+                command, cwd=repo, env=env, stdout=log, stderr=log, start_new_session=True
+            )
             try:
                 take_readings(shell, None, interval, path, report, child)
             finally:
@@ -173,8 +207,17 @@ def main():
     parser.add_argument("--serial", help="ADB serial when several USB devices are connected")
     parser.add_argument("--seconds", type=int, help="Manual sampling duration (default 600)")
     parser.add_argument("--interval", type=int, default=30)
-    parser.add_argument("--verify", action="store_true", help="Use Android Chrome for both books, sync, and the 3D workload")
-    parser.add_argument("--stage", choices=("all", "first-answer", "sync", "3d"), default="all", help="Run one USB verification stage independently")
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Use Android Chrome for both books, sync, and the 3D workload",
+    )
+    parser.add_argument(
+        "--stage",
+        choices=("all", "first-answer", "sync", "3d"),
+        default="all",
+        help="Run one USB verification stage independently",
+    )
     args = parser.parse_args()
     if not args.verify and args.stage != "all":
         parser.error("--stage requires --verify")
@@ -195,9 +238,18 @@ def main():
     root = Path(__file__).resolve().parents[1] / "work/private-notes/android-study"
     root.mkdir(parents=True, exist_ok=True)
     path = Path(tempfile.mkdtemp(prefix="usb-", dir=root)) / "readings.json"
-    report = {"device": device, "android": android, "startedUtc": datetime.now(timezone.utc).isoformat(),
-              "workload": ("book-sync-3d" if args.stage == "all" else args.stage) if args.verify else "manual", "intervalSeconds": args.interval,
-              "finished": False, "metricsComplete": False, "samples": []}
+    report = {
+        "device": device,
+        "android": android,
+        "startedUtc": datetime.now(timezone.utc).isoformat(),
+        "workload": ("book-sync-3d" if args.stage == "all" else args.stage)
+        if args.verify
+        else "manual",
+        "intervalSeconds": args.interval,
+        "finished": False,
+        "metricsComplete": False,
+        "samples": [],
+    }
     print(f"{device} · Android {android}\n{path}", flush=True)
     try:
         if args.verify:
@@ -205,8 +257,11 @@ def main():
                 verify_flow(serial, shell, args.interval, path, report, args.stage)
         else:
             take_readings(shell, seconds, args.interval, path, report)
-        missing = [key for key in ("batteryCelsius", "thermalStatus", "chromeMainPssKiB")
-                   if any(row[key] is None for row in report["samples"])]
+        missing = [
+            key
+            for key in ("batteryCelsius", "thermalStatus", "chromeMainPssKiB")
+            if any(row[key] is None for row in report["samples"])
+        ]
         report["missingMetrics"] = missing
         report["metricsComplete"] = bool(report["samples"]) and not missing
         report["finished"] = True

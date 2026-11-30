@@ -1,3 +1,5 @@
+/* 키보드 및 터치 입력 설정을 읽고 적용한다. */
+
 export function readStudyPreference<T>(key: string, fallback: T, storage: 'session' | 'local' = 'local'): T {
   try {
     const json = (storage === 'session' ? sessionStorage : localStorage).getItem('cbt:' + key);

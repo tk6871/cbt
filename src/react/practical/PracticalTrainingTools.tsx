@@ -1,3 +1,5 @@
+/* 실기 답안 작성, 힌트와 채점 연습 도구를 문제에 연결한다. */
+
 import { comparePracticalQuantities } from '../../cbt/practicalQuantities';
 import type {
   PracticalAssessment,

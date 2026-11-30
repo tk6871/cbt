@@ -1,3 +1,5 @@
+/* 교재에 인쇄된 순서를 따라 보기 텍스트와 그림을 배치한다. */
+
 import type { CSSProperties } from 'react';
 
 export interface ImageChoice {

@@ -1,3 +1,5 @@
+/* Git 파일 목록 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 import { spawn } from 'node:child_process';
 
 // Stream NUL-separated paths: execFileSync's default 1 MiB buffer is too small
@@ -30,7 +32,8 @@ export async function readNulSeparated(command, args, { cwd } = {}) {
     }
   })();
   const [, , result] = await Promise.all([output, errors, closed]);
-  if (result.code !== 0) throw new Error(`Path listing failed (${result.signal || result.code}): ${errorText.trim()}`);
+  if (result.code !== 0)
+    throw new Error(`Path listing failed (${result.signal || result.code}): ${errorText.trim()}`);
   if (pending) throw new Error('Path listing ended without a NUL terminator');
   return paths;
 }

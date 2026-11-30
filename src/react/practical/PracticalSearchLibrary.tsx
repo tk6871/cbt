@@ -1,3 +1,5 @@
+/* 실기 문제를 검색해 원래 문제 또는 해설을 열 수 있게 한다. */
+
 import './PracticalSearchLibrary.css';
 import { practicalCategoryLabels, type PracticalPrompt } from '../../cbt/hvacPracticalTypes';
 import { practicalSourceLabel } from '../../cbt/practicalLabels';

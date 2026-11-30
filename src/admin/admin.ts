@@ -1,3 +1,5 @@
+/* 관리 앱의 초기 환경을 설정하고 React 진입점을 마운트한다. */
+
 // Unique entry basename keeps admin.css distinct from the learner main.css.
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';

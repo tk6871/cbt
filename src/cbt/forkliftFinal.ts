@@ -1,3 +1,5 @@
+/* 지게차 기말에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 // School practice questions, not transcriptions of the professor's exam.
 export const forkliftQuota = { 지게차: 5, 엔진: 5, 법규: 2, 일반안전: 3 } as const;
 export type ForkliftTopic = keyof typeof forkliftQuota;

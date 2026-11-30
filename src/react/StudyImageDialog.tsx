@@ -1,3 +1,5 @@
+/* 문제 사진을 별도 창에서 확대하고 닫을 수 있게 한다. */
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePinch } from '@use-gesture/react';
 import { showStudyOverlay } from '../cbt/studyOverlayHistory';

@@ -1,3 +1,5 @@
+/* 관리 화면 이름, 로그인 정보와 상단 명령을 표시한다. */
+
 import type { ReactNode } from 'react';
 import type { AdminHeaderModel } from '../adminController';
 import { clsx as normalizeClass } from 'clsx';

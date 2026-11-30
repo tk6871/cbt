@@ -1,3 +1,5 @@
+/* 제출한 답안과 채점 키를 비교해 과목별 점수와 합격 조건을 계산한다. */
+
 import type { QualificationRule } from './qualificationRules';
 import type { SessionState } from './types';
 

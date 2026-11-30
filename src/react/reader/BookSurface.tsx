@@ -1,3 +1,5 @@
+/* 교재 한 쪽의 문항 목록과 문제·답안 동작을 구성한다. */
+
 import type { HansolRecoveredExample } from '../../cbt/hansolRecovery';
 import { usePrintedStudy } from '../session/usePrintedStudy';
 import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';

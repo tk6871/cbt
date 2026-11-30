@@ -1,3 +1,5 @@
+/* 에너지 교재 원문 이미지의 지문·보기 영역과 응답 좌표를 해석한다. */
+
 import energyMidtermHotspots from '../../data/energy-midterm-hotspots.json' with { type: 'json' };
 import energyTextbookHotspots from '../../data/energy-textbook-hotspots.json' with { type: 'json' };
 import type { AnswerHotspot, Question, Round, QuestionItem } from './types';

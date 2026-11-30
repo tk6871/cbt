@@ -1,3 +1,5 @@
+/* 설비 3D 모형의 관찰 위치와 화면 시점을 맞춘다. */
+
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

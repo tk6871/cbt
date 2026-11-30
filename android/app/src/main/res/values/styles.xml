@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Android 앱 테마와 시작 화면 스타일을 정의한다. -->
 <resources>
 
     <!-- Base application theme. -->

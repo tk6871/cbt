@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 공조냉동 추가 해설을 해당 문항이나 회차에 연결한다. */
+
 
 import fs from 'node:fs';
 import path from 'node:path';

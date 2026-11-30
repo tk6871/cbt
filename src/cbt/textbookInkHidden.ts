@@ -1,3 +1,5 @@
+/* 교재 원문에서 답안 잉크가 가려진 이미지 경로를 찾는다. */
+
 import inkHidden from '../../data/hansol-book-ink-hidden.json' with { type: 'json' };
 
 export type BookInkHiddenAsset = {

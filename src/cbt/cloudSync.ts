@@ -1,3 +1,5 @@
+/* 계정의 로컬·서버 학습 기록을 병합하고 안전하게 동기화한다. */
+
 import { mergeTextbookAnswers } from './textbookAnswerProgress';
 import { publicApiBase, readLearning, writeLearning, deleteLearning } from './serviceApi';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
@@ -204,6 +206,7 @@ function mergeAttempt(local?: AttemptRecord, remote?: AttemptRecord): AttemptRec
   };
 }
 
+// 양쪽 기록을 공통 형식으로 만든 뒤 항목별 병합 규칙을 적용한다.
 function mergeStores(localValue: LegacyStore, remoteValue: LegacyStore): SyncStore {
   const local = normalizeStore(localValue);
   const remote = normalizeStore(remoteValue);
@@ -294,6 +297,7 @@ async function applyPayload(payload: SyncPayload): Promise<void> {
   }
 }
 
+// 읽기와 쓰기 사이에 계정이나 서버 저장값이 바뀌었는지 확인한 뒤 기록을 반영한다.
 export async function syncLearningData(): Promise<void> {
   if (!client || !session || syncing) {
     if (syncing) rerunRequested = true;

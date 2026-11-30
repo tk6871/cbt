@@ -1,3 +1,5 @@
+/* 문제 사진의 전사 자료를 찾아 텍스트 표시와 원본 대조에 제공한다. */
+
 import { problemImage } from './problemImages';
 import confirmed from '../../data/image-text/confirmed.json' with { type: 'json' };
 import readerVariants from '../../data/image-text/book-reader-variants.json' with { type: 'json' };

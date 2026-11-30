@@ -1,3 +1,5 @@
+/* Android 배포를 정해진 형식으로 생성한다. */
+
 import { existsSync } from 'node:fs';
 import { copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';

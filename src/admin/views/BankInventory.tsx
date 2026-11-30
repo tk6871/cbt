@@ -1,3 +1,5 @@
+/* 관리자가 종목별 문제은행 수록 상태를 확인할 수 있게 한다. */
+
 import { useState } from 'react';
 import banks from '../../../data/admin-bank-index.json';
 

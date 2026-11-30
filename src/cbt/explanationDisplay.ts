@@ -1,3 +1,5 @@
+/* 풀이에서 선택한 보기 방식에 따라 해설의 표시 순서를 결정한다. */
+
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 
 export type ExplanationDisplay = 'text' | 'image' | 'ocr';

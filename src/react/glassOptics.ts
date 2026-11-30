@@ -1,3 +1,5 @@
+/* 유리 테마 렌즈에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import {
   Mesh,
   OrthographicCamera,

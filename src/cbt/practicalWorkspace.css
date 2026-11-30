@@ -1,3 +1,5 @@
+/* 실기 학습 화면의 공구, 답안 작성과 실전 배치를 정의한다. */
+
 /* The available content width, not monitor resolution, chooses the layout. */
 .practical-calculation-library {
   color: var(--text);

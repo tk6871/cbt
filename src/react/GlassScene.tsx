@@ -1,3 +1,5 @@
+/* 유리 테마의 배경과 화면 그래픽을 렌더링한다. */
+
 import { useCallback, useState } from 'react';
 import { GlassLens } from './GlassLens';
 

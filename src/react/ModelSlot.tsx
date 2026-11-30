@@ -1,3 +1,5 @@
+/* 해설의 3D 장치 모형이 로드되는 영역과 대체 화면을 제공한다. */
+
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { allowMobileModel, lessons, type LessonKind } from './modelPreference';
 import ModelBoundary from './ModelBoundary';

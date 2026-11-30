@@ -1,3 +1,5 @@
+/* Gradle이 앱과 Capacitor 모듈을 불러오는 경로를 연결한다. */
+
 include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')

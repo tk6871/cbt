@@ -1,3 +1,5 @@
+/* 교재 쪽에서 직접 연 문제의 지문, 보기, 채점과 해설을 연결한다. */
+
 import { usePrintedStudy } from '../session/usePrintedStudy';
 import { SourceImageStage } from './SourceImageStage';
 import continuations from '../../../data/textbook-continuation-images.json';

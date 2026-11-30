@@ -1,3 +1,5 @@
+/* 교재 해설의 텍스트를 찾아 읽기 화면에서 표시할 형식으로 만든다. */
+
 import reviewed from '../../data/textbook-explanation-text.json' with { type: 'json' };
 import boundaries from '../../data/hansol-book-direct-boundaries.json' with { type: 'json' };
 import { textbookDirectPageMap, type TextbookDirectPart, type TextbookDirectSource } from './textbookPages';

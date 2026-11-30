@@ -1,3 +1,5 @@
+/* 이전 시험과 학습 세션의 기록을 목록으로 보여 준다. */
+
 import { RecordComparison } from './RecordComparison';
 import type { HistoryViewModel } from '../../cbt/studyController';
 

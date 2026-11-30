@@ -1,3 +1,5 @@
+# GitHub Pages가 배포할 웹 파일과 작업용 경로를 정의한다.
+
 # GitHub Pages는 main에서 운영 파일만 게시한다. work와 원본 검수 자료는 Git에 보존한다.
 include:
   - '_commonjsHelpers-*.js'

@@ -1,3 +1,5 @@
+/* 공조냉동 보기 좌표 editor 자료의 예상 동작을 자동으로 검사한다. */
+
 import fs from 'node:fs';
 import vm from 'node:vm';
 

@@ -1,3 +1,5 @@
+/* 냉동공학 범위에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { QuestionItem } from './types';
 
 // Textbook contents/coverage supplied by the user. Match the stem only;

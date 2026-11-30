@@ -1,3 +1,5 @@
+/* 에너지설비 교재 문항, 쪽과 회차를 학습 목록에 연결한다. */
+
 import type { Question, Round } from './types';
 export type EnergySourceMode = 'textbook' | 'combined';
 export const energySourceLabel = (mode: EnergySourceMode): string =>

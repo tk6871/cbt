@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 공조냉동 실기 영상 frames 자료을 적용하기 전에 확인할 수 있는 미리보기를 만든다.
+
 import argparse
 import json
 import subprocess
@@ -41,10 +43,23 @@ def find_video(video_root: Path, year: int, session: str) -> Path:
 
 
 def probe_video(video: Path) -> tuple[int, int]:
-    result = subprocess.run([
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height", "-of", "json", str(video),
-    ], check=True, capture_output=True, text=True)
+    result = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height",
+            "-of",
+            "json",
+            str(video),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     stream = json.loads(result.stdout)["streams"][0]
     return int(stream["width"]), int(stream["height"])
 
@@ -70,7 +85,10 @@ def load_targets(
     for row in rows:
         if int(row.get("year", 0)) != year or str(row.get("session")) != session:
             continue
-        for kind, paths in (("question", row.get("images", [])), ("answer", row.get("answerImages", []))):
+        for kind, paths in (
+            ("question", row.get("images", [])),
+            ("answer", row.get("answerImages", [])),
+        ):
             for relative in paths:
                 if str(relative).lower().endswith(".svg"):
                     continue
@@ -78,33 +96,51 @@ def load_targets(
                 backup = BACKUP_ROOT / f"{year}-{session}" / absolute.name
                 match_source = backup if backup.is_file() else absolute
                 image = Image.open(match_source).convert("RGB")
-                thumb_width = max(8, min(scan_width, round(image.width * scan_width / source_width)))
-                thumb_height = max(8, min(scan_height, round(image.height * scan_height / source_height)))
+                thumb_width = max(
+                    8, min(scan_width, round(image.width * scan_width / source_width))
+                )
+                thumb_height = max(
+                    8, min(scan_height, round(image.height * scan_height / source_height))
+                )
                 thumb = np.asarray(
                     image.resize((thumb_width, thumb_height), Image.Resampling.LANCZOS),
                     dtype=np.float32,
                 )
-                targets.append({
-                    "id": row["id"],
-                    "kind": kind,
-                    "relative": relative,
-                    "absolute": match_source,
-                    "width": image.width,
-                    "height": image.height,
-                    "thumb": thumb,
-                    "thumb_width": thumb_width,
-                    "thumb_height": thumb_height,
-                    "weight": ink_weight(thumb),
-                    "best": [],
-                })
+                targets.append(
+                    {
+                        "id": row["id"],
+                        "kind": kind,
+                        "relative": relative,
+                        "absolute": match_source,
+                        "width": image.width,
+                        "height": image.height,
+                        "thumb": thumb,
+                        "thumb_width": thumb_width,
+                        "thumb_height": thumb_height,
+                        "weight": ink_weight(thumb),
+                        "best": [],
+                    }
+                )
     return targets
 
 
-def scan_video(video: Path, targets: list[dict], fps: float, scan_width: int, scan_height: int) -> None:
+def scan_video(
+    video: Path, targets: list[dict], fps: float, scan_width: int, scan_height: int
+) -> None:
     command = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(video),
-        "-vf", f"fps={fps},scale={scan_width}:{scan_height}",
-        "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(video),
+        "-vf",
+        f"fps={fps},scale={scan_width}:{scan_height}",
+        "-pix_fmt",
+        "rgb24",
+        "-f",
+        "rawvideo",
+        "-",
     ]
     process = subprocess.Popen(command, stdout=subprocess.PIPE)
     frame_size = scan_width * scan_height * 3
@@ -113,7 +149,11 @@ def scan_video(video: Path, targets: list[dict], fps: float, scan_width: int, sc
         data = process.stdout.read(frame_size)
         if len(data) != frame_size:
             break
-        frame = np.frombuffer(data, dtype=np.uint8).reshape((scan_height, scan_width, 3)).astype(np.float32)
+        frame = (
+            np.frombuffer(data, dtype=np.uint8)
+            .reshape((scan_height, scan_width, 3))
+            .astype(np.float32)
+        )
         for target in targets:
             height = target["thumb_height"]
             width = target["thumb_width"]
@@ -130,10 +170,23 @@ def scan_video(video: Path, targets: list[dict], fps: float, scan_width: int, sc
 
 def extract_frame(video: Path, timestamp: float, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-ss", f"{timestamp:.3f}", "-i", str(video), "-frames:v", "1", str(output),
-    ], check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-ss",
+            f"{timestamp:.3f}",
+            "-i",
+            str(video),
+            "-frames:v",
+            "1",
+            str(output),
+        ],
+        check=True,
+    )
 
 
 def fit_image(image: Image.Image, width: int, height: int) -> Image.Image:
@@ -174,7 +227,9 @@ def timeline_sheet(
     for index, frame_path in enumerate(frames):
         x = (index % columns) * 480
         y = (index // columns) * 294
-        thumbnail = Image.open(frame_path).convert("RGB").resize((480, 270), Image.Resampling.LANCZOS)
+        thumbnail = (
+            Image.open(frame_path).convert("RGB").resize((480, 270), Image.Resampling.LANCZOS)
+        )
         sheet.paste(thumbnail, (x, y + 24))
         draw.text((x + 8, y + 7), f"{timestamps[index]:.1f}s", fill="black", font=font)
     output = output_dir / f"{round_key}-timeline-{start:g}-{end:g}-{step:g}.jpg"
@@ -186,7 +241,7 @@ def contact_sheets(targets: list[dict], output_dir: Path, round_key: str) -> lis
     font = ImageFont.load_default()
     sheets = []
     for page, start in enumerate(range(0, len(targets), 4), 1):
-        group = targets[start:start + 4]
+        group = targets[start : start + 4]
         sheet = Image.new("RGB", (1600, 4 * 300), "#e7ecf2")
         draw = ImageDraw.Draw(sheet)
         for row_index, target in enumerate(group):
@@ -206,7 +261,9 @@ def contact_sheets(targets: list[dict], output_dir: Path, round_key: str) -> lis
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="잘린 공조 필답형 이미지를 원본 영상 전체 프레임과 대조합니다.")
+    parser = argparse.ArgumentParser(
+        description="잘린 공조 필답형 이미지를 원본 영상 전체 프레임과 대조합니다."
+    )
     parser.add_argument("--round", required=True, help="예: 2024-1")
     parser.add_argument("--fps", type=float, default=1.0, help="초당 검색 프레임 수")
     parser.add_argument("--scan-width", type=int, default=160, help="검색용 축소 영상 너비")
@@ -230,12 +287,18 @@ def main() -> None:
         if start < 0 or end <= start or step <= 0:
             raise ValueError("--timeline은 시작:끝:간격이며 끝>시작, 간격>0이어야 합니다.")
         output = timeline_sheet(video, output_dir, args.round, start, end, step)
-        print(json.dumps({
-            "round": args.round,
-            "video": str(video),
-            "timeline": [start, end, step],
-            "contactSheet": str(output),
-        }, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "round": args.round,
+                    "video": str(video),
+                    "timeline": [start, end, step],
+                    "contactSheet": str(output),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
     targets = load_targets(
         year,
@@ -257,36 +320,52 @@ def main() -> None:
         target["mse"] = mse
         target["timestamp"] = timestamp
         target["preview"] = preview
-        manifest.append({
-            "id": target["id"],
-            "kind": target["kind"],
-            "image": target["relative"],
-            "sourceSize": [target["width"], target["height"]],
-            "timestamp": timestamp,
-            "mse": round(mse, 4),
-            "preview": str(preview),
-            "alternatives": [
-                {"timestamp": round(candidate_time, 3), "mse": round(candidate_mse, 4)}
-                for candidate_mse, candidate_time in target["best"][:8]
-            ],
-        })
+        manifest.append(
+            {
+                "id": target["id"],
+                "kind": target["kind"],
+                "image": target["relative"],
+                "sourceSize": [target["width"], target["height"]],
+                "timestamp": timestamp,
+                "mse": round(mse, 4),
+                "preview": str(preview),
+                "alternatives": [
+                    {"timestamp": round(candidate_time, 3), "mse": round(candidate_mse, 4)}
+                    for candidate_mse, candidate_time in target["best"][:8]
+                ],
+            }
+        )
     manifest_path = output_dir / "manifest.json"
-    manifest_path.write_text(json.dumps({
-        "round": args.round,
-        "video": str(video),
-        "videoSize": [source_width, source_height],
-        "fps": args.fps,
-        "scanSize": [args.scan_width, args.scan_height],
-        "items": manifest,
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "round": args.round,
+                "video": str(video),
+                "videoSize": [source_width, source_height],
+                "fps": args.fps,
+                "scanSize": [args.scan_width, args.scan_height],
+                "items": manifest,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     sheets = contact_sheets(targets, output_dir, args.round)
-    print(json.dumps({
-        "round": args.round,
-        "video": str(video),
-        "targets": len(targets),
-        "manifest": str(manifest_path),
-        "contactSheets": sheets,
-    }, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                "round": args.round,
+                "video": str(video),
+                "targets": len(targets),
+                "manifest": str(manifest_path),
+                "contactSheets": sheets,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+/* 실기 모의 시험의 문항 묶음과 풀이 진행 상태를 관리할 자료를 구성한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 import { additionalMockCandidate, type MockCandidate } from './practicalMockCandidates';
 

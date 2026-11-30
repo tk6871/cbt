@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 공조냉동 답안 영역을 입력 자료에서 생성한다.
+
 """Generate tight, per-line answer highlight segments with PaddleOCR PP-OCRv5.
 
 The existing four answer hotspots remain the click/choice source of truth. Paddle
@@ -33,8 +35,16 @@ def round2(value: float) -> float:
     return round(max(0.0, min(100.0, value)), 2)
 
 
-def intersection(left: float, top: float, right: float, bottom: float,
-                 other_left: float, other_top: float, other_right: float, other_bottom: float):
+def intersection(
+    left: float,
+    top: float,
+    right: float,
+    bottom: float,
+    other_left: float,
+    other_top: float,
+    other_right: float,
+    other_bottom: float,
+):
     x1 = max(left, other_left)
     y1 = max(top, other_top)
     x2 = min(right, other_right)
@@ -73,7 +83,12 @@ def merge_nearby_segments(segments: list[tuple[float, float, float, float]], ima
             vertical_overlap = min(current[3], item[3]) - max(current[1], item[1])
             min_height = min(current[3] - current[1], item[3] - item[1])
             if item[0] - current[2] <= max_gap and vertical_overlap >= min_height * 0.4:
-                current = (min(current[0], item[0]), min(current[1], item[1]), max(current[2], item[2]), max(current[3], item[3]))
+                current = (
+                    min(current[0], item[0]),
+                    min(current[1], item[1]),
+                    max(current[2], item[2]),
+                    max(current[3], item[3]),
+                )
             else:
                 merged.append(current)
                 current = item
@@ -81,7 +96,9 @@ def merge_nearby_segments(segments: list[tuple[float, float, float, float]], ima
     return sorted(merged, key=lambda item: (item[1], item[0]))
 
 
-def segments_for_hotspot(polys, scores, hotspot, image_width: int, image_height: int, extend_bottom: bool = False):
+def segments_for_hotspot(
+    polys, scores, hotspot, image_width: int, image_height: int, extend_bottom: bool = False
+):
     cell_left = hotspot["x"] / 100 * image_width
     cell_top = hotspot["y"] / 100 * image_height
     cell_right = (hotspot["x"] + hotspot["width"]) / 100 * image_width
@@ -97,7 +114,9 @@ def segments_for_hotspot(polys, scores, hotspot, image_width: int, image_height:
         xs = [float(point[0]) for point in poly]
         ys = [float(point[1]) for point in poly]
         left, top, right, bottom = min(xs), min(ys), max(xs), max(ys)
-        clipped = intersection(left, top, right, bottom, cell_left, cell_top, cell_right, cell_bottom)
+        clipped = intersection(
+            left, top, right, bottom, cell_left, cell_top, cell_right, cell_bottom
+        )
         if not clipped:
             continue
         x1, y1, x2, y2 = clipped
@@ -117,22 +136,30 @@ def segments_for_hotspot(polys, scores, hotspot, image_width: int, image_height:
         top = max(cell_top, top - padding_y)
         right = min(cell_right, right + padding_x)
         bottom = min(cell_bottom, bottom + padding_y)
-        result.append({
-            "x": round2(left / image_width * 100),
-            "y": round2(top / image_height * 100),
-            "width": round2((right - left) / image_width * 100),
-            "height": round2((bottom - top) / image_height * 100),
-        })
+        result.append(
+            {
+                "x": round2(left / image_width * 100),
+                "y": round2(top / image_height * 100),
+                "width": round2((right - left) / image_width * 100),
+                "height": round2((bottom - top) / image_height * 100),
+            }
+        )
     return result
 
 
 def merge_clipped_line_parts(segments):
     merged = []
     for segment in sorted(segments, key=lambda item: (item["y"], item["x"])):
-        match = next((item for item in reversed(merged)
-                      if abs((item["y"] + item["height"]) - segment["y"]) <= 0.35
-                      and abs(item["x"] - segment["x"]) <= 0.45
-                      and abs(item["width"] - segment["width"]) <= 0.75), None)
+        match = next(
+            (
+                item
+                for item in reversed(merged)
+                if abs((item["y"] + item["height"]) - segment["y"]) <= 0.35
+                and abs(item["x"] - segment["x"]) <= 0.45
+                and abs(item["width"] - segment["width"]) <= 0.75
+            ),
+            None,
+        )
         if match:
             match["height"] = round2(segment["y"] + segment["height"] - match["y"])
         else:
@@ -158,7 +185,9 @@ def pixel_line_segments(
     """Return tight ink bounds when OCR sees only part of a formula or diagram."""
     cell_left = max(0, int(hotspot["x"] / 100 * image_width))
     cell_top = max(0, int(hotspot["y"] / 100 * image_height))
-    cell_right = min(image_width, int((hotspot["x"] + hotspot["width"]) / 100 * image_width + 0.999))
+    cell_right = min(
+        image_width, int((hotspot["x"] + hotspot["width"]) / 100 * image_width + 0.999)
+    )
     normal_bottom = (hotspot["y"] + hotspot["height"]) / 100 * image_height
     cell_bottom = image_height if extend_bottom else min(image_height, int(normal_bottom + 0.999))
     if cell_right <= cell_left or cell_bottom <= cell_top:
@@ -208,19 +237,22 @@ def pixel_line_segments(
         top = max(cell_top, cell_top + y1 - padding_y)
         right = min(cell_right, cell_left + x2 + 1 + padding_x)
         bottom = min(cell_bottom, cell_top + y2 + 1 + padding_y)
-        result.append({
-            "x": round2(left / image_width * 100),
-            "y": round2(top / image_height * 100),
-            "width": round2((right - left) / image_width * 100),
-            "height": round2((bottom - top) / image_height * 100),
-        })
+        result.append(
+            {
+                "x": round2(left / image_width * 100),
+                "y": round2(top / image_height * 100),
+                "width": round2((right - left) / image_width * 100),
+                "height": round2((bottom - top) / image_height * 100),
+            }
+        )
     if result:
         anchor_limit = hotspot["x"] + hotspot["width"] * 0.28
         anchored = [item for item in result if item["x"] <= anchor_limit]
         if anchored:
             anchor_right = max(item["x"] + item["width"] for item in anchored)
             result = [
-                item for item in result
+                item
+                for item in result
                 if item["x"] <= anchor_limit or item["x"] <= anchor_right + hotspot["width"] * 0.05
             ]
     return result, ink
@@ -248,16 +280,20 @@ def expand_ocr_segments_to_ink(ocr_segments, pixel_segments):
         top = min(ocr_top, pixel_top)
         right = max(ocr["x"] + ocr["width"], pixel["x"] + pixel["width"])
         bottom = max(ocr_bottom, pixel_bottom)
-        expanded.append({
-            "x": round2(left),
-            "y": round2(top),
-            "width": round2(right - left),
-            "height": round2(bottom - top),
-        })
+        expanded.append(
+            {
+                "x": round2(left),
+                "y": round2(top),
+                "width": round2(right - left),
+                "height": round2(bottom - top),
+            }
+        )
     return expanded
 
 
-def needs_pixel_fallback(ocr_segments, pixel_segments, ink, hotspot, image_width: int, image_height: int):
+def needs_pixel_fallback(
+    ocr_segments, pixel_segments, ink, hotspot, image_width: int, image_height: int
+):
     if not pixel_segments or not ink:
         return False
     if not ocr_segments:
@@ -270,8 +306,12 @@ def needs_pixel_fallback(ocr_segments, pixel_segments, ink, hotspot, image_width
         absolute_x = cell_left + x
         absolute_y = cell_top + y
         if any(
-            item["x"] / 100 * image_width <= absolute_x <= (item["x"] + item["width"]) / 100 * image_width
-            and item["y"] / 100 * image_height <= absolute_y <= (item["y"] + item["height"]) / 100 * image_height
+            item["x"] / 100 * image_width
+            <= absolute_x
+            <= (item["x"] + item["width"]) / 100 * image_width
+            and item["y"] / 100 * image_height
+            <= absolute_y
+            <= (item["y"] + item["height"]) / 100 * image_height
             for item in ocr_segments
         ):
             covered += 1
@@ -320,7 +360,8 @@ def reassign_boundary_fragments(choices, image_hotspots):
             reference_height = max(item["height"] for item in current)
             reference_width = max(item["width"] for item in current)
             fragments = [
-                item for item in previous
+                item
+                for item in previous
                 if abs(item["y"] + item["height"] - boundary) <= 0.45
                 and item["height"] < reference_height * 0.58
                 and item["width"] < reference_width * 0.75
@@ -334,14 +375,17 @@ def reassign_boundary_fragments(choices, image_hotspots):
             # the text on that same row as well. Otherwise selecting the
             # previous answer also highlights the next answer's first line.
             companions = [
-                item for item in previous
+                item
+                for item in previous
                 if item not in fragments
                 and min(item["y"] + item["height"], fragment_bottom) - max(item["y"], fragment_top)
                 >= min(item["height"], fragment_bottom - fragment_top) * 0.35
             ]
             fragments.extend(companions)
             choices[str(previous_choice)] = [item for item in previous if item not in fragments]
-            choices[str(current_choice)] = sorted(fragments + current, key=lambda item: (item["y"], item["x"]))
+            choices[str(current_choice)] = sorted(
+                fragments + current, key=lambda item: (item["y"], item["x"])
+            )
 
 
 def reassign_cross_column_number_fragments(choices, image_hotspots):
@@ -369,16 +413,22 @@ def reassign_cross_column_number_fragments(choices, image_hotspots):
             continue
         maximum_width = max(item["width"] for item in segments)
         fragments = [
-            item for item in segments
+            item
+            for item in segments
             if abs(item["x"] + item["width"] - right["x"]) <= 0.7
             and item["width"] <= 8
             and item["width"] < maximum_width * 0.6
-            and any(other is not item and other["x"] + other["width"] + 1.5 < item["x"] for other in segments)
+            and any(
+                other is not item and other["x"] + other["width"] + 1.5 < item["x"]
+                for other in segments
+            )
         ]
         if fragments:
             choices[key] = [item for item in segments if item not in fragments]
             right_key = str(right["choice"])
-            choices[right_key] = sorted(fragments + choices.get(right_key, []), key=lambda item: (item["y"], item["x"]))
+            choices[right_key] = sorted(
+                fragments + choices.get(right_key, []), key=lambda item: (item["y"], item["x"])
+            )
 
 
 def write_output(path: Path, result: dict[str, Any]) -> None:
@@ -424,10 +474,21 @@ def main() -> None:
         image_hotspots = hotspots[relative]
         for hotspot in image_hotspots:
             same_column = [item for item in image_hotspots if abs(item["x"] - hotspot["x"]) < 12]
-            one_column_layout = max(item["x"] for item in image_hotspots) - min(item["x"] for item in image_hotspots) < 12
-            extend_bottom = one_column_layout and hotspot["y"] == max(item["y"] for item in same_column)
+            one_column_layout = (
+                max(item["x"] for item in image_hotspots)
+                - min(item["x"] for item in image_hotspots)
+                < 12
+            )
+            extend_bottom = one_column_layout and hotspot["y"] == max(
+                item["y"] for item in same_column
+            )
             segments = segments_for_hotspot(
-                prediction["dt_polys"], prediction["dt_scores"], hotspot, width, height, extend_bottom
+                prediction["dt_polys"],
+                prediction["dt_scores"],
+                hotspot,
+                width,
+                height,
+                extend_bottom,
             )
             segments = [item for item in segments if has_dark_ink(image, item, width, height)]
             pixel_segments, ink = pixel_line_segments(image, hotspot, width, height, extend_bottom)
@@ -448,7 +509,11 @@ def main() -> None:
         if index % 25 == 0 or index == len(paths):
             write_output(args.output, result)
             elapsed = time.perf_counter() - started
-            print(f"진행: {index}/{len(paths)}, 좌표 생성: {len(result)}, {elapsed:.1f}초", file=sys.stderr, flush=True)
+            print(
+                f"진행: {index}/{len(paths)}, 좌표 생성: {len(result)}, {elapsed:.1f}초",
+                file=sys.stderr,
+                flush=True,
+            )
 
     write_output(args.output, result)
     print(f"완료: {len(paths)}장 중 {len(result)}장", file=sys.stderr)

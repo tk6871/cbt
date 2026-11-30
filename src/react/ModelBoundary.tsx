@@ -1,3 +1,5 @@
+/* 3D 모형 로딩 오류를 학습 화면 내부에서 처리한다. */
+
 import { Component, type ReactNode } from 'react';
 export default class ModelBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };

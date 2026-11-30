@@ -1,3 +1,5 @@
+/* 생성 Android 배포 키 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, writeFile } from 'node:fs/promises';

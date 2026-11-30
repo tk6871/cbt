@@ -1,3 +1,5 @@
+/* 관리자 로그인, 상단 탐색과 공통 운영 도구의 스타일을 정의한다. */
+
 @font-face {
   font-family: 'Nanum Gothic';
   src: url('../../assets/fonts/NanumGothic-Regular.ttf') format('truetype');

@@ -1,3 +1,5 @@
+/* 교재 문제 ID를 교재 종류와 쪽번호 이동 경로에 연결한다. */
+
 export type TextbookKey = 'hansol' | 'energy';
 
 export const textbookNames = { hansol: '한솔 공조 교재', energy: '에너지설비 교재' };

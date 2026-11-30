@@ -1,3 +1,5 @@
+/* 실험 기능 화면에 해당하는 학습 화면과 조작 요소를 렌더링한다. */
+
 import type { BetaViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';
 export function renderBetaView(m: BetaViewModel) {

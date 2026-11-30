@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 공조냉동 실기 영상 프레임 보정을 적용하는 작업을 수행한다.
+
 import argparse
 import json
 import shutil
@@ -17,7 +19,10 @@ BACKUP_ROOT = ROOT / "work" / "hvac-practical-video-original-crops"
 
 
 def qa_font(size: int):
-    for path in ("/System/Library/Fonts/Helvetica.ttc", "/System/Library/Fonts/Supplemental/Arial.ttf"):
+    for path in (
+        "/System/Library/Fonts/Helvetica.ttc",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+    ):
         try:
             return ImageFont.truetype(path, size)
         except OSError:
@@ -34,7 +39,7 @@ def render_qa_sheets(repairs: list[dict], output_dir: Path) -> list[Path]:
     for round_key in sorted({row["round"] for row in repairs}):
         rows = [row for row in repairs if row["round"] == round_key]
         for page_start in range(0, len(rows), per_sheet):
-            page_rows = rows[page_start:page_start + per_sheet]
+            page_rows = rows[page_start : page_start + per_sheet]
             canvas = Image.new("RGB", (1200, 90 + 410 * len(page_rows)), "white")
             draw = ImageDraw.Draw(canvas)
             draw.text((24, 20), f"{round_key}  BEFORE / AFTER", fill="black", font=title_font)
@@ -50,7 +55,11 @@ def render_qa_sheets(repairs: list[dict], output_dir: Path) -> list[Path]:
                     x = 20 + column * 590 + (560 - image.width) // 2
                     image_y = y + 32 + (350 - image.height) // 2
                     canvas.paste(image, (x, image_y))
-                    draw.rectangle((20 + column * 590, y + 32, 580 + column * 590, y + 382), outline="#777", width=2)
+                    draw.rectangle(
+                        (20 + column * 590, y + 32, 580 + column * 590, y + 382),
+                        outline="#777",
+                        width=2,
+                    )
             page = page_start // per_sheet + 1
             output = output_dir / f"{round_key}-qa-{page}.jpg"
             canvas.save(output, "JPEG", quality=90)
@@ -72,7 +81,11 @@ def find_video(video_root: Path, round_key: str) -> Path:
             continue
         if not any(normalized(token) in name for token in tokens):
             continue
-        score = (1 if "/na/" in normalized(str(path)) else 0, 0 if "full ver" in name else 1, len(str(path)))
+        score = (
+            1 if "/na/" in normalized(str(path)) else 0,
+            0 if "full ver" in name else 1,
+            len(str(path)),
+        )
         candidates.append((score, path))
     if not candidates:
         raise FileNotFoundError(f"{round_key} 원본 영상을 찾지 못했습니다: {video_root}")
@@ -80,21 +93,39 @@ def find_video(video_root: Path, round_key: str) -> Path:
 
 
 def extract_frame(video: Path, timestamp: float, output: Path) -> None:
-    subprocess.run([
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-ss", f"{timestamp:.3f}", "-i", str(video), "-frames:v", "1", str(output),
-    ], check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-ss",
+            f"{timestamp:.3f}",
+            "-i",
+            str(video),
+            "-frames:v",
+            "1",
+            str(output),
+        ],
+        check=True,
+    )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="검수된 공조 필답형 영상 프레임으로 잘린 이미지를 복원합니다.")
+    parser = argparse.ArgumentParser(
+        description="검수된 공조 필답형 영상 프레임으로 잘린 이미지를 복원합니다."
+    )
     parser.add_argument("--apply", action="store_true", help="검수 목록을 실제 이미지에 적용")
     parser.add_argument("--qa-output", type=Path, help="교체 전후 검수표를 저장할 폴더")
     parser.add_argument("--video-root", type=Path, default=DEFAULT_VIDEO_ROOT)
     args = parser.parse_args()
 
     repairs = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    videos = {round_key: find_video(args.video_root, round_key) for round_key in sorted({row["round"] for row in repairs})}
+    videos = {
+        round_key: find_video(args.video_root, round_key)
+        for round_key in sorted({row["round"] for row in repairs})
+    }
     checked = []
     for row in repairs:
         target = ROOT / row["image"]
@@ -104,18 +135,32 @@ def main() -> None:
         if len(crop) != 4 or crop[0] < 0 or crop[1] < 0 or crop[2] <= crop[0] or crop[3] <= crop[1]:
             raise ValueError(f"잘못된 crop: {row}")
         current = Image.open(target)
-        checked.append({
-            "image": row["image"],
-            "sourceSize": list(current.size),
-            "outputSize": [crop[2] - crop[0], crop[3] - crop[1]],
-            "preserveCurrent": bool(row.get("preserveCurrent")),
-        })
+        checked.append(
+            {
+                "image": row["image"],
+                "sourceSize": list(current.size),
+                "outputSize": [crop[2] - crop[0], crop[3] - crop[1]],
+                "preserveCurrent": bool(row.get("preserveCurrent")),
+            }
+        )
     if args.qa_output and not args.apply:
         outputs = render_qa_sheets(repairs, args.qa_output)
-        print(json.dumps({"mode": "qa", "sheets": [str(path) for path in outputs]}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {"mode": "qa", "sheets": [str(path) for path in outputs]},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
     if not args.apply:
-        print(json.dumps({"mode": "check", "repairs": len(checked), "items": checked}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {"mode": "check", "repairs": len(checked), "items": checked},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
 
     with tempfile.TemporaryDirectory(prefix="cbt-hvac-practical-frame-repair-") as temp_dir_text:
@@ -142,8 +187,24 @@ def main() -> None:
                 feather = min(24, current.width, current.height)
                 for offset in range(feather):
                     alpha = round(255 * (feather - 1 - offset) / max(1, feather - 1))
-                    mask_draw.line((current.width - feather + offset, 0, current.width - feather + offset, current.height), fill=alpha)
-                    mask_draw.line((0, current.height - feather + offset, current.width, current.height - feather + offset), fill=alpha)
+                    mask_draw.line(
+                        (
+                            current.width - feather + offset,
+                            0,
+                            current.width - feather + offset,
+                            current.height,
+                        ),
+                        fill=alpha,
+                    )
+                    mask_draw.line(
+                        (
+                            0,
+                            current.height - feather + offset,
+                            current.width,
+                            current.height - feather + offset,
+                        ),
+                        fill=alpha,
+                    )
                 repaired.paste(current, (0, 0), mask)
             output = temp_dir / f"output-{index:03d}.png"
             repaired.save(output, format="PNG", optimize=True)

@@ -1,3 +1,5 @@
+# 로컬 Supabase 실행에 필요한 서비스와 함수 설정을 정의한다.
+
 [functions.cbt-analytics]
 verify_jwt = true
 

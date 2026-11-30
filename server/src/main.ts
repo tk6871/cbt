@@ -1,3 +1,5 @@
+/* NestJS API의 콘텐츠, 학습 기록과 상태 확인 경로를 구성한다. */
+
 import 'reflect-metadata';
 import compression from 'compression';
 import {

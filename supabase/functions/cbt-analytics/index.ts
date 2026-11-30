@@ -1,3 +1,5 @@
+/* 사이트 이벤트를 검증해 형식을 맞춘 뒤 대시보드용 기록에 반영한다. */
+
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 type IncomingEvent = {

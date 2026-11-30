@@ -1,3 +1,5 @@
+/* 문제 검색 색인을 백그라운드에서 읽고 결과의 문항 ID를 전달한다. */
+
 type SearchEntry = {
   id: string;
   qualificationKey: string;

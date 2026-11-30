@@ -1,3 +1,5 @@
+/* 교재 연습에 적용할 회차·범위와 제외 조건을 입력받는다. */
+
 import type { BookPracticeFilters } from '../cbt/textbookPracticeFilters';
 
 export function BookPracticeFilterControls({

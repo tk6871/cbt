@@ -1,3 +1,5 @@
+/* 독립 계산기의 입력, 계산 결과, 버튼과 테마 배치를 정의한다. */
+
 @font-face {
   font-family: 'Nanum Gothic';
   src: url('assets/fonts/NanumGothic-Regular.ttf') format('truetype');

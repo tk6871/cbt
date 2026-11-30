@@ -1,3 +1,5 @@
+/* 관리자 상태에 따라 로그인과 운영 도구 화면을 연결한다. */
+
 import { lazy } from 'react';
 import { OptionalTool } from '../react/OptionalTool';
 import { FollowupDesk } from './views/FollowupDesk';

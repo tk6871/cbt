@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# macOS에서 지정된 문제 이미지를 처리 도구에 전달하고 확대 결과를 저장한다.
+
 """Stage, validate, and apply CBT image upscales on Apple Silicon Macs.
 
 The tool never runs Real-ESRGAN against already-upscaled destination files.
@@ -29,12 +31,7 @@ STAGE_ROOT = WORK_ROOT / "stage"
 TEMP_ROOT = WORK_ROOT / "temp"
 LOG_ROOT = WORK_ROOT / "logs"
 MANIFEST_ROOT = WORK_ROOT / "manifests"
-ENGINE_ROOT = (
-    PROJECT_ROOT
-    / "tools"
-    / "realesrgan"
-    / "realesrgan-ncnn-vulkan-20220424-macos"
-)
+ENGINE_ROOT = PROJECT_ROOT / "tools" / "realesrgan" / "realesrgan-ncnn-vulkan-20220424-macos"
 DEFAULT_ENGINE = ENGINE_ROOT / "realesrgan-ncnn-vulkan"
 MODEL_NAME = "realesrgan-x4plus-anime"
 PIPELINE_NAME = "4x-model-to-2x-bicubic"
@@ -186,8 +183,7 @@ def ensure_historical_source(target: Target) -> Path:
     )
     if len(extracted) != target.expected_count:
         raise RuntimeError(
-            f"{target.key}: extracted {len(extracted)}, "
-            f"expected {target.expected_count}"
+            f"{target.key}: extracted {len(extracted)}, expected {target.expected_count}"
         )
     return source_root
 
@@ -201,8 +197,7 @@ def collect_items(target: Target) -> list[Item]:
     )
     if len(sources) != target.expected_count:
         raise RuntimeError(
-            f"{target.key}: found {len(sources)} sources, "
-            f"expected {target.expected_count}"
+            f"{target.key}: found {len(sources)} sources, expected {target.expected_count}"
         )
 
     items: list[Item] = []
@@ -309,15 +304,13 @@ def run_group(
         "png",
     ]
     print(
-        f"MODEL {target.key} group {group_position}/{group_count} "
-        f"- {len(pending)} images",
+        f"MODEL {target.key} group {group_position}/{group_count} - {len(pending)} images",
         flush=True,
     )
     started = time.monotonic()
     with log_path.open("a", encoding="utf-8") as log:
         log.write(
-            f"\nGROUP {group_position}/{group_count} {key} "
-            f"images={len(pending)} tile={tile_size}\n"
+            f"\nGROUP {group_position}/{group_count} {key} images={len(pending)} tile={tile_size}\n"
         )
         result = subprocess.run(
             command,
@@ -328,9 +321,7 @@ def run_group(
         )
     if result.returncode != 0:
         tail = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-30:])
-        raise RuntimeError(
-            f"{target.key}: Real-ESRGAN failed with {result.returncode}\n{tail}"
-        )
+        raise RuntimeError(f"{target.key}: Real-ESRGAN failed with {result.returncode}\n{tail}")
 
     for input_name, item in by_name.items():
         four_x = output_root / input_name
@@ -344,9 +335,7 @@ def run_group(
                 (item.width * 2, item.height * 2),
                 Image.Resampling.BICUBIC,
             )
-            temporary_stage = item.stage.with_name(
-                f".{item.stage.stem}.tmp{item.stage.suffix}"
-            )
+            temporary_stage = item.stage.with_name(f".{item.stage.stem}.tmp{item.stage.suffix}")
             if item.output_extension in (".jpg", ".jpeg"):
                 final_image.save(
                     temporary_stage,
@@ -382,8 +371,7 @@ def stage_target(
     groups = sorted(grouped.values(), key=lambda group: group[0].source.as_posix())
     complete = sum(1 for item in items if valid_stage(item))
     print(
-        f"START {target.key} - sources={len(items)} "
-        f"staged={complete} groups={len(groups)}",
+        f"START {target.key} - sources={len(items)} staged={complete} groups={len(groups)}",
         flush=True,
     )
     for position, group in enumerate(groups, start=1):
@@ -425,9 +413,7 @@ def validate_target(target: Target, tile_size: int) -> list[dict[str, object]]:
             }
         )
     if len(rows) != target.expected_count:
-        raise RuntimeError(
-            f"{target.key}: validated {len(rows)}, expected {target.expected_count}"
-        )
+        raise RuntimeError(f"{target.key}: validated {len(rows)}, expected {target.expected_count}")
 
     MANIFEST_ROOT.mkdir(parents=True, exist_ok=True)
     json_path = MANIFEST_ROOT / f"{target.key}.json"
@@ -454,7 +440,9 @@ def replace_data_references(target: Target, items: list[Item]) -> int:
         old_reference = item.source_relative.as_posix()
         if target.destination_relative:
             relative = item.source.relative_to(PROJECT_ROOT / target.source_relative)
-            new_reference = (target.destination_relative / relative.with_suffix(item.output_extension)).as_posix()
+            new_reference = (
+                target.destination_relative / relative.with_suffix(item.output_extension)
+            ).as_posix()
         else:
             new_reference = old_reference.rsplit(".", 1)[0] + item.output_extension
         old_count = data_text.count(old_reference)
@@ -480,9 +468,7 @@ def apply_target(target: Target, tile_size: int) -> None:
     items = collect_items(target)
     for position, item in enumerate(items, start=1):
         item.destination.parent.mkdir(parents=True, exist_ok=True)
-        temporary = item.destination.with_name(
-            f".{item.destination.name}.upscale.tmp"
-        )
+        temporary = item.destination.with_name(f".{item.destination.name}.upscale.tmp")
         shutil.copy2(item.stage, temporary)
         temporary.replace(item.destination)
         if position % 100 == 0 or position == len(items):
@@ -503,8 +489,7 @@ def apply_target(target: Target, tile_size: int) -> None:
             f"missing={len(missing)}, invalid={len(invalid)}"
         )
     print(
-        f"APPLIED {target.key} - images={len(items)} "
-        f"references_replaced={replacements}",
+        f"APPLIED {target.key} - images={len(items)} references_replaced={replacements}",
         flush=True,
     )
 
@@ -520,8 +505,7 @@ def inventory_target(target: Target) -> None:
                 "sources": len(items),
                 "staged_valid": staged,
                 "destinations_present": destinations,
-                "source_revision": target.source_revision
-                or "working-tree-original",
+                "source_revision": target.source_revision or "working-tree-original",
             },
             ensure_ascii=False,
         )

@@ -1,3 +1,5 @@
+/* 모형 preference에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import lessons from '../../assets/equipment/lessons.json';
 import { signal as ref } from '@preact/signals-core';
 export const allowMobileModel = ref(localStorage.getItem('cbt-mobile-model') === 'on');

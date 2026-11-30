@@ -1,3 +1,5 @@
+/* 학습 화면의 테마별 스타일과 화면 너비에 따른 배치를 재정의한다. */
+
 /* Readability pass: keep the dense two-column layout without shrinking text below the legacy CBT. */
 .qualification-copy strong {
   font-size: 0.94rem;

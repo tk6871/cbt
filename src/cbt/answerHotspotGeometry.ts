@@ -1,3 +1,5 @@
+/* 보기 사진의 상대 좌표를 클릭과 터치에서 사용하는 영역으로 변환한다. */
+
 import type { AnswerHotspot, AnswerHotspotSegment } from './types';
 
 function clamp(value: number): number {

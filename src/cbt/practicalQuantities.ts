@@ -1,3 +1,5 @@
+/* 실기 quantities에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 /** Conservative SI quantity comparison, not an official marking rule.
  * Prefixes: https://www.nist.gov/pml/owm/metric-si-prefixes
  * Compound dimensions stay distinct; no gauge/absolute pressure or C/K inference.

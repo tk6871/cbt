@@ -1,3 +1,5 @@
+/* Capacitor 환경에서 웹 학습 화면과 기기 기능을 연결한다. */
+
 export async function initializeNativeEnhancements(): Promise<void> {
   const [{ Keyboard }, { Network }] = await Promise.all([
     import('@capacitor/keyboard'),

@@ -1,3 +1,5 @@
+/* 실기 자료 period에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 
 export type PracticalMaterialPeriod = 'all' | 'since-2023-2' | 'before-2023-2';

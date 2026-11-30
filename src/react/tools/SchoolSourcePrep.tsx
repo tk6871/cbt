@@ -1,3 +1,5 @@
+/* 학교 시험 문제를 준비할 때 원자료를 찾고 올리는 화면을 구성한다. */
+
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import Cropper from 'cropperjs';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';

@@ -1,3 +1,5 @@
+/* 오답과 저장한 문항을 조건별로 골라 복습할 수 있게 한다. */
+
 import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 import type { WrongViewModel } from '../../cbt/studyController';

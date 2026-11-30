@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 해설 품질을 점검하고 문제 있는 항목을 확인한다. */
+
 
 import fs from 'node:fs';
 import { buildNamedHvacSourceIndex } from './explanation-source-index.mjs';

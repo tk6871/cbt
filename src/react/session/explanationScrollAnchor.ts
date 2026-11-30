@@ -1,3 +1,5 @@
+/* 해설을 접어도 보고 있는 문항 위치가 움직이지 않도록 보정한다. */
+
 type VisibleAnchor = { target: HTMLElement; top: number };
 type CloseSnapshot = { scroller: Element; scrollTop: number; height: number; anchor: VisibleAnchor | null };
 

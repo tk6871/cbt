@@ -1,3 +1,5 @@
+/* 교재 읽기의 현재 쪽, 선택한 문항과 열기 상태를 유지한다. */
+
 import type { TextbookKey } from './textbookPages';
 
 export type BookSelection = { from: string; to: string; contentsId: string; contentsLabel: string };

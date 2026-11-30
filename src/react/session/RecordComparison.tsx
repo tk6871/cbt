@@ -1,3 +1,5 @@
+/* 선택한 시험 기록의 성적 변화를 비교해 표시한다. */
+
 import { useState } from 'react';
 import type { ExamRecord } from '../../cbt/storage';
 

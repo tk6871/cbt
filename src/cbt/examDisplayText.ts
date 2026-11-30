@@ -1,3 +1,5 @@
+/* 회차 제목과 해설에 공통 표시 문구를 적용한다. */
+
 export function pastExamTitle(title: string): string {
   return title.replace(
     /(^|\s)(?:COMCBT(?:\.com)?|전자문제집\s*CBT|에듀강)\s+(?:공개\s+)?기출(?:\s*문제)?$/i,

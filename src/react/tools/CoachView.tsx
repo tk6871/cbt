@@ -1,3 +1,5 @@
+/* 학습 진도에 맞춰 복습 대상과 추천 풀이 범위를 제시한다. */
+
 import type { CSSProperties } from 'react';
 import type { CoachViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';

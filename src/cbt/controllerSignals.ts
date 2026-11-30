@@ -1,3 +1,5 @@
+/* 학습 컨트롤러에서 쓰는 반응형 상태와 화면 갱신을 연결한다. */
+
 import { computed, effect, signal, Signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { deepSignal } from 'deepsignal/core';
 

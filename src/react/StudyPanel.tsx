@@ -1,3 +1,5 @@
+/* 공통 학습 패널의 제목, 내용과 탐색 조작을 배치한다. */
+
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolName } from './workspaceTypes';
 

@@ -1,3 +1,5 @@
+/* 관리자의 회원 후속 조치 작업함을 배치한다. */
+
 import { useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { adminHref } from '../navigation';

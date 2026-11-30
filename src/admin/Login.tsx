@@ -1,3 +1,5 @@
+/* 관리자 로그인 입력과 서버 응답 상태를 표시한다. */
+
 import type { LoginModel } from './adminModels';
 import { useState } from 'react';
 export function Login({ busy, error, submit }: LoginModel) {

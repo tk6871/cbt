@@ -1,3 +1,5 @@
+/* 등록된 문제 이미지 경로의 목록을 생성하거나 현재 색인과 대조한다. */
+
 import fs from 'node:fs';
 const source = JSON.parse(fs.readFileSync('data/problem-images-webp90.json', 'utf8')).mappings;
 const dirs = new Map();

@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘SI 환산은 차원·부호·복합 단위를 보존한다’ 시나리오를 확인한다. */
+
 import { test, expect, type Page } from '@playwright/test';
 import { practicalQuantities, comparePracticalQuantities } from '../src/cbt/practicalQuantities';
 import { criterionMatchesDraft, practicalCriteria } from '../src/cbt/hvacPracticalTraining';

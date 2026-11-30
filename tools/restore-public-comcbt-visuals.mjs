@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 공개 기출 visuals 자료을 기존 자료와 대조해 복구한다. */
+
 
 import fs from 'node:fs';
 import path from 'node:path';

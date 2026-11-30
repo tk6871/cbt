@@ -1,3 +1,5 @@
+/* Capacitor WebView를 열고 새 APK 설치 시 이전 웹 응답 캐시를 비운다. */
+
 package com.tk6871.cbt;
 
 import android.content.SharedPreferences;

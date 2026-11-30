@@ -1,3 +1,5 @@
+/* 배포된 API에서 문제은행과 이미지 응답을 확인한다. */
+
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';

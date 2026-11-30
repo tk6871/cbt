@@ -1,3 +1,5 @@
+/* 학습 앱의 PC·모바일 탐색과 활성 메뉴를 그린다. */
+
 import type { SubjectSelection, MaterialSelection } from './studyModels';
 import { useRef } from 'react';
 

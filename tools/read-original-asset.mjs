@@ -1,3 +1,5 @@
+/* 원본 배포 자산을 읽어 작업에 필요한 필드를 추출한다. */
+
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

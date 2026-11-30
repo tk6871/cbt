@@ -1,3 +1,5 @@
+/* 실기 학습 자료를 검색하고 문항이 열리는 경로를 구성한다. */
+
 import { practicalCategoryLabels, type PracticalPrompt } from './hvacPracticalTypes';
 import { practicalSourceLabel } from './practicalLabels';
 

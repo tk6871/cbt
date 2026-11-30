@@ -1,3 +1,5 @@
+/* 냉동공학 기말 범위에서 조건에 맞는 연습문제 묶음을 구성한다. */
+
 import type { QuestionItem } from './types';
 import { coolingStem } from './coolingScope';
 import { uniqueSchoolItems } from './schoolQuestionBank';

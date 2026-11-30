@@ -1,3 +1,5 @@
+/* 문항·해설 이미지의 배포 경로를 해석한다. */
+
 import packed from '../../data/problem-image-index.json' with { type: 'json' };
 
 // Required app chunk: resolve preserved bank URLs before images are rendered.

@@ -1,3 +1,5 @@
+/* 관리자 화면에서 사용하는 날짜, 상태, 통계 표시 문자열을 구성한다. */
+
 import { problemImage } from '../cbt/problemImages';
 export function adminViewLabel(value: string | null): string {
   const key = (value || '').replace(/^next-/, '');

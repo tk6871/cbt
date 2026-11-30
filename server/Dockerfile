@@ -1,3 +1,5 @@
+# CBT API를 빌드하고 필요한 런타임 파일만 실행 이미지에 담는다.
+
 FROM node:22-bookworm-slim AS workspace
 WORKDIR /build
 RUN npm install --global pnpm@10.34.5

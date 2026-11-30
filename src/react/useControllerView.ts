@@ -1,3 +1,5 @@
+/* 컨트롤러의 상태 변경을 React 화면의 렌더링에 연결한다. */
+
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { useSignals } from '@preact/signals-react/runtime';
 

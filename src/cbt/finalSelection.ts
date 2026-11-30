@@ -1,3 +1,5 @@
+/* 기말 선택에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import { authoredMeta, type FinalSubject } from './finalCourseBank';
 import type { QuestionItem } from './types';
 import { energyKey, energyPick, energyPool } from './energyFinal';

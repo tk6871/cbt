@@ -1,3 +1,5 @@
+/* 공조냉동 실기 types에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 export type PracticalPromptGroup = 'public' | 'restored' | 'foundation' | 'drill' | 'supplement' | 'photos';
 export type PracticalCategory =
   | 'equipment'

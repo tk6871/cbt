@@ -1,3 +1,5 @@
+/* 해설 본문을 읽기 쉽게 조절하는 도구를 표시한다. */
+
 import { useState } from 'react';
 
 const conversions: Record<string, [string, number]> = {

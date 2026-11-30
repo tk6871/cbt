@@ -1,3 +1,5 @@
+/* 실기 문항에 대한 오류 신고 작성과 전송 상태를 표시한다. */
+
 import './PracticalIssueReport.css';
 import type { PracticalPrompt } from '../../cbt/hvacPracticalTypes';
 import { submitQuestionIssue, type QuestionIssueType } from '../../cbt/cloudSync';

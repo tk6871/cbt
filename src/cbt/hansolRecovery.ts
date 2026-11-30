@@ -1,3 +1,5 @@
+/* 한솔 검수 자료를 읽어 본문 객관식과 예제를 쪽번호 체계에 연결한다. */
+
 import { escapeTranscription } from './imageTranscription';
 import { bookSubject } from './printedSubject';
 import { fetchJson } from './fetchJson';

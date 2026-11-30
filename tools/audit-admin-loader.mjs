@@ -1,3 +1,5 @@
+/* 관리 화면 로더를 점검하고 문제 있는 항목을 확인한다. */
+
 // Exercise the actual loader with in-memory responses, never production accounts.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

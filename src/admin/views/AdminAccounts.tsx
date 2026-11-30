@@ -1,3 +1,5 @@
+/* 관리자와 회원 계정 조회 및 관련 조작 화면을 그린다. */
+
 import type { AdminAccountsModel } from '../adminController';
 import { clsx as normalizeClass } from 'clsx';
 export function renderAdminAccounts(m: AdminAccountsModel) {

@@ -1,3 +1,5 @@
+/* 실기 계산 문제, 풀이 식과 단위를 계산 연습 자료로 제공한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 import { fractionsForProblem, type FractionLine } from './practicalFractions';
 

@@ -1,3 +1,5 @@
+/* 문제은행, 기록과 브라우저 전역 자료에 쓰는 공통 자료형을 정의한다. */
+
 export type Choice = {
   text?: string;
   html?: string;

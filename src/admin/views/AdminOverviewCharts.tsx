@@ -1,3 +1,5 @@
+/* 운영 요약 데이터를 기간별 그래프로 표시한다. */
+
 import { useEffect, useRef } from 'react';
 import { init, use, type EChartsType } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';

@@ -1,3 +1,5 @@
+/* 학습 URL에서 화면과 패치노트 상세 식별자를 읽고, 이동 링크를 구성한다. */
+
 import { generatePath, matchRoutes } from 'react-router';
 
 export const studyViews = [
@@ -32,6 +34,7 @@ const routes = [{ path: routePath }, { path: patchReleasePath }];
 export function isStudyView(value: unknown): value is StudyView {
   return studyViews.some((view) => view === value);
 }
+// 패치노트 목록과 버전 상세는 같은 학습 메뉴의 주소로 해석한다.
 export function studyRouteFromHash(hash: string): { view: StudyView; patchRelease?: string } | undefined {
   if (!hash.startsWith('#/study/')) return;
   const match = matchRoutes(routes, hash.slice(1))?.[0];

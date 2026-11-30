@@ -1,3 +1,5 @@
+/* 해설 주변에 연결된 그림과 선도의 표시를 구성한다. */
+
 import { usePrintedStudy } from './usePrintedStudy';
 import { assetReading } from '../../cbt/printedStudy';
 import { useState } from 'react';

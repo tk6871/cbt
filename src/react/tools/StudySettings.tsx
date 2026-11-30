@@ -1,3 +1,5 @@
+/* 설정 화면의 검색, 선택 상태와 설정 내용 표시를 연결한다. */
+
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Monitor, Palette, ListChecks, BookOpen, Wrench, Database } from 'lucide-react';

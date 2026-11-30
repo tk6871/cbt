@@ -1,3 +1,5 @@
+/* 자격 종목별 과목과 추천 학습 순서를 안내한다. */
+
 import { hvacStudyGuideSections, type HvacGuideSection } from './hvacStudyGuide';
 import practicalSourceRows from '../../data/hvac-practical-moducbt.json';
 import { hvacPracticalDrills } from './hvacPracticalDrills';

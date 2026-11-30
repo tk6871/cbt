@@ -1,3 +1,5 @@
+/* 교재 문항에 표시할 원래 시험 회차와 번호를 구성한다. */
+
 // Printed tables of contents, not the IDs of CBT questions matched to the page.
 export const coolingAppendixGroups = [
   { prefix: '4-', limit: 196, starts: [7, 20, 33, 46, 58, 71, 84, 96, 109, 122, 134, 147, 160, 172, 184] },

@@ -1,3 +1,5 @@
+/* 에너지 교재에서 학습 범위에 맞는 연습 문항을 뽑는다. */
+
 export const energyDefaultCalculationTopics = [6, 11] as const;
 export const energyDefaultCalculationExcluded = [1, 2, 13, 15].map((n) => `school-energy-topic-${n}`);
 

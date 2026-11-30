@@ -1,3 +1,5 @@
+/* 컨트롤러가 사용하는 학습 상태와 저장 연동을 초기화한다. */
+
 import { signal } from '@preact/signals-core';
 import { subscribe } from 'valtio/vanilla';
 import { studyStore } from './storage';

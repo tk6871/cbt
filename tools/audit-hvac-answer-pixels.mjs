@@ -1,3 +1,5 @@
+/* 공조냉동 답안 pixels 자료을 점검하고 문제 있는 항목을 확인한다. */
+
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

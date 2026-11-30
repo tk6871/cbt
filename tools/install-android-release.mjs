@@ -1,3 +1,5 @@
+/* 설치 Android 배포 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';

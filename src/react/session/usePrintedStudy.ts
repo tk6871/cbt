@@ -1,3 +1,5 @@
+/* 배포된 문제·해설 전사를 읽고 공유 스냅샷을 React에 전달한다. */
+
 import { useEffect, useSyncExternalStore } from 'react';
 import { fetchJson } from '../../cbt/fetchJson';
 import type { PrintedStudyData } from '../../cbt/printedStudy';
@@ -38,6 +40,7 @@ function clearRetry() {
   retryTimer = undefined;
 }
 
+// 같은 전사 묶음을 여러 카드가 요청해도 하나의 공유 스냅샷만 만든다.
 async function load(retry = true) {
   if (snapshot() || loading || Date.now() < retryAfter) return;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="cbt-study-data"]');

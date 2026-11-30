@@ -1,3 +1,5 @@
+/* 검토 요청 해설에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import disputes from '../../data/disputed-question-explanations.json' with { type: 'json' };
 import { coolingBookFingerprint } from './coolingBookScope';
 import type { Question, Round } from './types';

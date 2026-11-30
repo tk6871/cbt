@@ -1,3 +1,5 @@
+/* 교재 선택, 쪽번호 열기와 연습 시작을 제공한다. */
+
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { HansolRecovery } from '../../cbt/hansolRecovery';
 import type { QuestionItem } from '../../cbt/types';

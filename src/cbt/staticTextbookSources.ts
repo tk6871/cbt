@@ -1,3 +1,5 @@
+/* 정적 배포에 포함된 교재별 문항·예제 자료를 읽는다. */
+
 import { fetchJson } from './fetchJson';
 import type { Question, QuestionItem, Round } from './types';
 import type { TextbookKey } from './textbookRoutes';

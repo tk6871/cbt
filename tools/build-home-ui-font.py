@@ -1,4 +1,7 @@
+# 홈 UI 글꼴을 정해진 형식으로 생성한다.
+
 """Build the small first-screen face from the existing licensed study font."""
+
 from pathlib import Path
 
 from fontTools import subset
@@ -34,12 +37,19 @@ home_chars = {ord(c) for c in text if ord(c) >= 32} | set(range(32, 127))
 common_chars = set(font.getBestCmap())
 subsetter.populate(unicodes=home_chars)
 subsetter.subset(font)
-names = {1: "CBT Home Sans", 3: "CBTHomeSans-Regular-v1", 4: "CBT Home Sans Regular",
-         6: "CBTHomeSans-Regular", 16: "CBT Home Sans", 20: "CBTHomeSans-Regular"}
+names = {
+    1: "CBT Home Sans",
+    3: "CBTHomeSans-Regular-v1",
+    4: "CBT Home Sans Regular",
+    6: "CBTHomeSans-Regular",
+    16: "CBT Home Sans",
+    20: "CBTHomeSans-Regular",
+}
 for record in font["name"].names:
     if record.nameID in names:
         record.string = names[record.nameID].encode(record.getEncoding())
 font.save(fonts / "CBTHomeSans-Regular.woff2")
+
 
 # Disjoint ranges let the browser skip the larger file for home labels and for
 # icons that neither font contains. Uncommon Hangul still uses the original TTF.

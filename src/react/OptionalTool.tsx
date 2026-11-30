@@ -1,3 +1,5 @@
+/* 학습 보조 도구가 로드될 때까지 상태와 대체 표시를 제공한다. */
+
 import { Component, Suspense, type ReactNode } from 'react';
 
 export function OptionalTool({ title, children }: { title: string; children: ReactNode }) {

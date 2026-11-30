@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 공조냉동 실기 복원을 읽어 CBT에서 사용하는 형식으로 변환한다. */
+
 
 import fs from 'node:fs';
 import path from 'node:path';

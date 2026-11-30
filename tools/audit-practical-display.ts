@@ -1,3 +1,5 @@
+/* 실기 표시를 점검하고 문제 있는 항목을 확인한다. */
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {

@@ -1,3 +1,5 @@
+/* 실기 문항 사진이 들어갈 자리를 확보하고 확대해서 읽게 한다. */
+
 import { useState } from 'react';
 import { problemImage } from '../../cbt/problemImages';
 import { StudyImageDialog } from '../StudyImageDialog';

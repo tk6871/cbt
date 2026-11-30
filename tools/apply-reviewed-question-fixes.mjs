@@ -1,3 +1,5 @@
+/* 검수된 문항 fixes 자료을 적용하는 작업을 수행한다. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -156,10 +158,26 @@ const fixes = [
       text: '몰리에르 선도상에서 건조도 x에 관한 설명으로 옳은 것은?',
       html: '몰리에르 선도상에서 건조도 x에 관한 설명으로 옳은 것은?',
       choices: [
-        { text: '몰리에르 선도의 포화액선상 건조도는 1이다.', html: '몰리에르 선도의 포화액선상 건조도는 1이다.', images: [] },
-        { text: '액체 70%, 증기 30%인 냉매의 건조도는 0.70이다.', html: '액체 70%, 증기 30%인 냉매의 건조도는 0.70이다.', images: [] },
-        { text: '건조도는 습포화증기 구역 내에서만 존재한다.', html: '건조도는 습포화증기 구역 내에서만 존재한다.', images: [] },
-        { text: '건조도라 함은 과열증기 중 증기에 대한 포화액체의 양을 말한다.', html: '건조도라 함은 과열증기 중 증기에 대한 포화액체의 양을 말한다.', images: [] },
+        {
+          text: '몰리에르 선도의 포화액선상 건조도는 1이다.',
+          html: '몰리에르 선도의 포화액선상 건조도는 1이다.',
+          images: [],
+        },
+        {
+          text: '액체 70%, 증기 30%인 냉매의 건조도는 0.70이다.',
+          html: '액체 70%, 증기 30%인 냉매의 건조도는 0.70이다.',
+          images: [],
+        },
+        {
+          text: '건조도는 습포화증기 구역 내에서만 존재한다.',
+          html: '건조도는 습포화증기 구역 내에서만 존재한다.',
+          images: [],
+        },
+        {
+          text: '건조도라 함은 과열증기 중 증기에 대한 포화액체의 양을 말한다.',
+          html: '건조도라 함은 과열증기 중 증기에 대한 포화액체의 양을 말한다.',
+          images: [],
+        },
       ],
       answer: 3,
       explanation:
@@ -255,7 +273,11 @@ const fixes = [
         { text: '흡입양정이 작을 경우', html: '흡입양정이 작을 경우', images: [] },
         { text: '액체 온도가 높을 경우', html: '액체 온도가 높을 경우', images: [] },
         { text: '날개차의 원주속도가 클 경우', html: '날개차의 원주속도가 클 경우', images: [] },
-        { text: '날개차의 모양이 적당하지 않을 경우', html: '날개차의 모양이 적당하지 않을 경우', images: [] },
+        {
+          text: '날개차의 모양이 적당하지 않을 경우',
+          html: '날개차의 모양이 적당하지 않을 경우',
+          images: [],
+        },
       ],
       answer: 1,
       explanation:
@@ -348,10 +370,22 @@ const fixes = [
       text: '다음 기술내용은 온수난방의 특징을 기술한 것이다. 적합하지 못한 항목은?',
       html: '다음 기술내용은 온수난방의 특징을 기술한 것이다. 적합하지 못한 항목은?',
       choices: [
-        { text: '온수온도를 계절적으로 중앙기계실에서 자동적으로 용이하게 조절할 수 있다.', html: '온수온도를 계절적으로 중앙기계실에서 자동적으로 용이하게 조절할 수 있다.', images: [] },
+        {
+          text: '온수온도를 계절적으로 중앙기계실에서 자동적으로 용이하게 조절할 수 있다.',
+          html: '온수온도를 계절적으로 중앙기계실에서 자동적으로 용이하게 조절할 수 있다.',
+          images: [],
+        },
         { text: '연속 운전 시 종합 열손실이 크다.', html: '연속 운전 시 종합 열손실이 크다.', images: [] },
-        { text: '증기난방보다 일반적으로 설비비가 많이 든다.', html: '증기난방보다 일반적으로 설비비가 많이 든다.', images: [] },
-        { text: '저온방열이므로 안전하고 양호한 온열환경이 얻어진다.', html: '저온방열이므로 안전하고 양호한 온열환경이 얻어진다.', images: [] },
+        {
+          text: '증기난방보다 일반적으로 설비비가 많이 든다.',
+          html: '증기난방보다 일반적으로 설비비가 많이 든다.',
+          images: [],
+        },
+        {
+          text: '저온방열이므로 안전하고 양호한 온열환경이 얻어진다.',
+          html: '저온방열이므로 안전하고 양호한 온열환경이 얻어진다.',
+          images: [],
+        },
       ],
       answer: 2,
       explanationConfidence: 'high',
@@ -428,7 +462,9 @@ for (const fix of fixes) {
   const exported = context.window[fix.globalName];
   const catalogs = Array.isArray(exported) ? exported : [exported];
   const catalog = catalogs.find((item) => item?.key === fix.catalogKey);
-  const round = catalog?.rounds?.find((item) => fix.roundId ? item.id === fix.roundId : item.date === fix.date);
+  const round = catalog?.rounds?.find((item) =>
+    fix.roundId ? item.id === fix.roundId : item.date === fix.date
+  );
   const question = round?.questions?.find((item) => item.number === fix.number);
   if (!question) throw new Error(`${fix.catalogKey} ${fix.date} ${fix.number}번 문항을 찾지 못했습니다.`);
 

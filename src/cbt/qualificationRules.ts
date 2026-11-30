@@ -1,3 +1,5 @@
+/* 자격 종목별 시험 과목, 시험시간과 점수 기준을 제공한다. */
+
 export type QualificationScoring = 'subject-average' | 'total-only';
 
 export type QualificationRule = {

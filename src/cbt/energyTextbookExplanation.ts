@@ -1,3 +1,5 @@
+/* 에너지설비 교재의 인쇄 해설을 문제와 페이지에 연결한다. */
+
 import editorial from '../../data/energy-reviewed-explanations.json' with { type: 'json' };
 import matches from '../../data/energy-textbook-comcbt-links.json' with { type: 'json' };
 import { coolingBookFingerprint } from './questionFingerprint';

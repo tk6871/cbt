@@ -1,3 +1,5 @@
+/* 학습 문제의 계산 예제와 풀이 연습을 찾는 화면을 구성한다. */
+
 import type { CalculationViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';

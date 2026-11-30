@@ -1,3 +1,5 @@
+/* 설정 화면의 항목 이름, 검색 키워드와 기본값을 정의한다. */
+
 import { glassMaterials, type GlassMaterial } from '../react/glassMaterial';
 
 export interface SettingsValues {

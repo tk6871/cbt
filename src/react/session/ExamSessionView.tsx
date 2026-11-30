@@ -1,3 +1,5 @@
+/* 시험과 학습 회차의 문항, OMR과 이동 도구를 배치한다. */
+
 import './session.css';
 import { clsx as normalizeClass } from 'clsx';
 import { ArrowLeft, Calculator, Menu, NotebookPen, Settings } from 'lucide-react';

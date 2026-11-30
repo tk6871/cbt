@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 실기 verification 자료에 필요한 작업을 실행한다. */
+
 // Fixed local verification queue. No AI calls, downloads, image replacement or Git writes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,28 +27,58 @@ const steps = [
   ['typecheck', npm, ['run', 'typecheck']],
   ...(withBuild ? [['web-build', npm, ['run', 'build:android:web']]] : []),
   ['pwa', npm, ['run', 'test:pwa']],
-  ['browser-images', node, ['node_modules/@playwright/test/cli.js', 'test', 'tools/practical-full-image-review.spec.ts', '--project=desktop', '--workers=1']],
+  [
+    'browser-images',
+    node,
+    [
+      'node_modules/@playwright/test/cli.js',
+      'test',
+      'tools/practical-full-image-review.spec.ts',
+      '--project=desktop',
+      '--workers=1',
+    ],
+  ],
 ];
 if (args.includes('--plan')) {
   console.log(steps.map(([name, cmd, argv]) => `${name}: ${cmd} ${argv.join(' ')}`).join('\n'));
   process.exit(0);
 }
 fs.mkdirSync(base, { recursive: true });
-const runDir = worker >= 0 ? path.resolve(args[worker + 1] || '') : fs.mkdtempSync(path.join(base, `${new Date().toISOString().replace(/[:.]/g, '-')}-`));
-if (path.dirname(runDir) !== base || !fs.statSync(runDir).isDirectory()) throw new Error('Invalid run directory');
+const runDir =
+  worker >= 0
+    ? path.resolve(args[worker + 1] || '')
+    : fs.mkdtempSync(path.join(base, `${new Date().toISOString().replace(/[:.]/g, '-')}-`));
+if (path.dirname(runDir) !== base || !fs.statSync(runDir).isDirectory())
+  throw new Error('Invalid run directory');
 const statusFile = path.join(runDir, 'status.json');
 if (args.includes('--background') && worker < 0) {
   const fd = fs.openSync(path.join(runDir, 'run.log'), 'a');
   const child = spawn(node, [self, '--worker', runDir, ...(withBuild ? ['--build'] : [])], {
-    cwd: root, detached: true, stdio: ['ignore', fd, fd],
+    cwd: root,
+    detached: true,
+    stdio: ['ignore', fd, fd],
   });
-  child.on('error', error => { console.error(error); process.exitCode = 1; });
-  child.on('spawn', () => console.log(JSON.stringify({ pid: child.pid, runDir, statusFile, log: path.join(runDir, 'run.log') }, null, 2)));
+  child.on('error', (error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+  child.on('spawn', () =>
+    console.log(
+      JSON.stringify({ pid: child.pid, runDir, statusFile, log: path.join(runDir, 'run.log') }, null, 2)
+    )
+  );
   child.unref();
   fs.closeSync(fd);
 } else {
-  const status = { pid: process.pid, startedAt: new Date().toISOString(), state: 'starting', withBuild, steps: [],
-    scope: 'Structure, hashes, build and browser rendering only; not original-source/answer correctness or manual image approval.' };
+  const status = {
+    pid: process.pid,
+    startedAt: new Date().toISOString(),
+    state: 'starting',
+    withBuild,
+    steps: [],
+    scope:
+      'Structure, hashes, build and browser rendering only; not original-source/answer correctness or manual image approval.',
+  };
   const save = () => {
     fs.writeFileSync(`${statusFile}.tmp`, JSON.stringify(status, null, 2) + '\n');
     fs.renameSync(`${statusFile}.tmp`, statusFile);
@@ -56,7 +88,10 @@ if (args.includes('--background') && worker < 0) {
   let server;
   let active;
   let stopping = false;
-  const stop = () => { stopping = true; active?.kill('SIGTERM'); };
+  const stop = () => {
+    stopping = true;
+    active?.kill('SIGTERM');
+  };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
   save();
@@ -66,21 +101,53 @@ if (args.includes('--background') && worker < 0) {
     locked = true;
     fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, runDir }) + '\n');
     fs.closeSync(fd);
-    const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff': 'font/woff', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
+    const mime = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'text/javascript',
+      '.mjs': 'text/javascript',
+      '.css': 'text/css',
+      '.json': 'application/json',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+      '.woff': 'font/woff',
+      '.woff2': 'font/woff2',
+      '.wasm': 'application/wasm',
+    };
     server = http.createServer(async (req, res) => {
       try {
-        if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }
+        if (!['GET', 'HEAD'].includes(req.method)) {
+          res.writeHead(405).end();
+          return;
+        }
         const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
         const parts = pathname.split('/');
-        if (parts.some(p => p.startsWith('.'))) { res.writeHead(403).end(); return; }
+        if (parts.some((p) => p.startsWith('.'))) {
+          res.writeHead(403).end();
+          return;
+        }
         const file = await fs.promises.realpath(path.join(root, pathname === '/' ? 'index.html' : pathname));
-        if (!file.startsWith(root + path.sep) || !(await fs.promises.stat(file)).isFile()) { res.writeHead(403).end(); return; }
+        if (!file.startsWith(root + path.sep) || !(await fs.promises.stat(file)).isFile()) {
+          res.writeHead(403).end();
+          return;
+        }
         const content = await fs.promises.readFile(file);
-        res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+        res.writeHead(200, {
+          'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
+          'Cache-Control': 'no-store',
+        });
         res.end(req.method === 'HEAD' ? undefined : content);
-      } catch { res.writeHead(404).end(); }
+      } catch {
+        res.writeHead(404).end();
+      }
     });
-    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
     status.url = `http://127.0.0.1:${server.address().port}`;
     status.state = 'running';
     save();
@@ -96,14 +163,26 @@ if (args.includes('--background') && worker < 0) {
       let result;
       try {
         result = await new Promise((resolve, reject) => {
-          active = spawn(command, argv, { cwd: root, env: { ...process.env, CBT_TEST_URL: status.url, NO_COLOR: '1' }, stdio: ['ignore', log, log] });
+          active = spawn(command, argv, {
+            cwd: root,
+            env: { ...process.env, CBT_TEST_URL: status.url, NO_COLOR: '1' },
+            stdio: ['ignore', log, log],
+          });
           active.once('error', reject);
           active.once('exit', (code, signal) => resolve({ code, signal }));
         });
       } catch (error) {
-        step.state = 'failed'; step.error = error.message; throw error;
-      } finally { fs.closeSync(log); active = undefined; }
-      Object.assign(step, result, { finishedAt: new Date().toISOString(), state: result.code === 0 && !stopping ? 'passed' : 'failed' });
+        step.state = 'failed';
+        step.error = error.message;
+        throw error;
+      } finally {
+        fs.closeSync(log);
+        active = undefined;
+      }
+      Object.assign(step, result, {
+        finishedAt: new Date().toISOString(),
+        state: result.code === 0 && !stopping ? 'passed' : 'failed',
+      });
       save();
       console.log(`${step.state.toUpperCase()} ${name}`);
       if (step.state !== 'passed') throw new Error(`${name} failed; remaining steps were not run`);

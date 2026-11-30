@@ -1,3 +1,5 @@
+/* 관리자 세션, 서버 조회 상태와 운영 화면의 조작을 관리한다. */
+
 import { adminPages, adminHref, adminSectionFromHash, type AdminSection } from './navigation';
 import { computed, nextTick, proxyRefs, ref, createObservers, mutableRef } from '../cbt/controllerSignals';
 import { createClient, type RealtimeChannel, type Session, type SupabaseClient } from '@supabase/supabase-js';

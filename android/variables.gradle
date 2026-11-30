@@ -1,3 +1,5 @@
+/* Android 앱과 의존 모듈이 사용할 SDK와 라이브러리 버전을 공유한다. */
+
 ext {
     minSdkVersion = 24
     compileSdkVersion = 36

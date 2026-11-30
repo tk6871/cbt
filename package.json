@@ -34,6 +34,7 @@
     "test:pwa": "node tools/test-pwa-build.mjs",
     "test:pages": "playwright test tools/pages-smoke.spec.ts --project desktop --retries 1",
     "test:search-policy": "node tools/test-search-visibility.mjs",
+    "check:source-layout": "node tools/check-source-layout.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

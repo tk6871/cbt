@@ -1,3 +1,5 @@
+/* 실기 계산 자료실의 공식 목록, 탐색과 문제 카드 배치를 정의한다. */
+
 .calculation-jumps {
   display: flex;
   flex-wrap: wrap;

@@ -1,3 +1,5 @@
+# 공조냉동 기출 학습 이미지에서 처리할 경로를 골라 확대본을 만든다.
+
 param(
     [string]$Round,
     [ValidateRange(32, 512)]
@@ -19,7 +21,9 @@ function Get-ImageDimensions {
     param([Parameter(Mandatory)][string]$Path)
     $image = [System.Drawing.Image]::FromFile($Path)
     try {
-        [PSCustomObject]@{ Width = $image.Width; Height = $image.Height }
+        [PSCustomObject]@{
+            Width = $image.Width; Height = $image.Height
+        }
     }
     finally {
         $image.Dispose()
@@ -116,7 +120,9 @@ if (-not $mutex.WaitOne(0)) {
 try {
     foreach ($roundDirectory in $roundDirectories) {
         $sourceFiles = @(Get-ChildItem -LiteralPath $roundDirectory.FullName -Recurse -File -Filter *.gif | Sort-Object FullName)
-        if (-not $sourceFiles.Count) { continue }
+        if (-not $sourceFiles.Count) {
+            continue
+        }
 
         $stageRound = Join-Path $stageRoot $roundDirectory.Name
         $tempRound = Join-Path $tempRoot $roundDirectory.Name

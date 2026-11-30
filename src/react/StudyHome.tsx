@@ -1,3 +1,5 @@
+/* 학습 홈에서 종목, 교재 풀이와 최근 학습으로 들어가는 경로를 표시한다. */
+
 import type { StudyHomeProps } from './studyModels';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { subjectPhoto } from './subjectPhotos';

@@ -1,3 +1,5 @@
+/* 학습관의 기능 소개와 각 기능을 시험할 진입점을 제공한다. */
+
 import type { ShowcaseViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';
 import { createPortal } from 'react-dom';

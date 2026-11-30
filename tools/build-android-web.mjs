@@ -1,3 +1,5 @@
+/* Android 웹을 정해진 형식으로 생성한다. */
+
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, relative, resolve } from 'node:path';
 import { readGitFileList } from './git-file-list.mjs';

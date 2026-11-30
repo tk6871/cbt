@@ -1,3 +1,5 @@
+/* 학습 앱의 공통 레이아웃과 화면별 렌더러를 연결한다. */
+
 import { GemLighting } from '../react/GemLighting';
 import { Fragment, lazy, Suspense } from 'react';
 import type { QuestionItem, StudyMode } from './types';

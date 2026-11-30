@@ -1,3 +1,5 @@
+/* 동기화 전에 남긴 학습 기록 사본을 확인하고 복구할 수 있게 한다. */
+
 import { useEffect, useState } from 'react';
 import { getLearningRecoveryCopies, recoverLearningCopy } from '../../cbt/cloudSync';
 import { recoveryPreview, type SyncRecovery } from '../../cbt/syncRecovery';

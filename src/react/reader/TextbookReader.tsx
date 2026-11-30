@@ -1,3 +1,5 @@
+/* 교재 쪽의 로딩, 탐색과 문항 표시를 조합한다. */
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { HansolRecovery } from '../../cbt/hansolRecovery';
 import { useSnapshot } from 'valtio';

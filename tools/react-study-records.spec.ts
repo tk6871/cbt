@@ -1,9 +1,11 @@
+/* 회귀 검사에서 ‘문항·OMR 선택, 채점, 오답 복습과 기록에서 다시 풀기’ 시나리오를 확인한다. */
+
 import { expect, test } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
 
 test('문항·OMR 선택, 채점, 오답 복습과 기록에서 다시 풀기', async ({ page, hasTouch }) => {
-  page.on('dialog', dialog => dialog.accept());
+  page.on('dialog', (dialog) => dialog.accept());
   await page.goto('./');
   await page.getByRole('button', { name: '회차별 기출 고르기' }).click();
   const round = page.locator('#round-card-hvac-20160306');
@@ -17,7 +19,8 @@ test('문항·OMR 선택, 채점, 오답 복습과 기록에서 다시 풀기', 
   await card.getByRole('button', { name: '북마크 추가' }).click();
 
   const secondRow = page.locator('[data-omr-index="1"]');
-  if (!await secondRow.isVisible()) await page.getByRole('button', { name: 'OMR 열기', exact: true }).click();
+  if (!(await secondRow.isVisible()))
+    await page.getByRole('button', { name: 'OMR 열기', exact: true }).click();
   const thirdChoice = secondRow.locator('span').nth(2);
   if (hasTouch) await thirdChoice.tap();
   else await thirdChoice.click();
@@ -34,7 +37,10 @@ test('문항·OMR 선택, 채점, 오답 복습과 기록에서 다시 풀기', 
 
   await page.goto('./#/study/wrong');
   await page.reload();
-  await page.locator('[data-react-view="wrong"]').getByRole('button', { name: '이 회차 오답 다시 풀기' }).click();
+  await page
+    .locator('[data-react-view="wrong"]')
+    .getByRole('button', { name: '이 회차 오답 다시 풀기' })
+    .click();
   await expect(page.locator('[data-react-view="question-card"]')).toHaveCount(1);
   await expect(card.getByRole('button', { name: '북마크 제거' })).toBeVisible();
   await page.goto('./#/study/history');

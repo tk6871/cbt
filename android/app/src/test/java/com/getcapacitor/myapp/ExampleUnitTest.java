@@ -1,3 +1,5 @@
+/* Android 프로젝트의 로컬 단위 검사 기본 동작을 확인한다. */
+
 package com.getcapacitor.myapp;
 
 import static org.junit.Assert.*;

@@ -1,3 +1,5 @@
+/* 교재 원본 사진과 보기를 확대해 읽는 영역을 그린다. */
+
 import { useEffect, useRef, useState, type PointerEvent, type CSSProperties, type ReactNode } from 'react';
 
 interface Hold {

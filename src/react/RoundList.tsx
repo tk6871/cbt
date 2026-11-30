@@ -1,3 +1,5 @@
+/* 연도와 회차로 문제은행을 탐색하고 학습이나 시험을 열 수 있게 한다. */
+
 import { Fragment, useState } from 'react';
 import { LayoutGrid, List } from 'lucide-react';
 import type { VisualStyle } from '../cbt/storage';

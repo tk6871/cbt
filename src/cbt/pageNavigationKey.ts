@@ -1,3 +1,5 @@
+/* 풀이와 교재에서 페이지를 넘기는 키를 구분한다. */
+
 // Let the focused widget and any open dialog handle their own arrow keys.
 export function pageNavigationStep(event: KeyboardEvent): -1 | 0 | 1 {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return 0;

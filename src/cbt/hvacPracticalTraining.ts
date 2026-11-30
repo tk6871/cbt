@@ -1,3 +1,5 @@
+/* 공조냉동 실기 훈련의 문제, 풀이 도움말과 답안 확인 자료를 연결한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 import { comparePracticalQuantities, practicalQuantities } from './practicalQuantities';
 

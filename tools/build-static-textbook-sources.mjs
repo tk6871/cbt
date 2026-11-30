@@ -1,3 +1,5 @@
+/* 한솔·에너지 쪽번호에서 여는 정적 문항 자료와 배포 경로를 생성한다. */
+
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';

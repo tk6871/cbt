@@ -1,3 +1,5 @@
+/* 학습 동기화 계정의 인증 요청을 검증하고 계정 응답을 구성한다. */
+
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 
 type RequestBody = {

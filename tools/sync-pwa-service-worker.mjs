@@ -1,3 +1,5 @@
+/* 빌드 버전과 번들 경로를 서비스 워커의 오프라인 목록에 연결한다. */
+
 import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 

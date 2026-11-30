@@ -1,3 +1,5 @@
+/* 패치노트 상세의 변경 설명, 파일별 코드 예시와 버전 이동을 그린다. */
+
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { PatchViewModel } from '../../cbt/studyController';
 import type { PatchSource } from '../../cbt/types';
@@ -80,7 +82,9 @@ export function PatchReleaseDetail({
             onChange={(event) => onOpenRelease(event.target.value)}
           >
             {!entry && (
-              <option value="" disabled>버전 선택</option>
+              <option value="" disabled>
+                버전 선택
+              </option>
             )}
             {entries.map((option) => (
               <option key={patchReleaseKey(option)} value={patchReleaseKey(option)}>
@@ -157,13 +161,17 @@ function PatchCodeChanges({ source }: { source: PatchSource }) {
               {file.before && (
                 <div>
                   <h4>변경 전</h4>
-                  <pre><code>{file.before}</code></pre>
+                  <pre>
+                    <code>{file.before}</code>
+                  </pre>
                 </div>
               )}
               {file.after && (
                 <div>
                   <h4>변경 후</h4>
-                  <pre><code>{file.after}</code></pre>
+                  <pre>
+                    <code>{file.after}</code>
+                  </pre>
                 </div>
               )}
             </div>

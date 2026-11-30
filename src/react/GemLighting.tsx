@@ -1,3 +1,5 @@
+/* 보석 모형을 비교할 때 사용하는 조명과 봐야 할 정보를 표시한다. */
+
 import { useState } from 'react';
 
 const lights = ['주광', '측면광', '역광'];

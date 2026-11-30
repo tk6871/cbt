@@ -1,3 +1,5 @@
+/* 실기 계산 예제에 적용하는 공식과 계산 단계를 표시한다. */
+
 import type { CalculationLesson } from '../../cbt/practicalCalculations';
 import { fractionFormula } from '../../cbt/practicalFractions';
 import PracticalFractionLines from './PracticalFractionLines';

@@ -1,3 +1,5 @@
+/* 다른 회차와 교재에서 내용이 같은 문제를 비교할 식별 값을 만든다. */
+
 import type { Question } from './types';
 
 const cache = new WeakMap<Question, { text: string; fingerprint: string }>();

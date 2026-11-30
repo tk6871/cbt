@@ -1,3 +1,5 @@
+/* 시험 회차 자료를 받아오는 동안 상태와 다시 시도 동작을 보여 준다. */
+
 import { useEffect, useRef, useState } from 'react';
 import './rounds-loading.css';
 export default function RoundsLoading({ percent }: { percent: number }) {

@@ -1,3 +1,5 @@
+/* 쪽번호로 연 교재 문항의 보기 선택을 채점에 연결한다. */
+
 import verifiedKeys from '../../data/textbook-direct-answers.json' with { type: 'json' };
 import fullReview from '../../data/textbook-direct-answer-review.json' with { type: 'json' };
 import type { TextbookDirectSource, TextbookDirectPage } from './textbookPages';

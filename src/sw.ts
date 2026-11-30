@@ -1,3 +1,5 @@
+/* PWA에 필요한 앱 파일을 캐싱하고 업데이트와 오프라인 탐색을 처리한다. */
+
 /// <reference lib="webworker" />
 
 declare const __CBT_BUILD_VERSION__: string;

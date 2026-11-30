@@ -1,3 +1,5 @@
+/* 웹 모듈이 필요한 현재 학습 공간을 확인하고 학습 앱을 시작한다. */
+
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { createElement } from 'react';

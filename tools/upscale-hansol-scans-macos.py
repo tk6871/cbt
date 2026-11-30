@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 한솔 공조 교재 스캔 macOS 자료의 해상도를 높여 대조용 이미지를 만든다.
+
 """Upscale the 2020 Hansol scan crops with the established Mac pipeline."""
 
 from __future__ import annotations
@@ -13,8 +15,11 @@ from PIL import Image
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ENGINE = (PROJECT_ROOT / "tools/realesrgan/realesrgan-ncnn-vulkan-20220424-macos"
-                  / "realesrgan-ncnn-vulkan")
+DEFAULT_ENGINE = (
+    PROJECT_ROOT
+    / "tools/realesrgan/realesrgan-ncnn-vulkan-20220424-macos"
+    / "realesrgan-ncnn-vulkan"
+)
 TARGETS = ("2020_1", "2020_3")
 
 
@@ -46,12 +51,27 @@ def main() -> None:
                 with Image.open(item) as image:
                     sizes[item.stem] = image.size
                     image.convert("RGB").save(model_input / f"{item.stem}.png", "PNG")
-            subprocess.run([
-                "arch", "-arm64", str(args.engine),
-                "-i", str(model_input), "-o", str(output),
-                "-n", "realesrgan-x4plus-anime", "-s", "4",
-                "-t", str(args.tile_size), "-f", "png",
-            ], cwd=args.engine.parent, check=True)
+            subprocess.run(
+                [
+                    "arch",
+                    "-arm64",
+                    str(args.engine),
+                    "-i",
+                    str(model_input),
+                    "-o",
+                    str(output),
+                    "-n",
+                    "realesrgan-x4plus-anime",
+                    "-s",
+                    "4",
+                    "-t",
+                    str(args.tile_size),
+                    "-f",
+                    "png",
+                ],
+                cwd=args.engine.parent,
+                check=True,
+            )
             generated = sorted(output.glob("*.png"))
             if len(generated) != 80:
                 raise RuntimeError(f"{target}: Real-ESRGAN 결과가 {len(generated)}장입니다.")

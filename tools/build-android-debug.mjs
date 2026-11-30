@@ -1,3 +1,5 @@
+/* Android 디버그를 정해진 형식으로 생성한다. */
+
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';

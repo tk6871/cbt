@@ -1,3 +1,5 @@
+/* Android 프로젝트에서 공유하는 빌드 플러그인과 저장소를 지정한다. */
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {

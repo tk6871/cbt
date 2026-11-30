@@ -1,3 +1,5 @@
+/* 학습 화면에서 시험 중인 스타일과 표시 옵션을 정리한다. */
+
 import { computed, effect, signal } from '@preact/signals-core';
 import { nextTick } from './controllerSignals';
 

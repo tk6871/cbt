@@ -1,3 +1,5 @@
+/* 서비스 워커 업데이트와 오류 상태를 학습 앱에 연결한다. */
+
 import { registerSW } from 'virtual:pwa-register';
 
 function announceUpdate(): void {

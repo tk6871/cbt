@@ -1,3 +1,5 @@
+/* 실기 신고에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 import type { QuestionIssueSubmission } from './cloudSync';
 

@@ -1,3 +1,5 @@
+/* 회원의 후속 조치 현황과 확인·수정 도구를 표시한다. */
+
 import { MemberFollowupHistory } from './MemberFollowupHistory';
 import { useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';

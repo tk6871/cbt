@@ -1,3 +1,5 @@
+/* 교재 풀이에서 선택한 범위와 제외 조건에 맞는 문항을 고른다. */
+
 import type { QuestionItem } from './types';
 import { energyFamily, energyKey, energyLabel } from './energyFinal';
 import { coolingAppendixRound } from './textbookRoundInfo';

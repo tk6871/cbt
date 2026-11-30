@@ -1,3 +1,5 @@
+/* 계정 로그인과 클라우드 동기화의 현재 상태 및 조작을 표시한다. */
+
 import { lazy, Suspense, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { computed } from '@preact/signals-core';
 import {

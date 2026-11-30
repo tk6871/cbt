@@ -1,14 +1,42 @@
+/* 에너지설비 기말 참고 자료 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 // Page/slide references only. The provided textbook/slides are not published.
 // These mappings were read from rendered pages, not accepted from OCR scores.
 export const energyMidtermBookChecks = [
   ...[
-    [1, 325, 4], [2, 325, 3], [5, 326, 1], [7, 326, 1], [9, 326, 3],
-    [13, 327, 3], [20, 328, 4], [22, 328, 2], [45, 332, 4],
-    [48, 333, 3], [52, 333, 3], [53, 334, 2], [57, 334, 2],
-    [59, 335, 1], [62, 335, 2], [64, 335, 1], [65, 335, 3],
-    [67, 336, 4], [68, 336, 3], [69, 336, 1], [70, 336, 2],
-    [71, 337, 3], [74, 337, 3], [75, 337, 1],
-  ].map(([number, pdfPage, answer]) => ({ date: '20180428', number, pdfPage, printedPage: pdfPage + 11, answer, answerPdfPage: 338, continuedPdfPage: number === 65 ? 336 : undefined })),
+    [1, 325, 4],
+    [2, 325, 3],
+    [5, 326, 1],
+    [7, 326, 1],
+    [9, 326, 3],
+    [13, 327, 3],
+    [20, 328, 4],
+    [22, 328, 2],
+    [45, 332, 4],
+    [48, 333, 3],
+    [52, 333, 3],
+    [53, 334, 2],
+    [57, 334, 2],
+    [59, 335, 1],
+    [62, 335, 2],
+    [64, 335, 1],
+    [65, 335, 3],
+    [67, 336, 4],
+    [68, 336, 3],
+    [69, 336, 1],
+    [70, 336, 2],
+    [71, 337, 3],
+    [74, 337, 3],
+    [75, 337, 1],
+  ].map(([number, pdfPage, answer]) => ({
+    date: '20180428',
+    number,
+    pdfPage,
+    printedPage: pdfPage + 11,
+    answer,
+    answerPdfPage: 338,
+    continuedPdfPage: number === 65 ? 336 : undefined,
+  })),
   { date: '20180915', number: 26, pdfPage: 343, printedPage: 354, answer: 4, answerPdfPage: 353 },
   { date: '20190303', number: 62, pdfPage: 364, printedPage: 375, answer: 1, answerPdfPage: 368 },
   { date: '20190427', number: 25, pdfPage: 373, printedPage: 384, answer: 3 },
@@ -19,7 +47,10 @@ export const energyMidtermBookChecks = [
 // in related practice even when the same question is found in the textbook.
 export const energyMidtermDirectChecks = [
   [1, '20180428:1 20180428:2 20190427:9 20020908:61 20050306:4 20140920:14 20170507:11 20170923:17'],
-  [2, '20180428:5 20180428:7 20170507:17 20020310:21 20020310:25 20020310:39 20020908:30 20020908:39 20030316:38 20040905:21 20050320:33 20130310:34 20140302:14'],
+  [
+    2,
+    '20180428:5 20180428:7 20170507:17 20020310:21 20020310:25 20020310:39 20020908:30 20020908:39 20030316:38 20040905:21 20050320:33 20130310:34 20140302:14',
+  ],
   [3, '20180428:9 20180428:75 20190427:68 20020310:74 20120304:63 20170923:73 20180915:66'],
   [4, '20180428:13 20200822:4 20120304:17 20130310:5 20150919:17 20170305:4 20170507:12 20200606:10'],
   [5, '20180428:20 20200822:8'],
@@ -36,7 +67,7 @@ export const energyMidtermDirectChecks = [
   [18, '20180428:71'],
   [19, '20180428:74 20150919:71 20140920:78 20170923:69'],
   [20, '20180428:70 20161001:64'],
-].flatMap(([topic, keys]) => keys.split(' ').map(key => ({ topic, key })));
+].flatMap(([topic, keys]) => keys.split(' ').map((key) => ({ topic, key })));
 
 export const energyMidtermLectureReferences = [
   '수업 PPT 1-4 「열효율·연소·자동제어」51장: 건식·습식 집진장치 분류.',

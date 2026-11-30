@@ -1,3 +1,5 @@
+/* 학습 진입점의 필수 파일을 순서대로 읽고 로딩 실패 복구를 연결한다. */
+
 // The question bank and changelog scripts run before the app reads their globals.
 (function () {
   const panel = document.querySelector('.next-boot');

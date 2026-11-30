@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 기출 기능사 웹을 읽어 CBT에서 사용하는 형식으로 변환한다.
+
 """Import public COMCBT exam pages as searchable CBT data.
 
 The importer intentionally reads the HTML exam view instead of cutting the
@@ -68,42 +70,63 @@ def clean_text(value: str) -> str:
 
 
 def normalized_match_text(value: str) -> str:
-    value = unicodedata.normalize("NFKC", html.fromstring(f"<div>{value or ''}</div>").text_content()).lower()
+    value = unicodedata.normalize(
+        "NFKC", html.fromstring(f"<div>{value or ''}</div>").text_content()
+    ).lower()
     return re.sub(r"[^0-9a-z가-힣]", "", value)
 
 
 def explanation_signature(question: dict) -> str:
-    choices = sorted(normalized_match_text(choice.get("text") or choice.get("html") or "") for choice in question["choices"])
+    choices = sorted(
+        normalized_match_text(choice.get("text") or choice.get("html") or "")
+        for choice in question["choices"]
+    )
     answer_choice = question["choices"][question["answer"] - 1]
-    return "|".join([
-        normalized_match_text(question.get("text") or question.get("html") or ""),
-        *choices,
-        normalized_match_text(answer_choice.get("text") or answer_choice.get("html") or ""),
-    ])
+    return "|".join(
+        [
+            normalized_match_text(question.get("text") or question.get("html") or ""),
+            *choices,
+            normalized_match_text(answer_choice.get("text") or answer_choice.get("html") or ""),
+        ]
+    )
 
 
 def has_visual_content(question: dict) -> bool:
     # Text equality cannot prove that diagrams/formula image choices are equal.
-    return bool(question.get("images") or any(choice.get("images") for choice in question["choices"]))
+    return bool(
+        question.get("images") or any(choice.get("images") for choice in question["choices"])
+    )
 
 
 def apply_reviewed_answer_notices(catalog: dict) -> None:
     """Restore manual explanations when reimporting the same answer-only source."""
     ledger = ROOT / "docs/explanation-review/2026-11-18/review.json"
-    records = {row["id"]: row for row in json.loads(ledger.read_text())["records"]
-               if row.get("reviewedAnswerNotice") and row["catalog"] == catalog["key"]}
+    records = {
+        row["id"]: row
+        for row in json.loads(ledger.read_text())["records"]
+        if row.get("reviewedAnswerNotice") and row["catalog"] == catalog["key"]
+    }
     for exam in catalog["rounds"]:
         for q in exam["questions"]:
             row = records.get(f"{exam['id']}:{q['number']}")
             if not row:
                 continue
             fields = [q[key] for key in ("text", "html", "choices", "answer")]
-            digest = hashlib.sha256(json.dumps(fields, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+            digest = hashlib.sha256(
+                json.dumps(fields, ensure_ascii=False, separators=(",", ":")).encode()
+            ).hexdigest()
             notice = f"COMCBT 공개 시험 화면에서 정답은 {q['answer']}번으로 확인됩니다. 등록된 상세 해설은 없습니다."
-            if digest != row["reviewedAnswerNotice"] or q["explanation"] != notice or q.get("explanationHtml"):
+            if (
+                digest != row["reviewedAnswerNotice"]
+                or q["explanation"] != notice
+                or q.get("explanationHtml")
+            ):
                 raise ValueError(f"원문 변경으로 해설 재검토 필요: {row['id']}")
-            q.update(explanation=row["resolution"], explanationBasis=row["basis"],
-                     explanationProvenance="manual-reviewed")
+            q.update(
+                explanation=row["resolution"],
+                explanationBasis=row["basis"],
+                explanationProvenance="manual-reviewed",
+            )
             if row.get("reviewedFormula"):
                 q["explanationFormula"] = row["reviewedFormula"]
 
@@ -111,7 +134,9 @@ def apply_reviewed_answer_notices(catalog: dict) -> None:
 def reuse_exact_duplicate_explanations(catalog: dict) -> int:
     fallback = "등록된 상세 해설은 없습니다."
     candidates: dict[str, tuple[str, str]] = {}
-    questions = [question for round_data in catalog["rounds"] for question in round_data["questions"]]
+    questions = [
+        question for round_data in catalog["rounds"] for question in round_data["questions"]
+    ]
     for question in questions:
         if has_visual_content(question):
             continue
@@ -165,7 +190,11 @@ def safe_inline_html(node: etree._Element) -> str:
 
 def image_urls(node: etree._Element) -> list[str]:
     urls: list[str] = []
-    images = ([node] if isinstance(node.tag, str) and node.tag.lower() == "img" and node.get("src") else [])
+    images = (
+        [node]
+        if isinstance(node.tag, str) and node.tag.lower() == "img" and node.get("src")
+        else []
+    )
     images.extend(node.xpath(".//img[@src]"))
     for image in images:
         url = urljoin("https://www.comcbt.com", (image.get("src") or "").strip())
@@ -181,7 +210,11 @@ def image_urls(node: etree._Element) -> list[str]:
 
 def question_subject(target: Target, exam: Exam, number: int) -> str:
     ranges = target.subject_ranges
-    if target.legacy_subject_ranges and target.legacy_before_year and exam.year < target.legacy_before_year:
+    if (
+        target.legacy_subject_ranges
+        and target.legacy_before_year
+        and exam.year < target.legacy_before_year
+    ):
         ranges = target.legacy_subject_ranges
     for start, end, subject in ranges:
         if start <= number <= end:
@@ -231,7 +264,9 @@ def download_asset(url: str, output: Path) -> None:
     time.sleep(0.04)
 
 
-def parse_question(grid: etree._Element, target: Target, exam: Exam) -> tuple[dict, list[tuple[str, Path]]]:
+def parse_question(
+    grid: etree._Element, target: Target, exam: Exam
+) -> tuple[dict, list[tuple[str, Path]]]:
     outer_cells = grid.xpath("./table[1]//tr[1]/td[1]")
     if not outer_cells:
         raise ValueError("question outer cell missing")
@@ -263,11 +298,13 @@ def parse_question(grid: etree._Element, target: Target, exam: Exam) -> tuple[di
             local, output = local_asset(target, exam, url)
             local_urls.append(local)
             assets.append((url, output))
-        choices.append({
-            "text": node_text(cells[1]),
-            "html": safe_inline_html(cells[1]),
-            "images": local_urls,
-        })
+        choices.append(
+            {
+                "text": node_text(cells[1]),
+                "html": safe_inline_html(cells[1]),
+                "images": local_urls,
+            }
+        )
 
     answer_nodes = outer.xpath(f'.//div[@id="jungdabcolor{number}"]')
     answer_match = re.search(r"[1-4]", node_text(answer_nodes[0])) if answer_nodes else None
@@ -313,9 +350,16 @@ def parse_question(grid: etree._Element, target: Target, exam: Exam) -> tuple[di
 
 def parse_exam_file(target: Target, exam: Exam, html_path: Path) -> tuple[dict, dict[str, Path]]:
     document = html.fromstring(html_path.read_bytes())
-    expected_count = (target.legacy_question_count if target.legacy_before_year and exam.year < target.legacy_before_year
-                      and target.legacy_question_count else target.question_count)
-    grids = document.xpath('//div[contains(concat(" ", normalize-space(@class), " "), " grid-box ")]')
+    expected_count = (
+        target.legacy_question_count
+        if target.legacy_before_year
+        and exam.year < target.legacy_before_year
+        and target.legacy_question_count
+        else target.question_count
+    )
+    grids = document.xpath(
+        '//div[contains(concat(" ", normalize-space(@class), " "), " grid-box ")]'
+    )
     if len(grids) != expected_count:
         raise ValueError(
             f"{target.name} {exam.date} {exam.session_label}: "
@@ -378,22 +422,35 @@ def list_exams(target: Target) -> list[Exam]:
                 year, month, day, session_label = title_match.groups()
                 session_match = re.search(r"\d+", session_label)
                 if session_match:
-                    exams.append(Exam(
-                        int(exam_id_match.group(1)), int(year), int(month), int(day),
-                        int(session_match.group(0)),
-                        re.sub(r"\s+", " ", session_label.replace(",", "·")).strip(),
-                    ))
+                    exams.append(
+                        Exam(
+                            int(exam_id_match.group(1)),
+                            int(year),
+                            int(month),
+                            int(day),
+                            int(session_match.group(0)),
+                            re.sub(r"\s+", " ", session_label.replace(",", "·")).strip(),
+                        )
+                    )
             continue
         for year, month, day, session_label, exam_id in pattern.findall(text):
             session_match = re.search(r"\d+", session_label)
             if not session_match:
                 continue
-            exams.append(Exam(
-                int(exam_id), int(year), int(month), int(day), int(session_match.group(0)),
-                re.sub(r"\s+", " ", session_label.replace(",", "·")).strip(),
-            ))
+            exams.append(
+                Exam(
+                    int(exam_id),
+                    int(year),
+                    int(month),
+                    int(day),
+                    int(session_match.group(0)),
+                    re.sub(r"\s+", " ", session_label.replace(",", "·")).strip(),
+                )
+            )
     unique = {exam.exam_id: exam for exam in exams}
-    result = sorted(unique.values(), key=lambda exam: (exam.year, exam.month, exam.day), reverse=True)
+    result = sorted(
+        unique.values(), key=lambda exam: (exam.year, exam.month, exam.day), reverse=True
+    )
     if not result:
         raise ValueError(f"{target.name}: no exam links found in {target.index_paths}")
     return result
@@ -415,7 +472,9 @@ def download_page(url: str, output: Path) -> None:
     time.sleep(0.08)
 
 
-def parse_target(target: Target, cache_root: Path, download_assets: bool = True) -> tuple[dict, dict[str, Path]]:
+def parse_target(
+    target: Target, cache_root: Path, download_assets: bool = True
+) -> tuple[dict, dict[str, Path]]:
     exams = list_exams(target)
     # Preserve originals and support retries without deleting previous assets.
 
@@ -455,78 +514,123 @@ def main() -> None:
     parser.add_argument("--information-old-index", type=Path)
     parser.add_argument("--forklift-index", type=Path, nargs="+")
     parser.add_argument("--maintenance-engineer-index", type=Path, nargs="+")
-    parser.add_argument("--cache-root", type=Path, default=Path("/private/tmp/cbt-comcbt-craftsman"))
+    parser.add_argument(
+        "--cache-root", type=Path, default=Path("/private/tmp/cbt-comcbt-craftsman")
+    )
     parser.add_argument("--skip-assets", action="store_true")
     parser.add_argument("--asset-manifest", type=Path)
     args = parser.parse_args()
 
     targets = []
     if args.electric_index:
-        targets.append(Target(
-            "electric-craftsman", "전기기능사", "전기기능사", (args.electric_index,),
-            "CBT_DATA_ELECTRIC_CRAFTSMAN",
-            ((1, 20, "전기이론"), (21, 40, "전기기기"), (41, 60, "전기설비")),
-        ))
+        targets.append(
+            Target(
+                "electric-craftsman",
+                "전기기능사",
+                "전기기능사",
+                (args.electric_index,),
+                "CBT_DATA_ELECTRIC_CRAFTSMAN",
+                ((1, 20, "전기이론"), (21, 40, "전기기기"), (41, 60, "전기설비")),
+            )
+        )
     if args.gas_index:
-        targets.append(Target(
-            "gas-craftsman", "가스기능사", "가스기능사", (args.gas_index,),
-            "CBT_DATA_GAS_CRAFTSMAN",
-            ((1, 30, "가스안전관리"), (31, 45, "가스장치 및 기기"), (46, 60, "가스일반")),
-        ))
+        targets.append(
+            Target(
+                "gas-craftsman",
+                "가스기능사",
+                "가스기능사",
+                (args.gas_index,),
+                "CBT_DATA_GAS_CRAFTSMAN",
+                ((1, 30, "가스안전관리"), (31, 45, "가스장치 및 기기"), (46, 60, "가스일반")),
+            )
+        )
     if args.hazardous_index:
-        targets.append(Target(
-            "hazardous-craftsman", "위험물기능사", "위험물기능사", (args.hazardous_index,),
-            "CBT_DATA_HAZARDOUS_CRAFTSMAN",
-            ((1, 20, "화재예방과 소화방법"), (21, 60, "위험물의 화학적 성질 및 취급")),
-        ))
+        targets.append(
+            Target(
+                "hazardous-craftsman",
+                "위험물기능사",
+                "위험물기능사",
+                (args.hazardous_index,),
+                "CBT_DATA_HAZARDOUS_CRAFTSMAN",
+                ((1, 20, "화재예방과 소화방법"), (21, 60, "위험물의 화학적 성질 및 취급")),
+            )
+        )
     information_indexes = (args.information_current_index, args.information_old_index)
     if any(information_indexes):
         if not all(information_indexes):
             parser.error("정보처리기사는 현행·구 목록 파일을 모두 지정해야 합니다.")
-        targets.append(Target(
-            "information-engineer", "정보처리기사", "정보처리기사",
-            tuple(path for path in information_indexes if path),
-            "CBT_DATA_INFORMATION_ENGINEER",
-            (
-                (1, 20, "소프트웨어 설계"), (21, 40, "소프트웨어 개발"),
-                (41, 60, "데이터베이스 구축"), (61, 80, "프로그래밍 언어 활용"),
-                (81, 100, "정보시스템 구축관리"),
-            ),
-            question_count=100,
-            legacy_subject_ranges=(
-                (1, 20, "데이터베이스"), (21, 40, "전자계산기구조"),
-                (41, 60, "운영체제"), (61, 80, "소프트웨어공학"),
-                (81, 100, "데이터통신"),
-            ),
-            legacy_before_year=2020,
-        ))
+        targets.append(
+            Target(
+                "information-engineer",
+                "정보처리기사",
+                "정보처리기사",
+                tuple(path for path in information_indexes if path),
+                "CBT_DATA_INFORMATION_ENGINEER",
+                (
+                    (1, 20, "소프트웨어 설계"),
+                    (21, 40, "소프트웨어 개발"),
+                    (41, 60, "데이터베이스 구축"),
+                    (61, 80, "프로그래밍 언어 활용"),
+                    (81, 100, "정보시스템 구축관리"),
+                ),
+                question_count=100,
+                legacy_subject_ranges=(
+                    (1, 20, "데이터베이스"),
+                    (21, 40, "전자계산기구조"),
+                    (41, 60, "운영체제"),
+                    (61, 80, "소프트웨어공학"),
+                    (81, 100, "데이터통신"),
+                ),
+                legacy_before_year=2020,
+            )
+        )
     if args.forklift_index:
-        targets.append(Target(
-            "forklift-craftsman", "지게차운전기능사", "지게차운전기능사",
-            tuple(args.forklift_index),
-            "CBT_DATA_FORKLIFT_CRAFTSMAN",
-            ((1, 60, "과목 구분 없음"),),
-            preserve_original_assets=True,
-            index_pages_are_exam_pages=True,
-        ))
+        targets.append(
+            Target(
+                "forklift-craftsman",
+                "지게차운전기능사",
+                "지게차운전기능사",
+                tuple(args.forklift_index),
+                "CBT_DATA_FORKLIFT_CRAFTSMAN",
+                ((1, 60, "과목 구분 없음"),),
+                preserve_original_assets=True,
+                index_pages_are_exam_pages=True,
+            )
+        )
     if args.maintenance_engineer_index:
-        targets.append(Target(
-            "maintenance-engineer", "설비보전기사", "설비보전기사",
-            tuple(args.maintenance_engineer_index), "CBT_DATA_MAINTENANCE_ENGINEER",
-            ((1, 20, "설비진단 및 계측"), (21, 40, "설비관리"),
-             (41, 60, "기계일반 및 기계보전"), (61, 80, "공유압 및 자동화")),
-            question_count=80,
-            legacy_subject_ranges=((1, 20, "설비진단 및 계측"), (21, 40, "설비관리"),
-                                   (41, 60, "기계일반 및 기계보전"), (61, 80, "윤활관리"),
-                                   (81, 100, "공유압 및 자동화")),
-            legacy_before_year=2022, legacy_question_count=100,
-            preserve_original_assets=True,
-        ))
+        targets.append(
+            Target(
+                "maintenance-engineer",
+                "설비보전기사",
+                "설비보전기사",
+                tuple(args.maintenance_engineer_index),
+                "CBT_DATA_MAINTENANCE_ENGINEER",
+                (
+                    (1, 20, "설비진단 및 계측"),
+                    (21, 40, "설비관리"),
+                    (41, 60, "기계일반 및 기계보전"),
+                    (61, 80, "공유압 및 자동화"),
+                ),
+                question_count=80,
+                legacy_subject_ranges=(
+                    (1, 20, "설비진단 및 계측"),
+                    (21, 40, "설비관리"),
+                    (41, 60, "기계일반 및 기계보전"),
+                    (61, 80, "윤활관리"),
+                    (81, 100, "공유압 및 자동화"),
+                ),
+                legacy_before_year=2022,
+                legacy_question_count=100,
+                preserve_original_assets=True,
+            )
+        )
     if not targets:
         parser.error("가져올 종목 목록 파일을 하나 이상 지정해야 합니다.")
     asset_manifest: dict[str, str] = {}
     for target in targets:
-        catalog, assets = parse_target(target, args.cache_root, download_assets=not args.skip_assets)
+        catalog, assets = parse_target(
+            target, args.cache_root, download_assets=not args.skip_assets
+        )
         reused = reuse_exact_duplicate_explanations(catalog)
         apply_reviewed_answer_notices(catalog)
         asset_manifest.update({url: str(output) for url, output in assets.items()})
@@ -536,8 +640,12 @@ def main() -> None:
             encoding="utf-8",
         )
         questions = [q for round_data in catalog["rounds"] for q in round_data["questions"]]
-        image_count = sum(len(q["images"]) + sum(len(c["images"]) for c in q["choices"]) for q in questions)
-        answer_only = sum(1 for q in questions if "등록된 상세 해설은 없습니다." in q["explanation"])
+        image_count = sum(
+            len(q["images"]) + sum(len(c["images"]) for c in q["choices"]) for q in questions
+        )
+        answer_only = sum(
+            1 for q in questions if "등록된 상세 해설은 없습니다." in q["explanation"]
+        )
         detailed = len(questions) - answer_only
         print(
             f"{target.name}: {len(catalog['rounds'])}회차, {len(questions)}문제, "

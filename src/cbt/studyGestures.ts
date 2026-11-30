@@ -1,3 +1,5 @@
+/* 학습 화면의 확대와 가로 이동을 트랙패드·터치 입력에 연결한다. */
+
 import { WheelGestures } from 'wheel-gestures';
 
 export function macStudyInput() {

@@ -1,3 +1,5 @@
+/* 보석 대상 시험의 예상 동작을 자동으로 검사한다. */
+
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';

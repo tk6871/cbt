@@ -1,3 +1,5 @@
+/* 유리 효과의 재질과 강도를 조절하는 선택 도구를 표시한다. */
+
 import { WallpaperPicker } from './WallpaperPicker';
 import { useSyncExternalStore } from 'react';
 import { glassMaterial, glassMaterials, setGlassMaterial } from './glassMaterial';

@@ -1,3 +1,5 @@
+/* 학습 테마의 배경 사진과 표시 설정을 정의한다. */
+
 import type { VisualStyle } from '../cbt/storage';
 
 type CharacterTheme = Exclude<VisualStyle, 'default'>;

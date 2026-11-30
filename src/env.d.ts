@@ -1,3 +1,5 @@
+/* 웹 빌드 변수와 자산 가져오기에 필요한 TypeScript 선언을 공유한다. */
+
 /// <reference types="vite/client" />
 
 type CloudConfig = {

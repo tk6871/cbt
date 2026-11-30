@@ -1,3 +1,5 @@
+/* 학교 시험 답안과 해설을 준비할 때 참고할 요청 문구와 정보를 구성한다. */
+
 export const schoolPhotoJsonPrompt = `학교 시험 CBT용 JSON 변환 작업입니다.
 
 과목: [과목명]

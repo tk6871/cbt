@@ -1,3 +1,5 @@
+/* 회귀 검사에서 ‘네 문제 중 선택한 문항으로 집중하고 답과 위치를 보존한다’ 시나리오를 확인한다. */
+
 import { expect, test } from '@playwright/test';
 import { enterBookReader, closeBookNavigator } from './textbook-reader-test-helpers';
 

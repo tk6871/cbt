@@ -1,3 +1,5 @@
+/* 관리 메뉴 이름과 URL의 화면 식별자를 연결한다. */
+
 import { generatePath, matchPath } from 'react-router';
 
 export const adminPages = [

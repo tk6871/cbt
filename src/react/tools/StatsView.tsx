@@ -1,3 +1,5 @@
+/* 과목별 정답률과 응시 기록을 학습 통계로 보여 준다. */
+
 import type { StatsViewModel } from '../../cbt/studyController';
 export function renderStatsView(m: StatsViewModel) {
   const { selectedCatalog, stats, subjectStats } = m;

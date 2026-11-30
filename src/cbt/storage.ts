@@ -1,3 +1,5 @@
+/* 학습 설정, 풀이 기록과 로컬 저장소의 읽기·쓰기를 관리한다. */
+
 import { importLegacyDirectAnswers } from './textbookAnswerProgress';
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { proxy, subscribe } from 'valtio/vanilla';

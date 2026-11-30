@@ -1,3 +1,5 @@
+/* 보기를 인쇄 번호에 맞춰 그려 주고 선택 동작을 풀이 상태에 연결한다. */
+
 export interface AnswerOption {
   number: number;
   marker: string;

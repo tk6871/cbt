@@ -1,3 +1,5 @@
+/* 직접 열기 문항의 배치, 색상과 조작 요소 스타일을 정의한다. */
+
 .printed-choice {
   position: absolute;
   padding: 0;

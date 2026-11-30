@@ -1,11 +1,13 @@
+/* 교재 쪽 hash 자료이 대상 파일과 일치하는지 검증한다. */
+
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import {sourceAssetPath} from './source-asset-path.mjs';
+import { sourceAssetPath } from './source-asset-path.mjs';
 
 const migration = JSON.parse(fs.readFileSync('data/problem-images-webp90-audit.json')).entries;
 const mappings = JSON.parse(fs.readFileSync('data/problem-images-webp90.json')).mappings;
-const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const hash = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 export function verifyTextbookPageHash(asset, expected) {
   const original = sourceAssetPath(asset);

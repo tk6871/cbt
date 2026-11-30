@@ -1,3 +1,5 @@
+/* 운영 대시보드의 요약과 통계 진입점을 놓는다. */
+
 import type { AdminOverviewModel } from '../adminController';
 import { lazy } from 'react';
 import { OptionalTool } from '../../react/OptionalTool';

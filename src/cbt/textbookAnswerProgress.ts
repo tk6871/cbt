@@ -1,3 +1,5 @@
+/* 교재 풀이의 이전 선택과 진행 상태를 재사용한다. */
+
 type Progress = Record<string, unknown>;
 const answersKey = 'textbookPageAnswersV1';
 const timesKey = 'textbookAnswerTimesV1';

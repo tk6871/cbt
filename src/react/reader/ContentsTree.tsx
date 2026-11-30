@@ -1,3 +1,5 @@
+/* 교재 단원과 쪽별 문제를 탐색할 수 있는 목차를 표시한다. */
+
 import '../../cbt/textbookContents.css';
 import { useEffect, useMemo, useState } from 'react';
 import type { QuestionItem } from '../../cbt/types';

@@ -1,3 +1,5 @@
+/* 학교 시험 범위와 연습 문제 생성에 쓰는 기능을 배치한다. */
+
 import { useState, useMemo, useLayoutEffect, useEffect, useRef, lazy } from 'react';
 import { OptionalTool } from '../OptionalTool';
 import './school-exams.css';

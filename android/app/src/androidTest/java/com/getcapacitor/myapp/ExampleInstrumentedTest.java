@@ -1,3 +1,5 @@
+/* Android 기기에 설치된 앱의 컨텍스트와 패키지 연결을 검사한다. */
+
 package com.getcapacitor.myapp;
 
 import static org.junit.Assert.*;

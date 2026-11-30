@@ -1,3 +1,5 @@
+/* 학교 시험 exams의 배치, 색상과 조작 요소 스타일을 정의한다. */
+
 :where([data-react-view='school-exams']) .school-hero,
 :where([data-react-view='school-exams']) .school-panel {
   border: 1px solid var(--line);

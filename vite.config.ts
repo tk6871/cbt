@@ -1,3 +1,5 @@
+/* 학습·관리 웹 번들의 진입점, 파일명 버전과 PWA 빌드 설정을 관리한다. */
+
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -1,3 +1,5 @@
+/* 자격 학습 안내와 공조냉동 실기 학습 경로를 배치한다. */
+
 import { lazy, Suspense } from 'react';
 import type { GuideViewModel } from '../../cbt/studyController';
 import { clsx as normalizeClass } from 'clsx';

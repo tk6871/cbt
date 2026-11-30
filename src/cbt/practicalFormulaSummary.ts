@@ -1,3 +1,5 @@
+/* 실기 공식 요약에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 /** Short recall sheet, shared by the screen and PDF. Not an exam prediction. */
 export const practicalFormulaSummary = [
   {

@@ -1,6 +1,8 @@
+/* 산업안전기사 해설 작업에 필요한 자료 처리와 확인 로직을 제공한다. */
+
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import reviewed from './safety-engineer-explanations.json' with {type:'json'};
+import { createHash } from 'node:crypto';
+import reviewed from './safety-engineer-explanations.json' with { type: 'json' };
 
 export function applySafetyEngineerExplanations(rounds) {
   const applied = new Set();
@@ -19,5 +21,9 @@ export function applySafetyEngineerExplanations(rounds) {
       applied.add(id);
     }
   }
-  assert.equal(applied.size, Object.keys(reviewed).length, 'Missing source questions for reviewed explanations');
+  assert.equal(
+    applied.size,
+    Object.keys(reviewed).length,
+    'Missing source questions for reviewed explanations'
+  );
 }

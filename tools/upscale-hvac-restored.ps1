@@ -1,3 +1,5 @@
+# 복원 문제 이미지 목록을 읽어 해상도를 높이고 결과를 정리한다.
+
 param(
     [string]$Round,
     [ValidateRange(80, 100)]

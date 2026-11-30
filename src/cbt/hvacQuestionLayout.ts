@@ -1,3 +1,5 @@
+/* 공조냉동 학습 사진에서 지문과 보기의 재단 위치를 찾고 응답 영역에 연결한다. */
+
 import { hvacAnswerHotspots } from './generatedHvacHotspots';
 import { hvacAnswerSegments } from './generatedHvacAnswerSegments';
 import { reviewedHvacAnswerSegments } from './reviewedHvacAnswerSegments';

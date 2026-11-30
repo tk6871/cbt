@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 한솔 공조 교재 보기 좌표 기반 픽셀 audit 자료에서 확인된 오류를 지정한 범위에 반영한다.
+
 """Expand Hansol answer boxes only where PP-OCR found escaped text pixels.
 
 Joined-choice detections and manually reviewed questions are deliberately left
@@ -22,9 +24,21 @@ DEFAULT_AUDIT_PATH = ROOT / "work/hansol-hotspot-pixel-audit.json"
 OVERRIDE_PATH = ROOT / "data/hansol-pixel-hotspot-overrides.json"
 
 REVIEWED = {
-    "2018_3:60", "2019_3:60", "2020_1:50", "2020_1:80", "2020_3:14",
-    "2020_3:15", "2020_3:74", "2020_4:29", "2021_1:4", "2021_2:17",
-    "2021_3:70", "2022_3:59", "2023_3:2", "2024_1:2", "2024_2:2",
+    "2018_3:60",
+    "2019_3:60",
+    "2020_1:50",
+    "2020_1:80",
+    "2020_3:14",
+    "2020_3:15",
+    "2020_3:74",
+    "2020_4:29",
+    "2021_1:4",
+    "2021_2:17",
+    "2021_3:70",
+    "2022_3:59",
+    "2023_3:2",
+    "2024_1:2",
+    "2024_2:2",
 }
 
 
@@ -42,8 +56,12 @@ def split_overlaps(boxes: list[dict[str, Any]]) -> None:
         for left_index in range(len(boxes)):
             for right_index in range(left_index + 1, len(boxes)):
                 left, right = boxes[left_index], boxes[right_index]
-                overlap_x = min(left["x"] + left["width"], right["x"] + right["width"]) - max(left["x"], right["x"])
-                overlap_y = min(left["y"] + left["height"], right["y"] + right["height"]) - max(left["y"], right["y"])
+                overlap_x = min(left["x"] + left["width"], right["x"] + right["width"]) - max(
+                    left["x"], right["x"]
+                )
+                overlap_y = min(left["y"] + left["height"], right["y"] + right["height"]) - max(
+                    left["y"], right["y"]
+                )
                 if overlap_x <= 0 or overlap_y <= 0:
                     continue
                 left_cx, right_cx = left["x"] + left["width"] / 2, right["x"] + right["width"] / 2
@@ -77,7 +95,7 @@ def main() -> None:
     for round_ in catalog["rounds"]:
         slug = Path(round_["questions"][0]["sourceImage"]).parent.name
         for question in round_["questions"]:
-            entries[f'{slug}:{question["number"]}'] = (round_, question)
+            entries[f"{slug}:{question['number']}"] = (round_, question)
 
     grouped: dict[tuple[str, int], dict[str, float]] = {}
     for finding in audit["findings"]:
@@ -99,25 +117,25 @@ def main() -> None:
         right = left + float(box["width"])
         bottom = top + float(box["height"])
         if "left" in deficits:
-            left -= deficits["left"] / image_width * 100 + .12
+            left -= deficits["left"] / image_width * 100 + 0.12
         if "right" in deficits:
-            right += deficits["right"] / image_width * 100 + .12
+            right += deficits["right"] / image_width * 100 + 0.12
         if "top" in deficits:
-            top -= deficits["top"] / image_height * 100 + .12
+            top -= deficits["top"] / image_height * 100 + 0.12
         if "bottom" in deficits:
-            bottom += deficits["bottom"] / image_height * 100 + .12
-        box.update({
-            "x": max(0.0, left),
-            "y": max(0.0, top),
-            "width": min(100.0, right) - max(0.0, left),
-            "height": min(100.0, bottom) - max(0.0, top),
-        })
+            bottom += deficits["bottom"] / image_height * 100 + 0.12
+        box.update(
+            {
+                "x": max(0.0, left),
+                "y": max(0.0, top),
+                "width": min(100.0, right) - max(0.0, left),
+                "height": min(100.0, bottom) - max(0.0, top),
+            }
+        )
         changed_questions.add(question_key)
 
     overrides: dict[str, list[dict[str, Any]]] = (
-        json.loads(OVERRIDE_PATH.read_text(encoding="utf-8"))
-        if OVERRIDE_PATH.exists()
-        else {}
+        json.loads(OVERRIDE_PATH.read_text(encoding="utf-8")) if OVERRIDE_PATH.exists() else {}
     )
     for question_key in sorted(changed_questions):
         _, question = entries[question_key]
@@ -130,16 +148,26 @@ def main() -> None:
             box["segments"] = [rect]
         overrides[question_key.replace(":", "/")] = boxes
 
-    CATALOG_PATH.write_text(f'window.CBT_DATA_HANSOL_HVAC={json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))};\n', encoding="utf-8")
-    OVERRIDE_PATH.write_text(json.dumps(overrides, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "pixelFindingsApplied": len(grouped),
-        "questionsChanged": len(changed_questions),
-        "manualReviewedSkipped": len(REVIEWED),
-        "auditFile": str(audit_path.relative_to(ROOT)),
-        "totalOverrideQuestions": len(overrides),
-        "overrideFile": str(OVERRIDE_PATH.relative_to(ROOT)),
-    }, ensure_ascii=False))
+    CATALOG_PATH.write_text(
+        f"window.CBT_DATA_HANSOL_HVAC={json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))};\n",
+        encoding="utf-8",
+    )
+    OVERRIDE_PATH.write_text(
+        json.dumps(overrides, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "pixelFindingsApplied": len(grouped),
+                "questionsChanged": len(changed_questions),
+                "manualReviewedSkipped": len(REVIEWED),
+                "auditFile": str(audit_path.relative_to(ROOT)),
+                "totalOverrideQuestions": len(overrides),
+                "overrideFile": str(OVERRIDE_PATH.relative_to(ROOT)),
+            },
+            ensure_ascii=False,
+        )
+    )
 
 
 if __name__ == "__main__":

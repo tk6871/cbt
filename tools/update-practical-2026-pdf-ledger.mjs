@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 실기 2026 PDF 기록표를 새 입력에 맞춰 갱신한다. */
+
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -8,10 +10,11 @@ const reportPath = 'docs/hvac-practical-full-image-audit-2026-09-15.json';
 const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
 const restored = JSON.parse(fs.readFileSync('data/hvac-practical-restored.json', 'utf8'));
 const crops = JSON.parse(fs.readFileSync('data/hvac-practical-2026-reference-pdf.json', 'utf8')).crops;
-const target = id => id.startsWith('hvac-practical-restored-2026-1-') || id.startsWith('hvac-practical-restored-2026-2-');
-const key = entry => `${entry.id}|${entry.role}`;
-const oldTarget = report.entries.filter(entry => target(entry.id));
-const retained = report.entries.filter(entry => !target(entry.id));
+const target = (id) =>
+  id.startsWith('hvac-practical-restored-2026-1-') || id.startsWith('hvac-practical-restored-2026-2-');
+const key = (entry) => `${entry.id}|${entry.role}`;
+const oldTarget = report.entries.filter((entry) => target(entry.id));
+const retained = report.entries.filter((entry) => !target(entry.id));
 const pools = new Map();
 for (const entry of oldTarget) {
   const list = pools.get(key(entry)) || [];
@@ -19,14 +22,16 @@ for (const entry of oldTarget) {
   pools.set(key(entry), list);
 }
 
-const current = restored.filter(row => target(row.id)).flatMap(row => [
-  ...(row.images || []).map(source => ({ id: row.id, role: 'question', source })),
-  ...(row.answerImages || []).map(source => ({ id: row.id, role: 'answer', source })),
-]);
-let nextIndex = Math.max(...report.entries.map(entry => entry.index)) + 1;
-const replacement = current.map(entry => {
+const current = restored
+  .filter((row) => target(row.id))
+  .flatMap((row) => [
+    ...(row.images || []).map((source) => ({ id: row.id, role: 'question', source })),
+    ...(row.answerImages || []).map((source) => ({ id: row.id, role: 'answer', source })),
+  ]);
+let nextIndex = Math.max(...report.entries.map((entry) => entry.index)) + 1;
+const replacement = current.map((entry) => {
   const previous = (pools.get(key(entry)) || []).shift();
-  const crop = crops.find(item => item.output === entry.source);
+  const crop = crops.find((item) => item.output === entry.source);
   if (!crop) throw new Error(`PDF crop metadata missing: ${entry.source}`);
   const bytes = fs.readFileSync(entry.source);
   const output = {
@@ -53,9 +58,11 @@ const replacement = current.map(entry => {
 });
 
 const unmatched = [...pools.values()].flat();
-report.scope = '현재 공조 필답형에 연결된 복원 212개와 공개 자료 47개, 총 259개 이미지 참조. 2026년 1·2회는 사용자 제공 해설 PDF에서 분리한 25개를 포함함.';
-report.method = '기존 43개 검수표와 개별 이미지 확인에 더해 2026년 1·2회 PDF 18쪽 및 최종 그림 25개를 직접 대조. 자동 검사는 표시·해시를 확인하며 내용 판정은 수동 기록임.';
-report.supersededReferences = (report.supersededReferences || []).filter(entry => !target(entry.id));
+report.scope =
+  '현재 공조 필답형에 연결된 복원 212개와 공개 자료 47개, 총 259개 이미지 참조. 2026년 1·2회는 사용자 제공 해설 PDF에서 분리한 25개를 포함함.';
+report.method =
+  '기존 43개 검수표와 개별 이미지 확인에 더해 2026년 1·2회 PDF 18쪽 및 최종 그림 25개를 직접 대조. 자동 검사는 표시·해시를 확인하며 내용 판정은 수동 기록임.';
+report.supersededReferences = (report.supersededReferences || []).filter((entry) => !target(entry.id));
 report.entries = [...retained, ...replacement].sort((a, b) => a.index - b.index);
 report.statusCounts = report.entries.reduce((counts, entry) => {
   counts[entry.status] = (counts[entry.status] || 0) + 1;
@@ -66,4 +73,15 @@ if (report.entries.length !== 259 || replacement.length !== 25) {
   throw new Error(`ledger count mismatch: ${report.entries.length}, PDF replacements ${replacement.length}`);
 }
 fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify({ entries: report.entries.length, pdfReferences: replacement.length, superseded: unmatched.length, statusCounts: report.statusCounts }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      entries: report.entries.length,
+      pdfReferences: replacement.length,
+      superseded: unmatched.length,
+      statusCounts: report.statusCounts,
+    },
+    null,
+    2
+  )
+);

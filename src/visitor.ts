@@ -1,3 +1,5 @@
+/* 운영 통계에서 사용할 방문 이벤트와 화면 이동 정보를 전송한다. */
+
 import Dexie, { type EntityTable } from 'dexie';
 
 type AnalyticsEventType = 'visit' | 'navigation' | 'attempt' | 'result' | 'heartbeat';

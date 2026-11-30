@@ -1,3 +1,5 @@
+/* 검수한 인쇄 자료의 정정 사항을 문항 ID와 연결한다. */
+
 import errata from '../../data/printed-study-errata-2026-11-29.json' with { type: 'json' };
 import type { PrintedStudyData, PrintedStudyQuestion } from './printedStudy';
 

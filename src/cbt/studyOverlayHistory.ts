@@ -1,3 +1,5 @@
+/* 오버레이를 열거나 닫을 때 브라우저 뒤로 가기 이력과 맞춘다. */
+
 type State = Record<string, unknown>;
 type Overlay = { dialog: HTMLDialogElement; state: State | null; url: string; token: number };
 let active: Overlay | undefined,

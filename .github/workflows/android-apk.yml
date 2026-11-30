@@ -1,3 +1,5 @@
+# 웹 앱을 Android 패키지로 조립하고 서명 설정이 있는 릴리스를 검증한다.
+
 name: Android signed APK
 
 on:

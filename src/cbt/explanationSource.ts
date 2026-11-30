@@ -1,3 +1,5 @@
+/* 해설에 붙은 검수 기록이나 제공 정보를 표시용 설명으로 변환한다. */
+
 import type { Question } from './types';
 
 /** Describe recorded provenance; a source label is never a claim of factual verification. */

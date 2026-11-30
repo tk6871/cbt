@@ -1,3 +1,5 @@
+/* 정해진 설비 유형의 모형과 작동 설명을 학습 화면에 연결한다. */
+
 import { lessons } from './modelPreference';
 import { publicApiBase } from '../cbt/serviceApi';
 import { useEffect, useLayoutEffect, useState } from 'react';

@@ -1,3 +1,5 @@
+/* 과목별 기말 연습 데이터와 학습 화면에서 사용할 회차를 구성한다. */
+
 import type { QuestionItem, Round } from './types';
 import { forkliftRows } from './forkliftFinal';
 import pastForklift from '../../data/forklift-final-past.json' with { type: 'json' };

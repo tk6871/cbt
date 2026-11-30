@@ -1,3 +1,5 @@
+/* 학교 기말 자료의 문항을 필기·주관식 연습 화면과 연결한다. */
+
 import { coolingRecordId, coolingOriginalId } from './coolingRecordId';
 import { mappedSubject, subjectFor } from './catalog';
 import type { QuestionItem } from './types';

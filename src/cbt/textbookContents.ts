@@ -1,3 +1,5 @@
+/* 교재 단원과 인쇄 쪽 번호를 목차에서 선택할 수 있는 구조로 만든다. */
+
 import type { TextbookEntry, TextbookExample, TextbookKey } from './textbookPages';
 import { compareBookPages, textbookWorkedExamples } from './textbookPages';
 import { coolingAppendixRounds } from './textbookRoundInfo';

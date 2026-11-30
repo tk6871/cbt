@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# 공조냉동 실기 2026 참고 자료 PDF 자료을 읽어 CBT에서 사용하는 형식으로 변환한다.
+
 """Extract reviewed 2026 HVAC practical figures from two user-provided PDFs.
 
 The source PDFs are not copied into the repository. Only the reviewed figure
@@ -61,7 +63,9 @@ def embedded_pages(pdf_path: Path) -> list[Image.Image]:
     for index, page in enumerate(reader.pages, 1):
         images = list(page.images)
         if len(images) != 1:
-            raise ValueError(f"{pdf_path.name} {index}쪽의 원본 이미지가 1개가 아닙니다: {len(images)}")
+            raise ValueError(
+                f"{pdf_path.name} {index}쪽의 원본 이미지가 1개가 아닙니다: {len(images)}"
+            )
         pages.append(Image.open(BytesIO(images[0].data)).convert("RGB"))
     return pages
 
@@ -71,7 +75,9 @@ def main() -> None:
     parser.add_argument("--round1-pdf", type=Path, required=True)
     parser.add_argument("--round2-pdf", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, default=Path("assets/hvac-practical/restored"))
-    parser.add_argument("--manifest", type=Path, default=Path("data/hvac-practical-2026-reference-pdf.json"))
+    parser.add_argument(
+        "--manifest", type=Path, default=Path("data/hvac-practical-2026-reference-pdf.json")
+    )
     args = parser.parse_args()
 
     sources = {"2026-1": args.round1_pdf, "2026-2": args.round2_pdf}
@@ -87,18 +93,22 @@ def main() -> None:
         source = pages[round_id][item["page"] - 1]
         crop_box = tuple(item["crop"])
         cropped = source.crop(crop_box)
-        filename = f"hvac-practical-restored-{round_id}-{item['number']:02d}-{item['role']}-pdf-v514.png"
+        filename = (
+            f"hvac-practical-restored-{round_id}-{item['number']:02d}-{item['role']}-pdf-v514.png"
+        )
         relative = Path(args.output_root) / round_id / filename
         relative.parent.mkdir(parents=True, exist_ok=True)
         cropped.save(relative, format="PNG", optimize=True)
         data = relative.read_bytes()
-        records.append({
-            **item,
-            "sourceSize": list(source.size),
-            "output": relative.as_posix(),
-            "outputSize": list(cropped.size),
-            "sha256": sha256(data),
-        })
+        records.append(
+            {
+                **item,
+                "sourceSize": list(source.size),
+                "output": relative.as_posix(),
+                "outputSize": list(cropped.size),
+                "sha256": sha256(data),
+            }
+        )
 
     manifest = {
         "version": 1,
@@ -113,7 +123,9 @@ def main() -> None:
         "crops": records,
     }
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps({"crops": len(records), "manifest": str(args.manifest)}, ensure_ascii=False))
 
 

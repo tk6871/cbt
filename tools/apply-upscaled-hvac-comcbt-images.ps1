@@ -1,3 +1,5 @@
+# 검수한 공조냉동 기출 이미지의 해상도와 경로를 확인해 지정한 결과를 적용한다.
+
 param(
     [switch]$Apply
 )
@@ -15,7 +17,9 @@ function Get-ImageDimensions {
     param([Parameter(Mandatory)][string]$Path)
     $image = [System.Drawing.Image]::FromFile($Path)
     try {
-        [PSCustomObject]@{ Width = $image.Width; Height = $image.Height }
+        [PSCustomObject]@{
+            Width = $image.Width; Height = $image.Height
+        }
     }
     finally {
         $image.Dispose()

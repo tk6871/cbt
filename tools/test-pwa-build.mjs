@@ -1,3 +1,5 @@
+/* 홈 진입점과 서비스 워커의 버전, 설치 경로와 복구 동작을 검사한다. */
+
 import { readFile, readdir, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';

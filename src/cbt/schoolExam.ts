@@ -1,3 +1,5 @@
+/* 학교 과목, 시험 범위와 시험 화면에서 사용하는 공통 형식을 정리한다. */
+
 import type { Catalog, Round } from './types';
 
 export const SCHOOL_EXAM_CATALOG_KEY = 'school-exams';

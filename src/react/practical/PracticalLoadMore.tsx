@@ -1,3 +1,5 @@
+/* 실기 목록에서 다음 자료 묶음을 불러오는 조작을 표시한다. */
+
 import { useEffect, useRef } from 'react';
 export default function PracticalLoadMore({ onMore }: { onMore: () => void }) {
   const target = useRef<HTMLButtonElement>(null),

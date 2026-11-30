@@ -1,3 +1,5 @@
+/* Android 앱의 버전, 빌드 유형, 서명과 패키징 설정을 정의한다. */
+
 apply plugin: 'com.android.application'
 
 def previewVersion = project.findProperty('cbtPreviewVersion')

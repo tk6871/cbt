@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* 공조냉동 실기 원본을 읽어 CBT에서 사용하는 형식으로 변환한다. */
+
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,4 +43,10 @@ const output = rows
 
 const outputPath = path.join(root, 'data/hvac-practical-moducbt.json');
 fs.writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`);
-console.log(JSON.stringify({ questions: output.length, images: output.filter((row) => row.image).length, outputPath }, null, 2));
+console.log(
+  JSON.stringify(
+    { questions: output.length, images: output.filter((row) => row.image).length, outputPath },
+    null,
+    2
+  )
+);

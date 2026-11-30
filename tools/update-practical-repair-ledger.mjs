@@ -1,3 +1,5 @@
+/* 실기 보정 기록표를 새 입력에 맞춰 갱신한다. */
+
 // Print an apply_patch patch after visually reviewing the v514 candidates.
 // This records supplied human review decisions; it does not classify pixels.
 import fs from 'node:fs';
@@ -23,13 +25,18 @@ const notes = {
   180: '기존 사진에서 계측기와 1~4 표시 전체만 분리. 잘려 있던 네 측정 조건은 기존 문제 본문과 대조하여 모두 유지됨.',
 };
 let patch = `*** Begin Patch\n*** Update File: ${file}\n`;
-const block = value => JSON.stringify(value, null, 2).split('\n').map(line => '    '+line).join('\n')+',';
+const block = (value) =>
+  JSON.stringify(value, null, 2)
+    .split('\n')
+    .map((line) => '    ' + line)
+    .join('\n') + ',';
 for (const entry of report.entries) {
   const old = structuredClone(entry);
-  const repair = repairs.find(r => r.index === entry.index);
+  const repair = repairs.find((r) => r.index === entry.index);
   if (repair && !entry.repairedInThisAudit) {
     const original = fs.readFileSync(repair.source);
-    if (crypto.createHash('sha256').update(original).digest('hex') !== entry.sha256) throw new Error(`Original changed: ${entry.index}`);
+    if (crypto.createHash('sha256').update(original).digest('hex') !== entry.sha256)
+      throw new Error(`Original changed: ${entry.index}`);
     const bytes = fs.readFileSync(repair.target);
     entry.previousSource = entry.source;
     entry.previousSha256 = entry.sha256;
@@ -41,19 +48,26 @@ for (const entry of report.entries) {
     entry.note = repair.note || notes[entry.index];
     if (!entry.note) throw new Error(`Missing review note: ${entry.index}`);
     entry.reviewMethod = 'source-frame-and-individual-crop';
-    entry.sourceComparison = repair.timestamp === null ? 'existing-image-and-question-text' : 'selected-source-video-frame';
+    entry.sourceComparison =
+      repair.timestamp === null ? 'existing-image-and-question-text' : 'selected-source-video-frame';
     entry.repairedInThisAudit = true;
     entry.repairVersion = '5.1.4';
   } else if (entry.index === 151 && entry.status === 'repair') {
     entry.previousNote = entry.note;
     entry.status = 'cosmetic';
-    entry.note = '판정 정정: 질문이 이미 FCU 명칭을 제공하고 작동원리를 물으므로 FCU 자막은 정답 노출이 아님. 이미지 주변 정리만 검토하며 현재 파일 유지.';
+    entry.note =
+      '판정 정정: 질문이 이미 FCU 명칭을 제공하고 작동원리를 물으므로 FCU 자막은 정답 노출이 아님. 이미지 주변 정리만 검토하며 현재 파일 유지.';
   }
-  if (JSON.stringify(old) !== JSON.stringify(entry)) patch += `@@\n-${block(old).split('\n').join('\n-')}\n+${block(entry).split('\n').join('\n+')}\n`;
+  if (JSON.stringify(old) !== JSON.stringify(entry))
+    patch += `@@\n-${block(old).split('\n').join('\n-')}\n+${block(entry).split('\n').join('\n+')}\n`;
 }
 const oldCounts = report.statusCounts;
 const counts = {};
 for (const e of report.entries) counts[e.status] = (counts[e.status] || 0) + 1;
-const countBlock = c => '  "statusCounts": '+JSON.stringify(c,null,2).replace(/\n/g,'\n  ')+',';
-if (JSON.stringify(oldCounts) !== JSON.stringify(counts)) patch = patch.replace(`*** Update File: ${file}\n`, `*** Update File: ${file}\n@@\n-${countBlock(oldCounts).split('\n').join('\n-')}\n+${countBlock(counts).split('\n').join('\n+')}\n`);
-console.log(patch+'*** End Patch');
+const countBlock = (c) => '  "statusCounts": ' + JSON.stringify(c, null, 2).replace(/\n/g, '\n  ') + ',';
+if (JSON.stringify(oldCounts) !== JSON.stringify(counts))
+  patch = patch.replace(
+    `*** Update File: ${file}\n`,
+    `*** Update File: ${file}\n@@\n-${countBlock(oldCounts).split('\n').join('\n-')}\n+${countBlock(counts).split('\n').join('\n+')}\n`
+  );
+console.log(patch + '*** End Patch');

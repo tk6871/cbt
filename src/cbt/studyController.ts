@@ -1,3 +1,5 @@
+/* 학습 화면 이동, 문제은행 선택, 풀이 상태와 기록 관리의 진입점을 연결한다. */
+
 import { photoStyle, roundPhoto, workspacePhoto } from '../react/themePhotos';
 import { finalAuthoredItems, finalNames, type FinalSubject } from './finalCourseBank';
 import {
@@ -3313,6 +3315,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
   }
 
+  // 자료를 읽는 데 성공한 뒤에만 해당 종목의 회차나 학교 시험으로 이동한다.
   async function selectQualification(key: string): Promise<void> {
     if (!(await switchQualification(key))) return;
     openView(key === SCHOOL_EXAM_CATALOG_KEY ? 'school' : 'rounds');
@@ -3565,6 +3568,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return load;
   }
 
+  // 쪽번호를 찾기 전에 교재 색인을 준비하고 열린 요청을 함께 사용한다.
   async function loadTextbookPages(): Promise<void> {
     const book = textbookKey.value;
     const revision = ++textbookLoadRevision;
@@ -4125,7 +4129,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     if (!options.fromHistory) {
       const current = ownHistoryState();
-      if (!current || current.view !== next || current.sessionId || activePatchRelease.value !== patchRelease) {
+      if (
+        !current ||
+        current.view !== next ||
+        current.sessionId ||
+        activePatchRelease.value !== patchRelease
+      ) {
         const method = options.replace ? 'replaceState' : 'pushState';
         history[method](viewHistoryState(next), '', studyHref(next, patchRelease));
       }
@@ -4196,8 +4205,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (handleStudyOverlayHistory(event)) return;
     const route = studyRouteFromHash(location.hash);
     const target =
-      ownHistoryState(event.state) ??
-      (route ? { cbtSpace: historyScope, view: route.view } : null);
+      ownHistoryState(event.state) ?? (route ? { cbtSpace: historyScope, view: route.view } : null);
     if (!target) return;
     if (!ownHistoryState(event.state)) history.replaceState(target, '', location.href);
     choosingTextbook.value = !!target.choosingTextbook && !target.textbookRoom;
@@ -4433,6 +4441,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     savedLearningSession.value = readSavedLearningSession();
   }
 
+  // 새 풀이와 이어 풀기는 같은 세션 생성 경로에서 문항과 답안 초기값을 받는다.
   async function beginSession(
     mode: StudyMode,
     title: string,
@@ -5454,6 +5463,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     sendSessionResult(result);
   }
 
+  // 제출 때 공통 채점 결과를 만들고 기록 화면에서 다시 읽을 수 있게 저장한다.
   function submitExam(force = false): void {
     submitSession('exam', force);
   }
@@ -6100,6 +6110,7 @@ ${savedExplanation}
     return source.match(scopePattern)?.[1] || '';
   }
 
+  // 현재 학습 공간의 공개 버전과 PWA 업데이트 상태를 함께 확인한다.
   async function checkForUpdate(notify = true): Promise<void> {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') {
       if (notify) showToast('온라인 홈페이지에서 업데이트를 확인할 수 있습니다.');

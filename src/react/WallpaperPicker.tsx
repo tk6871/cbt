@@ -1,3 +1,5 @@
+/* 저장할 학습 배경을 미리 보고 고르는 선택창을 표시한다. */
+
 import { useSyncExternalStore } from 'react';
 import { wallpapers, wallpaperChoice, chooseWallpaper } from './wallpaper';
 const subscribe = (notify: () => void) => wallpaperChoice.subscribe(notify);

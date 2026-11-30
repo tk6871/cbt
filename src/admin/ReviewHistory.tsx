@@ -1,3 +1,5 @@
+/* 관리 화면에서 문항 검수 이력을 확인할 수 있도록 표시한다. */
+
 import type { ReviewAccess } from './adminModels';
 import { useEffect, useState } from 'react';
 import {

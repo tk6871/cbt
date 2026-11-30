@@ -1,3 +1,5 @@
+/* 제출 결과, 과목 점수와 틀린 문제를 확인하는 화면을 표시한다. */
+
 import { clsx as normalizeClass } from 'clsx';
 import { problemImage } from '../../cbt/problemImages';
 import type { GradeViewModel } from '../../cbt/studyController';

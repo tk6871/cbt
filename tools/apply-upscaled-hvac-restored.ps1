@@ -1,3 +1,5 @@
+# 확대한 공조냉동 복원 이미지의 크기를 점검하고 반영한다.
+
 param(
     [switch]$Apply
 )
@@ -15,7 +17,9 @@ function Get-ImageDimensions {
     param([Parameter(Mandatory)][string]$Path)
     $image = [System.Drawing.Image]::FromFile($Path)
     try {
-        [PSCustomObject]@{ Width = $image.Width; Height = $image.Height }
+        [PSCustomObject]@{
+            Width = $image.Width; Height = $image.Height
+        }
     }
     finally {
         $image.Dispose()

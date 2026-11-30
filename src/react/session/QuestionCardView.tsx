@@ -1,3 +1,5 @@
+/* 문제 카드의 지문, 보기, 도구와 채점 후 해설을 그린다. */
+
 import { assetReading } from '../../cbt/printedStudy';
 import { removeExamProvider } from '../../cbt/examDisplayText';
 import { SourceImageStage } from '../reader/SourceImageStage';

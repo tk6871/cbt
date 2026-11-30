@@ -1,3 +1,5 @@
+/* React 학습 화면이 컨트롤러에서 받는 모델 형식을 정리한다. */
+
 import type { PinnedSolution, ToolName } from './workspaceTypes';
 
 export interface HomeCatalog {

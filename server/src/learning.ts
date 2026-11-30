@@ -1,3 +1,5 @@
+/* 학습 진도와 복습 기록을 읽고 쓰는 서버 로직을 제공한다. */
+
 import {
   BadRequestException,
   Body,

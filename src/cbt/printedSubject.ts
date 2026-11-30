@@ -1,3 +1,5 @@
+/* 인쇄 subject에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { QuestionItem } from './types';
 const hansol = ['공기조화설비', '냉동냉장설비', '공조냉동설치운영'];
 const energy = ['열역학 및 연소관리', '계측 및 에너지진단', '열설비구조 및 시공', '열설비취급 및 안전관리'];

@@ -1,3 +1,5 @@
+/* 실기 모의 시험 후보에서 공유하는 자료와 처리 규칙을 정의한다. */
+
 import type { PracticalPrompt } from './hvacPracticalTypes';
 import type { MockKind } from './practicalMock';
 import { calculationLesson } from './practicalCalculations';

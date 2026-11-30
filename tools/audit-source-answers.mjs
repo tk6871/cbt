@@ -1,3 +1,5 @@
+/* 원본 정답을 점검하고 문제 있는 항목을 확인한다. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -48,7 +50,11 @@ for (const catalog of catalogs) {
   const prefix = sourcePrefixes.get(catalog.key);
   for (const round of catalog.rounds || []) {
     if (!prefix) {
-      skippedRounds.push({ catalog: catalog.key, roundId: round.id, reason: '자동 대조용 공개 답안 URL 규칙 없음' });
+      skippedRounds.push({
+        catalog: catalog.key,
+        roundId: round.id,
+        reason: '자동 대조용 공개 답안 URL 규칙 없음',
+      });
       continue;
     }
     if (!round.date) {
@@ -113,7 +119,8 @@ function normalizedQuestionText(value) {
 
 function parseSourceQuestions(html) {
   const questions = [];
-  const pattern = /question-num=["'](\d+)["'][\s\S]*?<p[^>]*class=["'][^"']*exam-title[^"']*["'][^>]*>[\s\S]*?<span[^>]*class=["'][^"']*exam-number[^"']*["'][^>]*>[\s\S]*?<\/span>\s*\.\s*([\s\S]*?)<\/p>[\s\S]*?<ol[^>]*\bcorrect=["']([1-4])["']/gi;
+  const pattern =
+    /question-num=["'](\d+)["'][\s\S]*?<p[^>]*class=["'][^"']*exam-title[^"']*["'][^>]*>[\s\S]*?<span[^>]*class=["'][^"']*exam-number[^"']*["'][^>]*>[\s\S]*?<\/span>\s*\.\s*([\s\S]*?)<\/p>[\s\S]*?<ol[^>]*\bcorrect=["']([1-4])["']/gi;
   for (const match of html.matchAll(pattern)) {
     questions.push({
       number: Number(match[1]),
@@ -138,12 +145,16 @@ async function worker() {
     try {
       const html = await fetchSource(task);
       const sourceQuestions = parseSourceQuestions(html);
-      const localQuestions = new Map((task.round.questions || []).map((question) => [question.number, question]));
+      const localQuestions = new Map(
+        (task.round.questions || []).map((question) => [question.number, question])
+      );
       let comparedQuestions = 0;
       if (task.matchMode === 'text') {
         const sourceByText = new Map(sourceQuestions.map((question) => [question.normalizedText, question]));
         for (const [number, question] of localQuestions) {
-          const sourceQuestion = sourceByText.get(normalizedQuestionText(question.text || question.html || ''));
+          const sourceQuestion = sourceByText.get(
+            normalizedQuestionText(question.text || question.html || '')
+          );
           if (!sourceQuestion) {
             missingSourceQuestions.push({
               catalog: task.catalog,
@@ -175,7 +186,13 @@ async function worker() {
         for (const [number, sourceAnswer] of sourceAnswers) {
           const question = localQuestions.get(number);
           if (!question) {
-            missingLocalQuestions.push({ catalog: task.catalog, roundId: task.round.id, number, sourceAnswer, source: task.url });
+            missingLocalQuestions.push({
+              catalog: task.catalog,
+              roundId: task.round.id,
+              number,
+              sourceAnswer,
+              source: task.url,
+            });
             continue;
           }
           comparedQuestions += 1;
@@ -214,7 +231,12 @@ async function worker() {
         comparedQuestions,
       });
     } catch (error) {
-      failures.push({ catalog: task.catalog, roundId: task.round.id, source: task.url, error: error.message });
+      failures.push({
+        catalog: task.catalog,
+        roundId: task.round.id,
+        source: task.url,
+        error: error.message,
+      });
     }
   }
 }

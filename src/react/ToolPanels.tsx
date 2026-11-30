@@ -1,3 +1,5 @@
+/* 계산기와 학습 보조 도구를 공통 패널로 연결한다. */
+
 import type { PanelProps } from './studyModels';
 import { useEffect, useState } from 'react';
 import { StudyPanel } from './StudyPanel';

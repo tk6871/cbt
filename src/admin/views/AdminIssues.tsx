@@ -1,3 +1,5 @@
+/* 신고 접수 상태를 걸러 보고 원하는 문항 검수를 열 수 있게 한다. */
+
 import type { AdminIssuesModel } from '../adminController';
 import { clsx as normalizeClass } from 'clsx';
 import { lazy } from 'react';

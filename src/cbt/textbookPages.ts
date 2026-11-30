@@ -1,3 +1,5 @@
+/* 교재별 쪽 번호와 문항·예제를 열 수 있는 색인을 구성한다. */
+
 import type { HansolRecoveredExample } from './hansolRecovery';
 import numberReview from '../../data/textbook-direct-number-review.json' with { type: 'json' };
 import links from '../../data/textbook-pages.json' with { type: 'json' };

@@ -1,3 +1,5 @@
+/* HTML 진입점의 검색 색인 방지 메타 태그를 확인하거나 갱신한다. */
+
 // GitHub Pages project sites cannot set arbitrary response headers. Put the
 // indexing request in the initial HTML, not only in the rendered Vue screen.
 // Do not block crawling in robots.txt: crawlers must read this noindex tag.

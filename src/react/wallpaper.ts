@@ -1,3 +1,5 @@
+/* 배경 후보와 사용자의 테마 선택값을 연결한다. */
+
 import { computed, signal } from '@preact/signals-core';
 import ice from './assets/wallpapers/IceCold.webp';
 import copper from './assets/wallpapers/Honeywave.webp';

@@ -1,3 +1,5 @@
+# Pages 결과물의 크기, 정적 경로, 풀이와 패치노트 동작을 배포 전에 검사한다.
+
 name: Pages release checks
 
 on: [push, pull_request, workflow_dispatch]
@@ -33,6 +35,8 @@ jobs:
         run: node tools/check-pages-release.mjs _site
 
       - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run check:source-layout
 
       - run: pnpm run test:pwa
 

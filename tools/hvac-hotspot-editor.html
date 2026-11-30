@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 공조냉동 원본 사진에서 보기 좌표를 선택하고 검수한 좌표를 내보낸다. -->
 <html lang="ko">
 <head>
   <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">
@@ -6,21 +7,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>공조 이미지 답안 수동 보정</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #edf3f8; color: #17212b; }
-    header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: #fff; box-shadow: 0 2px 12px #2342; }
-    header strong { margin-right: auto; }
-    button { min-height: 40px; padding: 8px 13px; border: 1px solid #a8b7c6; border-radius: 9px; background: #fff; font-weight: 700; cursor: pointer; }
-    button.primary { border-color: #1967b3; background: #1967b3; color: #fff; }
-    button:disabled { opacity: .45; cursor: default; }
-    main { width: min(1180px, 100%); margin: 0 auto; padding: 18px; }
-    .guide { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff; line-height: 1.55; }
-    .stage { position: relative; overflow: hidden; border: 2px solid #b9c8d6; border-radius: 14px; background: #fff; user-select: none; }
-    .stage img { display: block; width: 100%; height: auto; }
-    .marker { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; background: #e83274; color: #fff; box-shadow: 0 2px 8px #0008; font-weight: 900; pointer-events: none; }
-    .saved { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #dff5e9; color: #075d38; font-weight: 750; }
-    code { word-break: break-all; }
+    :root {
+      color-scheme: light;
+      font-family:
+        system-ui,
+        -apple-system,
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #edf3f8;
+      color: #17212b;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 16px;
+      background: #fff;
+      box-shadow: 0 2px 12px #2342;
+    }
+    header strong {
+      margin-right: auto;
+    }
+    button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid #a8b7c6;
+      border-radius: 9px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary {
+      border-color: #1967b3;
+      background: #1967b3;
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    main {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .guide {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      line-height: 1.55;
+    }
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #b9c8d6;
+      border-radius: 14px;
+      background: #fff;
+      user-select: none;
+    }
+    .stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .marker {
+      position: absolute;
+      translate: -50% -50%;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #e83274;
+      color: #fff;
+      box-shadow: 0 2px 8px #0008;
+      font-weight: 900;
+      pointer-events: none;
+    }
+    .saved {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #dff5e9;
+      color: #075d38;
+      font-weight: 750;
+    }
+    code {
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
@@ -43,26 +128,43 @@
   </main>
   <script>
     const files = [
-      'assets/hvac/assets/questions/2021_1/40.jpg', 'assets/hvac/assets/questions/2021_1/47.jpg',
+      'assets/hvac/assets/questions/2021_1/40.jpg',
+      'assets/hvac/assets/questions/2021_1/47.jpg',
       'assets/hvac/assets/questions/2021_2/05.jpg',
-      'assets/hvac/assets/questions/2021_2/29.jpg', 'assets/hvac/assets/questions/2022_1/31.jpg',
-      'assets/hvac/assets/questions/2022_1/45.jpg', 'assets/hvac/assets/questions/2022_2/15.jpg',
-      'assets/hvac/assets/questions/2022_2/16.jpg', 'assets/hvac/assets/questions/2022_2/28.jpg',
-      'assets/hvac/assets/questions/2022_2/36.jpg', 'assets/hvac/assets/questions/2022_2/42.jpg',
-      'assets/hvac/assets/questions/2022_2/58.jpg', 'assets/hvac/assets/questions/2022_3/18.jpg',
-      'assets/hvac/assets/questions/2022_3/26.jpg', 'assets/hvac/assets/questions/2022_3/45.jpg',
-      'assets/hvac/assets/questions/2022_3/48.jpg', 'assets/hvac/assets/questions/2023_1/11.jpg',
-      'assets/hvac/assets/questions/2023_2/07.jpg', 'assets/hvac/assets/questions/2023_2/41.jpg',
+      'assets/hvac/assets/questions/2021_2/29.jpg',
+      'assets/hvac/assets/questions/2022_1/31.jpg',
+      'assets/hvac/assets/questions/2022_1/45.jpg',
+      'assets/hvac/assets/questions/2022_2/15.jpg',
+      'assets/hvac/assets/questions/2022_2/16.jpg',
+      'assets/hvac/assets/questions/2022_2/28.jpg',
+      'assets/hvac/assets/questions/2022_2/36.jpg',
+      'assets/hvac/assets/questions/2022_2/42.jpg',
+      'assets/hvac/assets/questions/2022_2/58.jpg',
+      'assets/hvac/assets/questions/2022_3/18.jpg',
+      'assets/hvac/assets/questions/2022_3/26.jpg',
+      'assets/hvac/assets/questions/2022_3/45.jpg',
+      'assets/hvac/assets/questions/2022_3/48.jpg',
+      'assets/hvac/assets/questions/2023_1/11.jpg',
+      'assets/hvac/assets/questions/2023_2/07.jpg',
+      'assets/hvac/assets/questions/2023_2/41.jpg',
       'assets/hvac/assets/questions/2023_3/45.jpg',
-      'assets/hvac/assets/questions/2024_1/50.jpg', 'assets/hvac/assets/questions/2024_1/53.jpg',
-      'assets/hvac/assets/questions/2024_2/30.jpg', 'assets/hvac/assets/questions/2024_3/58.jpg',
-      'assets/hvac/assets/questions/2025_1/45.jpg', 'assets/hvac/assets/questions/2025_2/39.jpg',
-      'assets/hvac/assets/questions/2025_2/46.jpg', 'assets/hvac/assets/questions/2025_2/50.jpg',
-      'assets/hvac/assets/questions/2025_3/18.jpg', 'assets/hvac/assets/questions/2026_1/13.jpg',
-      'assets/hvac/assets/questions/2026_1/18.jpg', 'assets/hvac/assets/questions/2026_1/22.jpg',
-      'assets/hvac/assets/questions/2026_1/39.jpg', 'assets/hvac/assets/questions/2026_1/50.jpg',
-      'assets/hvac/assets/questions/2026_2/25.jpg', 'assets/hvac/assets/questions/2026_2/31.jpg',
-      'assets/hvac/assets/questions/2026_2/52.jpg'
+      'assets/hvac/assets/questions/2024_1/50.jpg',
+      'assets/hvac/assets/questions/2024_1/53.jpg',
+      'assets/hvac/assets/questions/2024_2/30.jpg',
+      'assets/hvac/assets/questions/2024_3/58.jpg',
+      'assets/hvac/assets/questions/2025_1/45.jpg',
+      'assets/hvac/assets/questions/2025_2/39.jpg',
+      'assets/hvac/assets/questions/2025_2/46.jpg',
+      'assets/hvac/assets/questions/2025_2/50.jpg',
+      'assets/hvac/assets/questions/2025_3/18.jpg',
+      'assets/hvac/assets/questions/2026_1/13.jpg',
+      'assets/hvac/assets/questions/2026_1/18.jpg',
+      'assets/hvac/assets/questions/2026_1/22.jpg',
+      'assets/hvac/assets/questions/2026_1/39.jpg',
+      'assets/hvac/assets/questions/2026_1/50.jpg',
+      'assets/hvac/assets/questions/2026_2/25.jpg',
+      'assets/hvac/assets/questions/2026_2/31.jpg',
+      'assets/hvac/assets/questions/2026_2/52.jpg',
     ];
     const storageKey = 'cbt-hvac-manual-hotspots-v1';
     const savedMap = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -74,7 +176,9 @@
     const progress = document.querySelector('#progress');
     const savedLabel = document.querySelector('#saved');
 
-    function round(value) { return Math.round(value * 100) / 100; }
+    function round(value) {
+      return Math.round(value * 100) / 100;
+    }
 
     function makeHotspots(markers) {
       const xs = markers.map((point) => point.x);
@@ -95,7 +199,9 @@
               x: isLeft ? 1 : boundaryX,
               y: isTop ? Math.max(0, round(Math.min(...ys) - 5)) : rowBoundary,
               width: isLeft ? round(boundaryX - 1) : round(99 - boundaryX),
-              height: isTop ? round(rowBoundary - Math.max(0, Math.min(...ys) - 5)) : round(Math.min(100, Math.max(...ys) + 5) - rowBoundary)
+              height: isTop
+                ? round(rowBoundary - Math.max(0, Math.min(...ys) - 5))
+                : round(Math.min(100, Math.max(...ys) + 5) - rowBoundary),
             };
           });
         }
@@ -118,10 +224,11 @@
     function saveCurrentPoints() {
       const file = files[index];
       if (!points.length) delete savedMap[file];
-      else savedMap[file] = {
-        points: [...points],
-        hotspots: points.length === 4 ? makeHotspots(points) : []
-      };
+      else
+        savedMap[file] = {
+          points: [...points],
+          hotspots: points.length === 4 ? makeHotspots(points) : [],
+        };
       persist();
     }
 
@@ -146,9 +253,10 @@
       const done = files.filter((file) => savedMap[file]?.hotspots?.length === 4).length;
       progress.textContent = `(${index + 1}/${files.length} · 완료 ${done})`;
       savedLabel.hidden = points.length === 0;
-      savedLabel.textContent = points.length === 4
-        ? '저장 완료: ①·②·③·④ 네 점이 모두 저장되었습니다.'
-        : `현재 ${points.length}/4개 저장됨: 다음은 ${'①②③④'[points.length]} 중심을 누르세요.`;
+      savedLabel.textContent =
+        points.length === 4
+          ? '저장 완료: ①·②·③·④ 네 점이 모두 저장되었습니다.'
+          : `현재 ${points.length}/4개 저장됨: 다음은 ${'①②③④'[points.length]} 중심을 누르세요.`;
       document.querySelector('#prev').disabled = index === 0;
       document.querySelector('#next').disabled = index === files.length - 1;
       renderMarkers();
@@ -159,12 +267,21 @@
       if (points.length >= 4) return;
       const rect = image.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      points.push({ x: round((event.clientX - rect.left) / rect.width * 100), y: round((event.clientY - rect.top) / rect.height * 100) });
+      points.push({
+        x: round(((event.clientX - rect.left) / rect.width) * 100),
+        y: round(((event.clientY - rect.top) / rect.height) * 100),
+      });
       saveCurrentPoints();
       show();
     });
-    document.querySelector('#prev').onclick = () => { index -= 1; show(); };
-    document.querySelector('#next').onclick = () => { index += 1; show(); };
+    document.querySelector('#prev').onclick = () => {
+      index -= 1;
+      show();
+    };
+    document.querySelector('#next').onclick = () => {
+      index += 1;
+      show();
+    };
     document.querySelector('#undo').onclick = () => {
       if (!points.length) return;
       points.pop();

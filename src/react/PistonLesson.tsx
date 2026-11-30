@@ -1,3 +1,5 @@
+/* 피스톤 장치의 움직임과 주요 부품을 모형에서 보여 준다. */
+
 import { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei/core/OrbitControls';

@@ -1,3 +1,5 @@
+/* 독립 페이지에서 기기가 저장한 CBT 테마와 글꼴을 적용한다. */
+
 // Calculator and recovery work without the React application.
 (function () {
   function apply() {

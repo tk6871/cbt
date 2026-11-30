@@ -1,3 +1,5 @@
+/* 문제은행을 요청하고 로딩 중인 응답과 저장된 자료를 재사용한다. */
+
 import { QueryClient } from '@tanstack/react-query';
 import type { Catalog } from './types';
 

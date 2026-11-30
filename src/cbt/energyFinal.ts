@@ -1,3 +1,5 @@
+/* 에너지설비 기말 범위의 문제 묶음과 회차 정보를 정리한다. */
+
 import groups from '../../data/energy-final-families.json' with { type: 'json' };
 import type { QuestionItem } from './types';
 

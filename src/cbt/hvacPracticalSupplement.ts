@@ -1,3 +1,5 @@
+/* 공조냉동 실기의 추가 답안과 검수한 설명을 기존 문항에 연결한다. */
+
 import rows from '../../data/hvac-practical-supplement-20260916.json';
 import type { PracticalCategory, PracticalPrompt } from './hvacPracticalTypes';
 

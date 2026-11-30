@@ -1,3 +1,5 @@
+/* 관리 화면에서 종목별 문제은행 현황을 조회할 경량 색인을 만든다. */
+
 import { writeFileSync } from 'node:fs';
 import { readQuestionBanks } from './read-question-banks.mjs';
 

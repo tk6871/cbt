@@ -1,3 +1,5 @@
+/* 문제은행을 공통 모델로 구성하고 종목과 회차의 문항을 선택한다. */
+
 import { withDisputedExplanations } from './disputedExplanations';
 import { prepareHvacQuestion } from './hvacQuestionLayout';
 import { loadApiBank } from './serviceApi';
