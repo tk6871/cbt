@@ -80,13 +80,13 @@ test('교재 단원 색인으로 실제 수록 쪽을 연다', async ({ page }) 
 test('시안의 기본 서체와 회차 배치가 적용되고 이전 글꼴 선택은 유지된다', async ({ page }) => {
   await page.goto('./#/study/rounds');
   const heading = page.locator('.rounds-heading h1');
-  await expect(heading).toHaveCSS('font-family', /CBT UI Sans/);
+  await expect(heading).toHaveCSS('font-family', /Noto Sans KR/);
   await heading.evaluate(async (el) => {
-    await document.fonts.load('700 20px "CBT UI Sans"', el.textContent || '기출');
+    await document.fonts.load('700 20px "Noto Sans KR"', el.textContent || '기출');
   });
   expect(
     await page.evaluate(() =>
-      [...document.fonts].some((f) => f.family.includes('CBT UI Sans') && f.status === 'loaded')
+      [...document.fonts].some((f) => f.family.includes('Noto Sans KR') && f.status === 'loaded')
     )
   ).toBe(true);
   const grid = page.locator('.round-grid');
@@ -100,7 +100,7 @@ test('시안의 기본 서체와 회차 배치가 적용되고 이전 글꼴 선
   expect(await grid.locator('.round-year-heading').count()).toBeGreaterThan(1);
   expect(
     await page.locator('body').evaluate((el) => getComputedStyle(el, '::before').backgroundImage)
-  ).not.toContain('url(');
+  ).toContain('IceCold');
   await page.getByRole('button', { name: '목록', exact: true }).click();
   await page.reload();
   await expect(grid).toHaveAttribute('data-layout', 'list');

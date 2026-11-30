@@ -299,21 +299,22 @@
   align-items: center;
   gap: 8px;
   text-align: left;
+  font: var(--solve-control-font);
 }
 .compact-explanation-trigger span {
   padding: 3px 6px;
   border-radius: 5px;
   color: var(--on-primary);
   background: var(--green);
-  font-size: 0.51rem;
-  font-weight: 850;
+  font-size: var(--solve-caption-size);
+  font-weight: 650;
 }
 .compact-explanation-trigger strong {
-  font-size: 0.62rem;
+  font-weight: inherit;
 }
 .compact-explanation-trigger small {
   color: var(--muted);
-  font-size: 0.48rem;
+  font-size: var(--solve-caption-size);
 }
 .compact-explanation-backdrop {
   position: fixed;
@@ -700,12 +701,13 @@
 }
 .session-status-strip small {
   color: var(--muted);
-  font-size: 0.48rem;
-  font-weight: 850;
+  font-size: var(--solve-caption-size);
+  font-weight: 600;
 }
 .session-status-strip strong {
   color: var(--primary);
-  font-size: 0.69rem;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 .comcbt-status-strip {
   padding-top: 4px;
@@ -1098,12 +1100,6 @@
   .session-status-strip > span,
   .session-status-strip > button {
     padding: 3px 5px;
-  }
-  .session-status-strip small {
-    font-size: 0.43rem;
-  }
-  .session-status-strip strong {
-    font-size: 0.6rem;
   }
   .layout-combat .session-topbar {
     min-height: 126px;

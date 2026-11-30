@@ -22,12 +22,33 @@ const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, 
 const version = viteConfig.match(/const buildVersion = '(\d+)'/)?.[1];
 if (!version) throw new Error('vite.config.ts에서 PWA 빌드 버전을 찾지 못했습니다.');
 
+const releaseContext = { window: {} };
+runInNewContext(await read('data/changelog.js'), releaseContext);
+runInNewContext(await read('data/changelog-vue.js'), releaseContext);
+const release = releaseContext.window.CBT_CHANGELOG;
+const validDisplayVersion = /^\d+\.\d+(?:\.[1-9])?$/;
+for (const entry of release.entries) {
+  if (!validDisplayVersion.test(entry.version)) {
+    throw new Error(`공개 패치 번호는 한 자리여야 합니다: ${entry.version}`);
+  }
+}
+for (const scope of ['industrial', 'jewelry']) {
+  const latest = release.entries.find((entry) => entry.scope === scope);
+  if (release.versions[scope] !== latest?.version) {
+    throw new Error(`${scope}의 현재 버전과 첫 패치노트가 일치하지 않습니다.`);
+  }
+}
+if (release.currentVersion !== release.versions.industrial) {
+  throw new Error('공용 현재 버전과 산업기사의 현재 버전이 일치하지 않습니다.');
+}
+
 const requiredWorkerValues = [
   `unified-industrial-cbt-v${version}`,
   `pwa-v${version}.js`,
   `workbox-window.prod.es5-v${version}.js`,
   'catalog-bootstrap.js?',
   'cbt.js?',
+  'NotoSansKR-UI-',
 ];
 requiredWorkerValues.forEach((value) => {
   if (!worker.includes(value)) throw new Error(`서비스워커 필수 항목 누락: ${value}`);

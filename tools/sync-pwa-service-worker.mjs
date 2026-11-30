@@ -17,6 +17,12 @@ source = source.replaceAll('__CBT_SEARCH_WORKER__', searchWorkers[0]);
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const visited = new Set();
 const urls = new Set();
+const publicFonts = assets.filter((name) => /^NotoSansKR-UI-[\w-]+\.woff2$/.test(name));
+if (publicFonts.length !== 1) {
+  throw new Error('기본 한글 글꼴의 빌드 파일을 하나로 확정하지 못했습니다.');
+}
+// 새로 설치한 앱을 오프라인에서 열어도 기본 한글 글꼴을 쓸 수 있게 한다.
+urls.add(`./modern/assets/${publicFonts[0]}`);
 function include(key) {
   if (visited.has(key)) return;
   visited.add(key);

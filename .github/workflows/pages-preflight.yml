@@ -49,3 +49,9 @@ jobs:
           CBT_TEST_CHROMIUM: 'bundled'
           CBT_TEST_SITE: '_site'
         run: pnpm exec playwright test tools/solve-ui.spec.ts
+
+      - name: Check the Korean font used to render mobile text
+        env:
+          CBT_TEST_CHROMIUM: 'bundled'
+          CBT_TEST_SITE: '_site'
+        run: pnpm exec playwright test tools/mobile-startup.spec.ts --project iphone-14-pro --grep '드문 한글'

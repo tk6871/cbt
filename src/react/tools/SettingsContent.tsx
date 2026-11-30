@@ -474,8 +474,8 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             onClick={() => setFontFamilyPreference('clear-sans')}
             className={fontFamilyPreference === 'clear-sans' ? 'active' : ''}
           >
-            <strong>클리어 산스</strong>
-            <small>Pretendard 기반 · 기본</small>
+            <strong>Noto Sans KR</strong>
+            <small>한글 전체 지원 · 기본</small>
           </button>
           <button
             aria-pressed={fontFamilyPreference === 'regular'}

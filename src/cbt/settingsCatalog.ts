@@ -72,7 +72,7 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
   visualStyle:
     '색상과 캐릭터 표현을 바꿉니다. 정답·해설·학습 기록에는 영향을 주지 않습니다. 동적 UI를 켠 테마는 메뉴 배치와 전환 연출도 달라질 수 있습니다.',
   fontFamily:
-    '클리어 산스는 기본 가변 글꼴입니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 문제 이미지 안의 글씨체는 바뀌지 않습니다.',
+    'Noto Sans KR은 한글 전체를 지원하는 기본 글꼴입니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 사진 속 글씨는 이미지 확대에서 확인할 수 있습니다.',
   display:
     '자동은 기기에 맞는 화면을 선택합니다. 원하는 화면이 아니면 직접 고를 수 있습니다. 이 항목은 화면을 다시 불러오므로 시험 중에는 다른 표시 설정부터 조절하는 것을 권장합니다.',
   dynamic:
@@ -162,7 +162,7 @@ export const settingGroups: SettingGroup[] = [
     category: 'appearance',
     description: '메뉴와 문제 글꼴을 함께 바꿉니다.',
     options: [
-      { value: 'clear-sans', label: '클리어 산스' },
+      { value: 'clear-sans', label: 'Noto Sans KR (기본)' },
       { value: 'regular', label: '나눔고딕' },
       { value: 'bold', label: '나눔고딕 Bold' },
       { value: 'd2coding', label: 'D2Coding' },

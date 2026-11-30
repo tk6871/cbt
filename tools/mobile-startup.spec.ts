@@ -146,7 +146,7 @@ test('회차 주소에서 느린 문제은행을 기다리는 동안 재시도�
   await expect(page.locator('#round-card-hvac-20160306')).toBeVisible();
 });
 
-test('홈의 기본 글꼴은 작은 파일로 표시하고 드문 한글은 원본 글꼴로 표시한다', async ({page}, info) => {
+test('모바일 기본 글꼴로 일반 글자와 드문 한글을 함께 그린다', async ({page}, info) => {
   test.skip(info.project.name !== 'iphone-14-pro');
   const fontRequests: string[] = [];
   page.on('request', request => {
@@ -155,7 +155,8 @@ test('홈의 기본 글꼴은 작은 파일로 표시하고 드문 한글은 원
   await page.goto('./');
   await expect(page.getByRole('button',{name:'교재에서 풀기',exact:true})).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  expect(fontRequests.some(path => path.includes('CBT-UI-Variable'))).toBe(true);
+  expect(fontRequests.some(path => path.includes('NotoSansKR-UI'))).toBe(true);
+  expect(fontRequests.some(path => path.includes('CBT-UI-Variable'))).toBe(false);
   expect(fontRequests.some(path => path.includes('CBTStudySans-Regular'))).toBe(false);
   expect(fontRequests.some(path => path.includes('NanumGothic-Regular'))).toBe(false);
 
@@ -163,10 +164,9 @@ test('홈의 기본 글꼴은 작은 파일로 표시하고 드문 한글은 원
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
   await page.evaluate(async () => {
-    for (const [id, text] of [['home','학습'],['common','닭'],['rare','힣']]) {
+    for (const [id, text] of [['home','학습'],['common','닭'],['rare','힣휨꿂'],['unit','AI Ω ㎥']]) {
       const span = document.createElement('span');
       span.id = 'font-probe-'+id;
-      span.style.fontFamily = '"Nanum Gothic", sans-serif';
       span.textContent = text;
       document.body.appendChild(span);
       span.getBoundingClientRect();
@@ -174,11 +174,11 @@ test('홈의 기본 글꼴은 작은 파일로 표시하고 드문 한글은 원
     await document.fonts.ready;
   });
   const {root} = await cdp.send('DOM.getDocument');
-  for (const [id, name] of [['home','CBTHomeSans-Regular'],['common','CBTStudySans-Regular'],['rare','NanumGothic']]) {
+  for (const id of ['home', 'common', 'rare', 'unit']) {
     const {nodeId} = await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#font-probe-'+id});
     await expect.poll(async () => {
       const {fonts} = await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
-      return fonts.filter(font=>font.isCustomFont && font.glyphCount > 0).map(font=>font.postScriptName);
-    }).toContain(name);
+      return fonts.filter(font => font.glyphCount > 0).map(font => font.isCustomFont && /^Noto Sans KR/.test(font.familyName));
+    }).toEqual([true]);
   }
 });

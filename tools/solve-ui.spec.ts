@@ -69,13 +69,14 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
 
   const height = buttonHeight(info.project.name);
   await expect(first.locator(cardTools)).toHaveCount(5);
-  await visibleButtonStyles(first.locator(cardTools), 'CBT UI Sans', height, true);
-  await visibleButtonStyles(page.locator(topTools), 'CBT UI Sans', height);
-  await visibleButtonStyles(page.locator('.pager > button:visible'), 'CBT UI Sans', height);
+  await visibleButtonStyles(first.locator(cardTools), 'Noto Sans KR', height, true);
+  await visibleButtonStyles(page.locator(topTools), 'Noto Sans KR', height);
+  await visibleButtonStyles(page.locator('.pager > button:visible'), 'Noto Sans KR', height);
+  await expect(page.locator('.session-status-strip small').first()).toHaveCSS('font-size', '11px');
 
   await first.locator('.choice-button').nth(2).click();
   await expect(first.locator('.explanation-box')).toBeVisible();
-  await visibleButtonStyles(first.locator('.explanation-title button:visible'), 'CBT UI Sans', height);
+  await visibleButtonStyles(first.locator('.explanation-title button:visible'), 'Noto Sans KR', height);
   const reading = await first
     .locator('.question-text, .choice-grid:not(.choice-layout-probe) .choice-copy, .explanation-copy')
     .evaluateAll((nodes) =>
@@ -89,6 +90,8 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
   expect(reading).toHaveLength(6);
   expect(new Set(reading.map((value) => JSON.stringify(value))).size).toBe(1);
   expect(reading[0]?.slice(0, 2)).toEqual(['16px', '27.2px']);
+  await first.getByRole('button', { name: '해설 닫기', exact: true }).click();
+  await expect(first.locator('.compact-explanation-trigger strong')).toHaveCSS('font-size', '13px');
   await expectNoOverflow(page);
 
   if (info.project.name === 'desktop') {
@@ -124,7 +127,7 @@ test('산업안전 시험에서 문항 도구와 OMR을 함께 연다', async ({
   const first = page.locator('#session-question-1');
   const height = buttonHeight(info.project.name);
   await expect(first.locator(cardTools)).toHaveCount(4);
-  await visibleButtonStyles(first.locator(cardTools), 'CBT UI Sans', height, true);
+  await visibleButtonStyles(first.locator(cardTools), 'Noto Sans KR', height, true);
   const sheet = page.locator('.omr-sheet');
   if (!(await sheet.isVisible())) {
     await page.getByRole('button', { name: 'OMR 열기', exact: true }).click();
@@ -148,5 +151,5 @@ test('교재 풀이의 저장·AI 질문·신고도 같은 글꼴과 버튼 크�
   });
   const buttons = card.locator('.book-question-tools > button:visible');
   await expect(buttons).toHaveCount(3);
-  await visibleButtonStyles(buttons, 'CBT UI Sans', buttonHeight(info.project.name), true);
+  await visibleButtonStyles(buttons, 'Noto Sans KR', buttonHeight(info.project.name), true);
 });
