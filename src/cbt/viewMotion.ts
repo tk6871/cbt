@@ -5,8 +5,15 @@ export function visibleMotionTargets(selector: string): HTMLElement[] {
   const visible: HTMLElement[] = [];
   for (const element of elements) {
     const rect = element.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0 && rect.bottom >= 0 && rect.top <= innerHeight
-      && rect.right >= 0 && rect.left <= innerWidth) visible.push(element);
+    if (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom >= 0 &&
+      rect.top <= innerHeight &&
+      rect.right >= 0 &&
+      rect.left <= innerWidth
+    )
+      visible.push(element);
     if (visible.length === 16) break;
   }
   return visible;

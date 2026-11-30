@@ -28,10 +28,26 @@ for (const [image, rows] of references) {
     continue;
   }
   const absolute = path.join(root, image);
-  const result = spawnSync('ffmpeg', [
-    '-hide_banner', '-loglevel', 'info', '-loop', '1', '-i', absolute,
-    '-vf', 'negate,cropdetect=limit=0.08:round=2:reset=0', '-t', '0.2', '-f', 'null', '-',
-  ], { encoding: 'utf8', maxBuffer: 2_000_000 });
+  const result = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-loglevel',
+      'info',
+      '-loop',
+      '1',
+      '-i',
+      absolute,
+      '-vf',
+      'negate,cropdetect=limit=0.08:round=2:reset=0',
+      '-t',
+      '0.2',
+      '-f',
+      'null',
+      '-',
+    ],
+    { encoding: 'utf8', maxBuffer: 2_000_000 }
+  );
   const output = `${result.stdout || ''}\n${result.stderr || ''}`;
   const size = output.match(/Video:[^\n]*?,\s*(\d{2,5})x(\d{2,5})(?:[,\s])/);
   const crops = [...output.matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)];
@@ -46,12 +62,18 @@ for (const [image, rows] of references) {
   if (touchesRequestedEdge) candidates.push({ image, width, height, margins, rows });
 }
 
-console.log(JSON.stringify({
-  referencedImages: references.size,
-  candidates: candidates.length,
-  skippedVectors: skippedVectors.length,
-  errors,
-  ...(process.argv.includes('--details') ? { rows: candidates } : {}),
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      referencedImages: references.size,
+      candidates: candidates.length,
+      skippedVectors: skippedVectors.length,
+      errors,
+      ...(process.argv.includes('--details') ? { rows: candidates } : {}),
+    },
+    null,
+    2
+  )
+);
 
 if (errors.length) process.exitCode = 1;

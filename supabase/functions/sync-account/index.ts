@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 type RequestBody = {
   action?: string;
   pageSize?: number;
-  cursor?: {createdAt: string; userId: string} | null;
+  cursor?: { createdAt: string; userId: string } | null;
   username?: string;
   password?: string;
   recoveryCode?: string;
@@ -50,12 +50,13 @@ const passwordAlphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvw
 function corsHeaders(request: Request): Record<string, string> {
   const configured = Deno.env.get('ALLOWED_ORIGIN') || '*';
   const origin = request.headers.get('origin') || '';
-  const allowOrigin = configured === '*' || configured === origin ? (configured === '*' ? '*' : origin) : configured;
+  const allowOrigin =
+    configured === '*' || configured === origin ? (configured === '*' ? '*' : origin) : configured;
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
+    Vary: 'Origin',
   };
 }
 
@@ -64,13 +65,17 @@ function json(request: Request, body: Record<string, unknown>, status = 200): Re
 }
 
 function normalizeUsername(value: unknown): { key: string; display: string } | null {
-  const display = String(value ?? '').normalize('NFKC').trim();
+  const display = String(value ?? '')
+    .normalize('NFKC')
+    .trim();
   const key = display.toLocaleLowerCase('ko-KR');
   return usernamePattern.test(key) ? { key, display } : null;
 }
 
 function normalizeRecoveryCode(value: unknown): string {
-  return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return String(value ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
 }
 
 function validPassword(value: unknown): value is string {
@@ -90,7 +95,9 @@ function randomString(length: number, alphabet: string): string {
 }
 
 function newRecoveryCode(): string {
-  return randomString(20, recoveryAlphabet).match(/.{1,5}/g)!.join('-');
+  return randomString(20, recoveryAlphabet)
+    .match(/.{1,5}/g)!
+    .join('-');
 }
 
 function newTemporaryPassword(): string {
@@ -130,7 +137,10 @@ function accessFromRole(row: AdminRoleRow): AdminAccess {
   };
 }
 
-async function requireAdmin(request: Request, adminClient: ReturnType<typeof createClient>): Promise<AdminAccess | null> {
+async function requireAdmin(
+  request: Request,
+  adminClient: ReturnType<typeof createClient>
+): Promise<AdminAccess | null> {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return null;
   const { data, error } = await adminClient.auth.getUser(token);
@@ -165,8 +175,10 @@ Deno.serve(async (request) => {
 
   if (action === 'signup') {
     const username = normalizeUsername(body.username);
-    if (!username) return json(request, { error: '아이디는 한글·영문·숫자로 시작하는 4~24자로 입력해 주세요.' }, 400);
-    if (!validPassword(body.password)) return json(request, { error: '비밀번호는 8~72자로 입력해 주세요.' }, 400);
+    if (!username)
+      return json(request, { error: '아이디는 한글·영문·숫자로 시작하는 4~24자로 입력해 주세요.' }, 400);
+    if (!validPassword(body.password))
+      return json(request, { error: '비밀번호는 8~72자로 입력해 주세요.' }, 400);
 
     const { data: existing } = await adminClient
       .from('sync_account_recovery')
@@ -185,7 +197,11 @@ Deno.serve(async (request) => {
     });
     if (createError || !created.user) {
       const duplicate = createError?.message.toLowerCase().includes('already');
-      return json(request, { error: duplicate ? '이미 사용 중인 아이디입니다.' : '계정을 만들지 못했습니다.' }, duplicate ? 409 : 500);
+      return json(
+        request,
+        { error: duplicate ? '이미 사용 중인 아이디입니다.' : '계정을 만들지 못했습니다.' },
+        duplicate ? 409 : 500
+      );
     }
 
     const recoveryCode = newRecoveryCode();
@@ -233,17 +249,26 @@ Deno.serve(async (request) => {
 
     const recoveryCode = newRecoveryCode();
     const recoveryHash = await sha256(normalizeRecoveryCode(recoveryCode));
-    const { error: rotateError } = await adminClient.from('sync_account_recovery').update({
-      recovery_hash: recoveryHash,
-      updated_at: new Date().toISOString(),
-    }).eq('user_id', row.user_id);
-    if (rotateError) return json(request, { error: '복구코드를 갱신하지 못했습니다. 잠시 후 다시 시도해 주세요.' }, 500);
-    const { error: passwordError } = await adminClient.auth.admin.updateUserById(row.user_id, { password: body.password });
+    const { error: rotateError } = await adminClient
+      .from('sync_account_recovery')
+      .update({
+        recovery_hash: recoveryHash,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', row.user_id);
+    if (rotateError)
+      return json(request, { error: '복구코드를 갱신하지 못했습니다. 잠시 후 다시 시도해 주세요.' }, 500);
+    const { error: passwordError } = await adminClient.auth.admin.updateUserById(row.user_id, {
+      password: body.password,
+    });
     if (passwordError) {
-      await adminClient.from('sync_account_recovery').update({
-        recovery_hash: row.recovery_hash,
-        updated_at: row.updated_at,
-      }).eq('user_id', row.user_id);
+      await adminClient
+        .from('sync_account_recovery')
+        .update({
+          recovery_hash: row.recovery_hash,
+          updated_at: row.updated_at,
+        })
+        .eq('user_id', row.user_id);
       return json(request, { error: '비밀번호를 바꾸지 못했습니다.' }, 500);
     }
     return json(request, { username: row.username_display, recoveryCode });
@@ -258,29 +283,40 @@ Deno.serve(async (request) => {
     }
 
     if (action === 'admin-list') {
-      if (!access.permissions.viewMembers) return json(request, { error: '회원 목록 조회 권한이 필요합니다.' }, 403);
+      if (!access.permissions.viewMembers)
+        return json(request, { error: '회원 목록 조회 권한이 필요합니다.' }, 403);
       const size = body.pageSize === undefined ? 1000 : body.pageSize;
       const cursor = body.cursor;
-      if (!Number.isInteger(size) || size < 1 || size > 1000 ||
-          (cursor != null && (typeof cursor.createdAt !== 'string' || !Number.isFinite(Date.parse(cursor.createdAt)) ||
-            typeof cursor.userId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(cursor.userId)))) {
-        return json(request, {error:'회원 목록의 조회 위치를 확인해 주세요.'}, 400);
+      if (
+        !Number.isInteger(size) ||
+        size < 1 ||
+        size > 1000 ||
+        (cursor != null &&
+          (typeof cursor.createdAt !== 'string' ||
+            !Number.isFinite(Date.parse(cursor.createdAt)) ||
+            typeof cursor.userId !== 'string' ||
+            !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(cursor.userId)))
+      ) {
+        return json(request, { error: '회원 목록의 조회 위치를 확인해 주세요.' }, 400);
       }
-      const {data, error} = await adminClient.rpc('cbt_member_directory_page', {
+      const { data, error } = await adminClient.rpc('cbt_member_directory_page', {
         before_created_at: cursor?.createdAt ?? null,
         before_user_id: cursor?.userId ?? null,
         page_size: size,
       });
-      if (error) return json(request, {error:'회원 목록을 불러오지 못했습니다.'}, 500);
+      if (error) return json(request, { error: '회원 목록을 불러오지 못했습니다.' }, 500);
       return json(request, data);
     }
 
     if (action === 'admin-set-role') {
-      if (access.role !== 'super_admin') return json(request, { error: '슈퍼 관리자만 권한을 변경할 수 있습니다.' }, 403);
+      if (access.role !== 'super_admin')
+        return json(request, { error: '슈퍼 관리자만 권한을 변경할 수 있습니다.' }, 403);
       const userId = String(body.userId || '');
-      if (!/^[0-9a-f-]{36}$/i.test(userId)) return json(request, { error: '회원 정보를 확인해 주세요.' }, 400);
+      if (!/^[0-9a-f-]{36}$/i.test(userId))
+        return json(request, { error: '회원 정보를 확인해 주세요.' }, 400);
       const nextRole = String(body.role || 'none');
-      if (!['none', 'admin', 'super_admin'].includes(nextRole)) return json(request, { error: '관리자 역할을 확인해 주세요.' }, 400);
+      if (!['none', 'admin', 'super_admin'].includes(nextRole))
+        return json(request, { error: '관리자 역할을 확인해 주세요.' }, 400);
       if (userId === access.userId && nextRole !== 'super_admin') {
         return json(request, { error: '현재 로그인한 슈퍼 관리자 권한은 직접 해제할 수 없습니다.' }, 400);
       }
@@ -291,22 +327,27 @@ Deno.serve(async (request) => {
       }
       const permissions = body.permissions || {};
       const superAdmin = nextRole === 'super_admin';
-      const { error } = await adminClient.from('admin_role_members').upsert({
-        user_id: userId,
-        role: nextRole,
-        can_view_analytics: superAdmin || permissions.viewAnalytics === true,
-        can_manage_issues: superAdmin || permissions.manageIssues === true,
-        can_view_members: superAdmin || permissions.viewMembers === true,
-        can_manage_members: superAdmin || permissions.manageMembers === true,
-        created_by: access.userId,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id' });
+      const { error } = await adminClient.from('admin_role_members').upsert(
+        {
+          user_id: userId,
+          role: nextRole,
+          can_view_analytics: superAdmin || permissions.viewAnalytics === true,
+          can_manage_issues: superAdmin || permissions.manageIssues === true,
+          can_view_members: superAdmin || permissions.viewMembers === true,
+          can_manage_members: superAdmin || permissions.manageMembers === true,
+          created_by: access.userId,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      );
       if (error) return json(request, { error: '관리자 권한을 저장하지 못했습니다.' }, 500);
       return json(request, { updated: true });
     }
 
-    if (action !== 'admin-temp-password') return json(request, { error: '지원하지 않는 관리자 작업입니다.' }, 400);
-    if (!access.permissions.manageMembers) return json(request, { error: '회원 복구 권한이 필요합니다.' }, 403);
+    if (action !== 'admin-temp-password')
+      return json(request, { error: '지원하지 않는 관리자 작업입니다.' }, 400);
+    if (!access.permissions.manageMembers)
+      return json(request, { error: '회원 복구 권한이 필요합니다.' }, 403);
 
     const username = normalizeUsername(body.username);
     if (!username) return json(request, { error: '회원 아이디를 확인해 주세요.' }, 400);
@@ -319,20 +360,27 @@ Deno.serve(async (request) => {
 
     const temporaryPassword = newTemporaryPassword();
     const recoveryCode = newRecoveryCode();
-    const { error: rotateError } = await adminClient.from('sync_account_recovery').update({
-      recovery_hash: await sha256(normalizeRecoveryCode(recoveryCode)),
-      updated_at: new Date().toISOString(),
-    }).eq('user_id', row.user_id);
-    if (rotateError) return json(request, { error: '복구코드를 갱신하지 못해 임시 비밀번호를 발급하지 않았습니다.' }, 500);
+    const { error: rotateError } = await adminClient
+      .from('sync_account_recovery')
+      .update({
+        recovery_hash: await sha256(normalizeRecoveryCode(recoveryCode)),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', row.user_id);
+    if (rotateError)
+      return json(request, { error: '복구코드를 갱신하지 못해 임시 비밀번호를 발급하지 않았습니다.' }, 500);
     const { error: passwordError } = await adminClient.auth.admin.updateUserById(row.user_id, {
       password: temporaryPassword,
       user_metadata: { sync_username: row.username_display, must_change_password: true },
     });
     if (passwordError) {
-      await adminClient.from('sync_account_recovery').update({
-        recovery_hash: row.recovery_hash,
-        updated_at: row.updated_at,
-      }).eq('user_id', row.user_id);
+      await adminClient
+        .from('sync_account_recovery')
+        .update({
+          recovery_hash: row.recovery_hash,
+          updated_at: row.updated_at,
+        })
+        .eq('user_id', row.user_id);
       return json(request, { error: '임시 비밀번호를 발급하지 못했습니다.' }, 500);
     }
     return json(request, { username: row.username_display, temporaryPassword, recoveryCode });

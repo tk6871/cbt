@@ -1,4 +1,4 @@
-import type {PinnedSolution, ToolName} from './workspaceTypes';
+import type { PinnedSolution, ToolName } from './workspaceTypes';
 
 export interface HomeCatalog {
   key: string;
@@ -25,10 +25,21 @@ export interface StudyHomeProps {
 }
 
 export interface SubjectSelection {
-  groups:{label:string;items:{key:string;name:string}[]}[];
-  selected:string;name:string;onSelect:(key:string)=>void;
+  groups: { label: string; items: { key: string; name: string }[] }[];
+  selected: string;
+  name: string;
+  onSelect: (key: string) => void;
 }
 
-export interface MaterialSelection {active:number;actions:(()=>void)[]}
+export interface MaterialSelection {
+  active: number;
+  actions: (() => void)[];
+}
 
-export interface PanelProps {calculator:boolean;notes:boolean;solution:PinnedSolution|null;scope:string;close:(name:ToolName)=>void}
+export interface PanelProps {
+  calculator: boolean;
+  notes: boolean;
+  solution: PinnedSolution | null;
+  scope: string;
+  close: (name: ToolName) => void;
+}

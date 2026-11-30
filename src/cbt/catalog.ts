@@ -1,16 +1,26 @@
-import {withDisputedExplanations} from './disputedExplanations';
-import {prepareHvacQuestion} from './hvacQuestionLayout';
-import {loadApiBank} from './serviceApi';
+import { withDisputedExplanations } from './disputedExplanations';
+import { prepareHvacQuestion } from './hvacQuestionLayout';
+import { loadApiBank } from './serviceApi';
 import type { Catalog, CurriculumScope, Question, QuestionItem, Round } from './types';
 import { reviewedHansolHotspots } from './reviewedHansolHotspots';
-import {prepareEnergyQuestions} from './energyQuestionLayout';
-import {pastExamTitle} from './examDisplayText';
-export {withReviewedEnergyChoices} from './energyQuestionLayout';
+import { prepareEnergyQuestions } from './energyQuestionLayout';
+import { pastExamTitle } from './examDisplayText';
+export { withReviewedEnergyChoices } from './energyQuestionLayout';
 
 const primaryKeys = [
-  'hvac', 'hvac-hansol', 'safety', 'safety-engineer', 'energy', 'energy-midterm', 'maintenance',
-  'electric-craftsman', 'gas-craftsman', 'hazardous-craftsman',
-  'information-engineer', 'forklift-craftsman', 'maintenance-engineer',
+  'hvac',
+  'hvac-hansol',
+  'safety',
+  'safety-engineer',
+  'energy',
+  'energy-midterm',
+  'maintenance',
+  'electric-craftsman',
+  'gas-craftsman',
+  'hazardous-craftsman',
+  'information-engineer',
+  'forklift-craftsman',
+  'maintenance-engineer',
 ];
 
 export const GEM_APPRAISER_TARGET_KEY = 'gem-appraiser-target';
@@ -27,35 +37,59 @@ const legacyGemSubjectMap: Record<string, string> = {
 // during cross-bank search instead of cloning the entire bank on every lookup.
 const preparedCatalogs = new WeakMap<Catalog, { book?: Catalog; energy?: Catalog; result: Catalog }>();
 type PrepareHvacQuestion = (question: Question) => Question;
-function prepareCatalog(source: Catalog, hvac?: PrepareHvacQuestion, energyQuestions?: typeof prepareEnergyQuestions): Catalog {
+function prepareCatalog(
+  source: Catalog,
+  hvac?: PrepareHvacQuestion,
+  energyQuestions?: typeof prepareEnergyQuestions
+): Catalog {
   const original = source;
-  const book = source.key === 'energy-midterm' ? window.CBT_DATA_ENERGY_TEXTBOOK
-    : source.key === 'energy' ? window.CBT_DATA_ENERGY_RESTORED : undefined;
+  const book =
+    source.key === 'energy-midterm'
+      ? window.CBT_DATA_ENERGY_TEXTBOOK
+      : source.key === 'energy'
+        ? window.CBT_DATA_ENERGY_RESTORED
+        : undefined;
   const cached = preparedCatalogs.get(original);
   const energy = window.CBT_DATA_ENERGY;
   if (cached && cached.book === book && cached.energy === energy) return cached.result;
   if (source.key === 'energy-midterm' && window.CBT_DATA_ENERGY_TEXTBOOK) {
     const bookRounds = window.CBT_DATA_ENERGY_TEXTBOOK.rounds;
-    source = { ...source, rounds:source.rounds.map(round => ({...round,
-      questions:[...round.questions, ...(bookRounds.find(r => r.id === round.id)?.questions || [])],
-    })) };
+    source = {
+      ...source,
+      rounds: source.rounds.map((round) => ({
+        ...round,
+        questions: [...round.questions, ...(bookRounds.find((r) => r.id === round.id)?.questions || [])],
+      })),
+    };
   }
   if (source.key === 'energy' && book) {
     source = { ...source, rounds: [...source.rounds, ...book.rounds] };
   }
-  const energySources = source.key==='energy' || source.key==='energy-midterm'
-    ? new Map<string, Question>((window.CBT_DATA_ENERGY?.rounds||[]).flatMap(r=>r.questions.map(q=>[`${r.id}:${q.number}`,q] as const))) : undefined;
+  const energySources =
+    source.key === 'energy' || source.key === 'energy-midterm'
+      ? new Map<string, Question>(
+          (window.CBT_DATA_ENERGY?.rounds || []).flatMap((r) =>
+            r.questions.map((q) => [`${r.id}:${q.number}`, q] as const)
+          )
+        )
+      : undefined;
   const rounds = (source.rounds || []).map((round) => ({
     ...round,
     title: pastExamTitle(round.title),
     qualificationKey: source.key,
     qualification: round.qualification || source.name,
     shortQualification: round.shortQualification || source.shortName || source.name,
-    questions: source.key === 'hvac'
-      ? round.questions.map(hvac!)
-      : source.key === 'hvac-hansol'
-      ? round.questions.map(question=>({...question,answerHotspots:reviewedHansolHotspots[question.sourceImage||'']||question.answerHotspots}))
-      : energySources ? energyQuestions!(round, energySources, source.key === 'energy-midterm') : withDisputedExplanations(round),
+    questions:
+      source.key === 'hvac'
+        ? round.questions.map(hvac!)
+        : source.key === 'hvac-hansol'
+          ? round.questions.map((question) => ({
+              ...question,
+              answerHotspots: reviewedHansolHotspots[question.sourceImage || ''] || question.answerHotspots,
+            }))
+          : energySources
+            ? energyQuestions!(round, energySources, source.key === 'energy-midterm')
+            : withDisputedExplanations(round),
   }));
   const result = { ...source, rounds };
   preparedCatalogs.set(original, { book, energy, result });
@@ -77,22 +111,27 @@ function loadBankFile(file: string): Promise<void> {
   const pending = bankLoads.get(file);
   if (pending) return pending;
 
-  const load = loadApiBank(file).then(async bank => {
-    if (bank) {
-      Reflect.set(window, globalName, bank);
-      return;
-    }
-    await new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      // Use the same URL as the bootstrap for the initially selected bank so a
-      // range first opened on the mobile home can also be reopened offline.
-      const version = '845';
-      script.src = new URL(`data/${file}.js?v=${version}`, document.baseURI).href;
-      script.onload = () => hasBank() ? resolve() : reject(new Error('문제 자료를 읽지 못했습니다.'));
-      script.onerror = () => { script.remove(); reject(new Error('문제 자료에 연결하지 못했습니다.')); };
-      document.head.appendChild(script);
-    });
-  }).finally(() => bankLoads.delete(file));
+  const load = loadApiBank(file)
+    .then(async (bank) => {
+      if (bank) {
+        Reflect.set(window, globalName, bank);
+        return;
+      }
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        // Use the same URL as the bootstrap for the initially selected bank so a
+        // range first opened on the mobile home can also be reopened offline.
+        const version = '845';
+        script.src = new URL(`data/${file}.js?v=${version}`, document.baseURI).href;
+        script.onload = () => (hasBank() ? resolve() : reject(new Error('문제 자료를 읽지 못했습니다.')));
+        script.onerror = () => {
+          script.remove();
+          reject(new Error('문제 자료에 연결하지 못했습니다.'));
+        };
+        document.head.appendChild(script);
+      });
+    })
+    .finally(() => bankLoads.delete(file));
   bankLoads.set(file, load);
   return load;
 }
@@ -102,10 +141,18 @@ let energyLayout: typeof prepareEnergyQuestions | undefined;
 export async function browserCatalogs(): Promise<Catalog[]> {
   const pending = [];
   if (window.CBT_DATA_HVAC && !hvacLayout) {
-    pending.push(import('./hvacQuestionLayout').then(layout => { hvacLayout = layout.prepareHvacQuestion; }));
+    pending.push(
+      import('./hvacQuestionLayout').then((layout) => {
+        hvacLayout = layout.prepareHvacQuestion;
+      })
+    );
   }
   if ((window.CBT_DATA_ENERGY || window.CBT_DATA_ENERGY_MIDTERM) && !energyLayout) {
-    pending.push(import('./energyQuestionLayout').then(layout => { energyLayout = layout.prepareEnergyQuestions; }));
+    pending.push(
+      import('./energyQuestionLayout').then((layout) => {
+        energyLayout = layout.prepareEnergyQuestions;
+      })
+    );
   }
   if (pending.length) {
     await Promise.all(pending);
@@ -116,24 +163,37 @@ export async function browserCatalogs(): Promise<Catalog[]> {
 }
 
 export async function ensureCatalogLoaded(key: string): Promise<Catalog> {
-  const existing = (await browserCatalogs()).find(catalog => catalog.key === key && !catalog.isPlaceholder);
-  const supplementReady = key === 'energy-midterm' ? Boolean(window.CBT_DATA_ENERGY_TEXTBOOK && window.CBT_DATA_ENERGY)
-    : key === 'energy' ? Boolean(window.CBT_DATA_ENERGY_RESTORED) : true;
+  const existing = (await browserCatalogs()).find((catalog) => catalog.key === key && !catalog.isPlaceholder);
+  const supplementReady =
+    key === 'energy-midterm'
+      ? Boolean(window.CBT_DATA_ENERGY_TEXTBOOK && window.CBT_DATA_ENERGY)
+      : key === 'energy'
+        ? Boolean(window.CBT_DATA_ENERGY_RESTORED)
+        : true;
   if (existing && supplementReady) return existing;
   if (!primaryKeys.includes(key)) throw new Error('지원하지 않는 문제 출처입니다.');
   const pending = catalogLoads.get(key);
   if (pending) return pending;
-  const files = key === 'energy-midterm' ? [key, 'energy-textbook', 'energy']
-    : key === 'energy' ? [key, 'energy-restored'] : [key];
-  const promise = Promise.all(files.map(loadBankFile)).then(async () => {
-    const catalogs = await browserCatalogs();
-    const loaded = catalogs.find(catalog => catalog.key === key && !catalog.isPlaceholder);
-    if (!loaded || (key === 'energy-midterm' && !window.CBT_DATA_ENERGY_TEXTBOOK)
-      || (key === 'energy' && !window.CBT_DATA_ENERGY_RESTORED)) {
-      throw new Error('문제 자료를 읽지 못했습니다.');
-    }
-    return loaded;
-  }).finally(() => catalogLoads.delete(key));
+  const files =
+    key === 'energy-midterm'
+      ? [key, 'energy-textbook', 'energy']
+      : key === 'energy'
+        ? [key, 'energy-restored']
+        : [key];
+  const promise = Promise.all(files.map(loadBankFile))
+    .then(async () => {
+      const catalogs = await browserCatalogs();
+      const loaded = catalogs.find((catalog) => catalog.key === key && !catalog.isPlaceholder);
+      if (
+        !loaded ||
+        (key === 'energy-midterm' && !window.CBT_DATA_ENERGY_TEXTBOOK) ||
+        (key === 'energy' && !window.CBT_DATA_ENERGY_RESTORED)
+      ) {
+        throw new Error('문제 자료를 읽지 못했습니다.');
+      }
+      return loaded;
+    })
+    .finally(() => catalogLoads.delete(key));
   catalogLoads.set(key, promise);
   return promise;
 }
@@ -164,20 +224,21 @@ function catalogSnapshot(hvac?: PrepareHvacQuestion, energy?: typeof prepareEner
     window.CBT_DATA_FORKLIFT_CRAFTSMAN,
   ].filter((item): item is Catalog => Boolean(item));
 
-  const loaded = sources
-    .filter((item) => primaryKeys.includes(item.key))
-    .map(prepare);
+  const loaded = sources.filter((item) => primaryKeys.includes(item.key)).map(prepare);
   const loadedByKey = new Map(loaded.map((catalog) => [catalog.key, catalog]));
   if (!window.CBT_CATALOG_INDEX?.length) return loaded;
-  return window.CBT_CATALOG_INDEX.map((item) => loadedByKey.get(item.key) || {
-    key: item.key,
-    name: item.name,
-    shortName: item.shortName,
-    rounds: [],
-    isPlaceholder: true,
-    roundCount: item.rounds,
-    questionCount: item.questions,
-  });
+  return window.CBT_CATALOG_INDEX.map(
+    (item) =>
+      loadedByKey.get(item.key) || {
+        key: item.key,
+        name: item.name,
+        shortName: item.shortName,
+        rounds: [],
+        isPlaceholder: true,
+        roundCount: item.rounds,
+        questionCount: item.questions,
+      }
+  );
 }
 
 function targetSubjectFor(sourceCatalog: Catalog, question: Question): string {
@@ -188,33 +249,44 @@ function targetSubjectFor(sourceCatalog: Catalog, question: Question): string {
 }
 
 function createGemAppraiserTargetCatalog(sourceCatalogs: Catalog[]): Catalog {
-  const rounds: Round[] = sourceCatalogs.flatMap((sourceCatalog) => sourceCatalog.rounds.flatMap((sourceRound) => {
-    const targetMapping: NonNullable<Question['targetMapping']> = sourceCatalog.key === 'gem-appraiser'
-      ? 'legacy-subject'
-      : 'related-concept';
-    const questions = sourceRound.questions
-      .filter((question) => question.targetRelevance !== 'peripheral')
-      .map((question) => ({
-        ...question,
-        _originRoundId: question._originRoundId || sourceRound.id,
-        _originalNumber: question._originalNumber || question.number,
-        _subject: targetSubjectFor(sourceCatalog, question),
-        targetSubject: targetSubjectFor(sourceCatalog, question),
-        targetMapping,
-        sourceQualification: sourceRound.shortQualification || sourceRound.qualification || sourceCatalog.shortName || sourceCatalog.name,
-      }));
-    if (!questions.length) return [];
-    return [{
-      ...sourceRound,
-      id: `${GEM_APPRAISER_TARGET_KEY}-${sourceRound.id}`,
-      qualificationKey: GEM_APPRAISER_TARGET_KEY,
-      qualification: '보석감정산업기사 모의시험',
-      shortQualification: '보석감정산업기사',
-      subjects: gemAppraiserTargetSubjects,
-      questions,
-      sourceQualification: sourceRound.shortQualification || sourceRound.qualification || sourceCatalog.shortName || sourceCatalog.name,
-    }];
-  }));
+  const rounds: Round[] = sourceCatalogs.flatMap((sourceCatalog) =>
+    sourceCatalog.rounds.flatMap((sourceRound) => {
+      const targetMapping: NonNullable<Question['targetMapping']> =
+        sourceCatalog.key === 'gem-appraiser' ? 'legacy-subject' : 'related-concept';
+      const questions = sourceRound.questions
+        .filter((question) => question.targetRelevance !== 'peripheral')
+        .map((question) => ({
+          ...question,
+          _originRoundId: question._originRoundId || sourceRound.id,
+          _originalNumber: question._originalNumber || question.number,
+          _subject: targetSubjectFor(sourceCatalog, question),
+          targetSubject: targetSubjectFor(sourceCatalog, question),
+          targetMapping,
+          sourceQualification:
+            sourceRound.shortQualification ||
+            sourceRound.qualification ||
+            sourceCatalog.shortName ||
+            sourceCatalog.name,
+        }));
+      if (!questions.length) return [];
+      return [
+        {
+          ...sourceRound,
+          id: `${GEM_APPRAISER_TARGET_KEY}-${sourceRound.id}`,
+          qualificationKey: GEM_APPRAISER_TARGET_KEY,
+          qualification: '보석감정산업기사 모의시험',
+          shortQualification: '보석감정산업기사',
+          subjects: gemAppraiserTargetSubjects,
+          questions,
+          sourceQualification:
+            sourceRound.shortQualification ||
+            sourceRound.qualification ||
+            sourceCatalog.shortName ||
+            sourceCatalog.name,
+        },
+      ];
+    })
+  );
 
   return {
     key: GEM_APPRAISER_TARGET_KEY,
@@ -271,8 +343,9 @@ export function latestSubjects(catalog: Catalog): string[] {
 }
 
 export function yearsFor(catalog: Catalog): number[] {
-  return [...new Set(catalog.rounds.map((round) => Number(round.year)).filter(Number.isFinite))]
-    .sort((a, b) => b - a);
+  return [...new Set(catalog.rounds.map((round) => Number(round.year)).filter(Number.isFinite))].sort(
+    (a, b) => b - a
+  );
 }
 
 export function roundsInRange(catalog: Catalog, from: number, to: number): Round[] {
@@ -283,40 +356,54 @@ export function questionItems(
   catalog: Catalog,
   from: number,
   to: number,
-  scope: CurriculumScope,
+  scope: CurriculumScope
 ): QuestionItem[] {
   const currentSubjects = latestSubjects(catalog);
   let rounds = roundsInRange(catalog, from, to);
   let subjectMap = (subject: string) => subject;
 
   if (scope === 'current') {
-    rounds = rounds.filter((round) =>
-      round.subjects.length === currentSubjects.length
-      && round.subjects.every((subject, index) => subject === currentSubjects[index]));
+    rounds = rounds.filter(
+      (round) =>
+        round.subjects.length === currentSubjects.length &&
+        round.subjects.every((subject, index) => subject === currentSubjects[index])
+    );
   } else if (scope === 'legacy-original' && catalog.key === 'maintenance-engineer') {
-    rounds = rounds.filter(round => round.subjects.length === 5);
-  } else if (scope === 'legacy-original' && (catalog.key === 'hvac' || catalog.key === 'hvac-hansol' || catalog.key === 'information-engineer')) {
-    rounds = catalog.key === 'information-engineer'
-      ? rounds.filter((round) => Number(round.year) < 2020)
-      : rounds.filter((round) => round.subjects.length === 4);
+    rounds = rounds.filter((round) => round.subjects.length === 5);
+  } else if (
+    scope === 'legacy-original' &&
+    (catalog.key === 'hvac' || catalog.key === 'hvac-hansol' || catalog.key === 'information-engineer')
+  ) {
+    rounds =
+      catalog.key === 'information-engineer'
+        ? rounds.filter((round) => Number(round.year) < 2020)
+        : rounds.filter((round) => round.subjects.length === 4);
   } else if (scope === 'all-mapped') {
     subjectMap = (subject) => mappedSubject(catalog.key, subject);
   }
 
-  return rounds.flatMap((round) => round.questions.filter(question => catalog.key !== 'energy-midterm' || !question.midtermDuplicateOf).map((question) => ({
-    round,
-    question,
-    subject: subjectMap(subjectFor(round, question)),
-    id: questionId(round, question),
-  })));
+  return rounds.flatMap((round) =>
+    round.questions
+      .filter((question) => catalog.key !== 'energy-midterm' || !question.midtermDuplicateOf)
+      .map((question) => ({
+        round,
+        question,
+        subject: subjectMap(subjectFor(round, question)),
+        id: questionId(round, question),
+      }))
+  );
 }
 
 export function subjectsForScope(catalog: Catalog, scope: CurriculumScope): string[] {
   if (catalog.key === 'maintenance-engineer') {
-    if (scope === 'legacy-original') return catalog.rounds.find(round => round.subjects.length === 5)?.subjects || [];
-    if (scope === 'all-mapped') return [...new Set(catalog.rounds.flatMap(round => round.subjects))];
+    if (scope === 'legacy-original')
+      return catalog.rounds.find((round) => round.subjects.length === 5)?.subjects || [];
+    if (scope === 'all-mapped') return [...new Set(catalog.rounds.flatMap((round) => round.subjects))];
   }
-  if (scope === 'legacy-original' && (catalog.key === 'hvac' || catalog.key === 'hvac-hansol' || catalog.key === 'information-engineer')) {
+  if (
+    scope === 'legacy-original' &&
+    (catalog.key === 'hvac' || catalog.key === 'hvac-hansol' || catalog.key === 'information-engineer')
+  ) {
     return catalog.key === 'information-engineer'
       ? catalog.rounds.find((round) => Number(round.year) < 2020)?.subjects || []
       : catalog.rounds.find((round) => round.subjects.length === 4)?.subjects || [];
@@ -325,10 +412,12 @@ export function subjectsForScope(catalog: Catalog, scope: CurriculumScope): stri
 }
 
 export function isImagePrimary(item: QuestionItem): boolean {
-  return Boolean(item.question.sourceImage && (item.question.imageOnly ||
-    (item.round.qualificationKey === 'hvac' && Number(item.round.year) >= 2021)
-    || item.round.qualificationKey === 'hvac-hansol'
-  ));
+  return Boolean(
+    item.question.sourceImage &&
+    (item.question.imageOnly ||
+      (item.round.qualificationKey === 'hvac' && Number(item.round.year) >= 2021) ||
+      item.round.qualificationKey === 'hvac-hansol')
+  );
 }
 
 export function shuffle<T>(items: T[]): T[] {

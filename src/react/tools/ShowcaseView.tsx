@@ -1,5 +1,5 @@
 import type { ShowcaseViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import { createPortal } from 'react-dom';
 import { problemImage } from '../../cbt/problemImages';
 export function renderShowcaseView(m: ShowcaseViewModel) {
@@ -188,7 +188,8 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
             <h2>시험 직전 공조 도구</h2>
           </div>
           <p>
-            쉬운 계산 암기장, 즐겨찾기 문제 모아보기와 고밀도 CBT에서 시험을 제출하는 방법을 체험할 수 있습니다.
+            쉬운 계산 암기장, 즐겨찾기 문제 모아보기와 고밀도 CBT에서 시험을 제출하는 방법을 체험할 수
+            있습니다.
           </p>
         </header>
         <div>
@@ -694,7 +695,7 @@ export function renderShowcaseView(m: ShowcaseViewModel) {
               </div>
             ) : null}
           </>,
-          document.body,
+          document.body
         )}{' '}
       </>
       <section className="feature-tour">

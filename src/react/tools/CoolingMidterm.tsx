@@ -10,10 +10,7 @@ import {
 } from '../../cbt/schoolQuestionBank';
 import { coolingCalculation } from '../../cbt/coolingPractice';
 import { coolingSafetyKind } from '../../cbt/coolingScope';
-import {
-  coolingBookConfirmed,
-  coolingBookReview,
-} from '../../cbt/coolingBookScope';
+import { coolingBookConfirmed, coolingBookReview } from '../../cbt/coolingBookScope';
 import { orderCoolingSimilar } from '../../cbt/coolingSimilarOrder';
 
 import './cooling-midterm.css';
@@ -56,46 +53,30 @@ const preferenceKey = 'school-cooling-selection-v1';
 function initialPreferences() {
   let savedPreferences: Record<string, unknown> = {};
   try {
-    savedPreferences =
-      JSON.parse(localStorage.getItem(preferenceKey) || '{}') || {};
+    savedPreferences = JSON.parse(localStorage.getItem(preferenceKey) || '{}') || {};
   } catch {
     /* defaults */
   }
   return {
-    source: ['all', 'hvac', 'hvac-hansol'].includes(
-      String(savedPreferences.source),
-    )
+    source: ['all', 'hvac', 'hvac-hansol'].includes(String(savedPreferences.source))
       ? String(savedPreferences.source)
       : 'all',
     topic:
       savedPreferences.layoutVersion === 3 &&
-      [...coolingTopics, '분류 미확인'].includes(
-        savedPreferences.topic as string,
-      )
+      [...coolingTopics, '분류 미확인'].includes(savedPreferences.topic as string)
         ? String(savedPreferences.topic)
         : 'all',
     tab:
       savedPreferences.layoutVersion === 3 &&
-      ['all', 'topics', 'sections', 'wrong', 'history'].includes(
-        String(savedPreferences.tab),
-      )
+      ['all', 'topics', 'sections', 'wrong', 'history'].includes(String(savedPreferences.tab))
         ? String(savedPreferences.tab)
         : 'topics',
-    section:
-      typeof savedPreferences.section === 'string'
-        ? savedPreferences.section
-        : 'all',
-    count: [10, 20, 40, 60].includes(Number(savedPreferences.count))
-      ? Number(savedPreferences.count)
-      : 20,
+    section: typeof savedPreferences.section === 'string' ? savedPreferences.section : 'all',
+    count: [10, 20, 40, 60].includes(Number(savedPreferences.count)) ? Number(savedPreferences.count) : 20,
     excludeSeen: savedPreferences.excludeSeen !== false,
     includeFiveCalculations: savedPreferences.includeFiveCalculations === true,
-    bookOnly:
-      savedPreferences.bookScopeVersion === 1
-        ? savedPreferences.bookOnly !== false
-        : true,
-    questionOrder:
-      savedPreferences.questionOrder === 'original' ? 'original' : 'similar',
+    bookOnly: savedPreferences.bookScopeVersion === 1 ? savedPreferences.bookOnly !== false : true,
+    questionOrder: savedPreferences.questionOrder === 'original' ? 'original' : 'similar',
     groupRandom: savedPreferences.groupRandom === true,
   };
 }
@@ -118,98 +99,64 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
     setPreferences((previous) => ({ ...previous, ...changes }));
   }
   useEffect(() => {
-    localStorage.setItem(
-      preferenceKey,
-      JSON.stringify({ layoutVersion: 3, bookScopeVersion: 1, ...prefs }),
-    );
+    localStorage.setItem(preferenceKey, JSON.stringify({ layoutVersion: 3, bookScopeVersion: 1, ...prefs }));
   }, [prefs]);
   const sourceItems = useMemo(
     () =>
       props.items.filter(
         (item) =>
           (source === 'all' || item.round.qualificationKey === source) &&
-          (!bookOnly || coolingBookConfirmed(item)),
+          (!bookOnly || coolingBookConfirmed(item))
       ),
-    [props.items, source, bookOnly],
+    [props.items, source, bookOnly]
   );
   const groups = useMemo(() => coolingTopicGroups(sourceItems), [sourceItems]);
   type TopicGroup = ReturnType<typeof coolingTopicGroups>[number];
   const selectedGroup = groups.find((group) => group.label === topic);
-  const sections = useMemo(
-    () => (selectedGroup ? coolingSectionGroups(selectedGroup) : []),
-    [selectedGroup],
-  );
+  const sections = useMemo(() => (selectedGroup ? coolingSectionGroups(selectedGroup) : []), [selectedGroup]);
   const selectedSection = sections.find((group) => group.label === section);
   const scopeGroup = selectedSection || selectedGroup;
   const displayedGroups = tab === 'sections' ? sections : groups;
-  const chapterInfo = (label: string) =>
-    coolingBookChapters.find((chapter) => chapter.title === label);
-  const topicCount = (value: string) =>
-    groups.find((group) => group.label === value)?.items.length || 0;
+  const chapterInfo = (label: string) => coolingBookChapters.find((chapter) => chapter.title === label);
+  const topicCount = (value: string) => groups.find((group) => group.label === value)?.items.length || 0;
   const filtered = scopeGroup?.aliases || sourceItems;
-  const pool = useMemo(
-    () => scopeGroup?.items || uniqueSchoolItems(sourceItems),
-    [scopeGroup, sourceItems],
-  );
-  const totalCount = groups.reduce(
-    (total, group) => total + group.items.length,
-    0,
-  );
+  const pool = useMemo(() => scopeGroup?.items || uniqueSchoolItems(sourceItems), [scopeGroup, sourceItems]);
+  const totalCount = groups.reduce((total, group) => total + group.items.length, 0);
   const safetyPool = useMemo(
-    () =>
-      uniqueSchoolItems(
-        props.safetyItems.filter(
-          (item) => !bookOnly || coolingBookConfirmed(item),
-        ),
-      ),
-    [props.safetyItems, bookOnly],
+    () => uniqueSchoolItems(props.safetyItems.filter((item) => !bookOnly || coolingBookConfirmed(item))),
+    [props.safetyItems, bookOnly]
   );
   const safetyCounts = useMemo(
     () =>
       ['management', 'protection', 'leak'].map(
-        (kind) =>
-          safetyPool.filter((item) => coolingSafetyKind(item) === kind).length,
+        (kind) => safetyPool.filter((item) => coolingSafetyKind(item) === kind).length
       ),
-    [safetyPool],
+    [safetyPool]
   );
   const unused = useMemo(() => new Set(props.unusedIds), [props.unusedIds]);
   const randomPool = useMemo(
     () => (excludeSeen ? pool.filter((item) => unused.has(item.id)) : pool),
-    [excludeSeen, pool, unused],
+    [excludeSeen, pool, unused]
   );
-  const calculationAvailable = useMemo(
-    () => randomPool.filter(coolingCalculation).length,
-    [randomPool],
-  );
+  const calculationAvailable = useMemo(() => randomPool.filter(coolingCalculation).length, [randomPool]);
   const theoryAvailable = randomPool.length - calculationAvailable;
   const calculationShortage =
-    includeFiveCalculations &&
-    (calculationAvailable < 5 || theoryAvailable < count - 5);
+    includeFiveCalculations && (calculationAvailable < 5 || theoryAvailable < count - 5);
   const wrongItems = (items: QuestionItem[]) =>
     uniqueSchoolItems(items.filter((item) => props.wrongIds.includes(item.id)));
   const wrongPool = wrongItems(filtered);
   const wrongGroups = (
-    selectedSection
-      ? [selectedSection]
-      : groups.filter((group) => topic === 'all' || group.label === topic)
+    selectedSection ? [selectedSection] : groups.filter((group) => topic === 'all' || group.label === topic)
   ).filter((group) => wrongItems(group.aliases).length);
   const sourceCount = (key: string) =>
     props.items.filter(
-      (item) =>
-        item.round.qualificationKey === key &&
-        (!bookOnly || coolingBookConfirmed(item)),
+      (item) => item.round.qualificationKey === key && (!bookOnly || coolingBookConfirmed(item))
     ).length;
   const answered = (group: TopicGroup) =>
-    uniqueSchoolItems(
-      group.aliases.filter((item) => props.attemptedIds.includes(item.id)),
-    ).length;
+    uniqueSchoolItems(group.aliases.filter((item) => props.attemptedIds.includes(item.id))).length;
   const wrongCount = (group: TopicGroup) => wrongItems(group.aliases).length;
   const sourceLabel =
-    source === 'all'
-      ? '구 기출 + 한솔'
-      : source === 'hvac'
-        ? '2006년3회~2016년 공조'
-        : '한솔 공조';
+    source === 'all' ? '구 기출 + 한솔' : source === 'hvac' ? '2006년3회~2016년 공조' : '한솔 공조';
   const scopeLabel = `${bookOnly ? '교재 본문 확인 · ' : ''}${topic === 'all' ? '냉동냉장설비 전체' : topic}${selectedSection ? ` · ${selectedSection.label}` : ''} · ${sourceLabel}`;
   function openChapter(group: TopicGroup): void {
     update({ topic: group.label, section: 'all', tab: 'sections' });
@@ -218,19 +165,12 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
     startOrdered(
       wrong ? wrongItems(group.aliases) : group.items,
       mode,
-      `${tab === 'sections' ? `${topic} · ` : ''}${group.label} · ${sourceLabel}${wrong ? ' 오답' : ''}`,
+      `${tab === 'sections' ? `${topic} · ` : ''}${group.label} · ${sourceLabel}${wrong ? ' 오답' : ''}`
     );
   }
-  function startOrdered(
-    items: QuestionItem[],
-    mode: StudyMode,
-    label: string,
-  ): void {
+  function startOrdered(items: QuestionItem[], mode: StudyMode, label: string): void {
     props.onStart({
-      items:
-        questionOrder === 'similar'
-          ? orderCoolingSimilar(items)
-          : items.slice(),
+      items: questionOrder === 'similar' ? orderCoolingSimilar(items) : items.slice(),
       mode,
       randomCount: 0,
       label: `${label} · ${questionOrder === 'similar' ? '비슷한 문제순' : '기존 순서'}`,
@@ -249,18 +189,13 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
   }
   function resumeForGroup(group: TopicGroup): SavedSet | undefined {
     const ids = new Set(group.aliases.map((item) => item.id));
-    return props.sessions.find(
-      (saved) =>
-        saved.itemIds.length && saved.itemIds.every((id) => ids.has(id)),
-    );
+    return props.sessions.find((saved) => saved.itemIds.length && saved.itemIds.every((id) => ids.has(id)));
   }
   function latestResult(group: TopicGroup): ExamRecord | undefined {
     const ids = new Set(group.aliases.map((item) => item.id));
     return props.history.find(
       (record) =>
-        record.mode === 'exam' &&
-        record.itemIds?.length &&
-        record.itemIds.every((id) => ids.has(id)),
+        record.mode === 'exam' && record.itemIds?.length && record.itemIds.every((id) => ids.has(id))
     );
   }
   return (
@@ -296,17 +231,11 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
             <button
               key={key}
               aria-label={label}
-              aria-pressed={
-                tab === key || (key === 'topics' && tab === 'sections')
-              }
+              aria-pressed={tab === key || (key === 'topics' && tab === 'sections')}
               onClick={() => {
                 update({ tab: key });
               }}
-              className={
-                tab === key || (key === 'topics' && tab === 'sections')
-                  ? 'active'
-                  : ''
-              }
+              className={tab === key || (key === 'topics' && tab === 'sections') ? 'active' : ''}
             >
               <span className={'wide-label'}>{label}</span>
               <span className={'compact-label'}>{shortLabel}</span>
@@ -393,8 +322,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
                 </select>
               </label>
             ) : null}
-            {source !== 'all' ||
-            ((tab === 'all' || tab === 'wrong') && topic !== 'all') ? (
+            {source !== 'all' || ((tab === 'all' || tab === 'wrong') && topic !== 'all') ? (
               <button
                 onClick={() => {
                   update({ source: 'all' });
@@ -512,11 +440,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
                           {latestResult(group)!.score}
                           {'점'}
                         </strong>
-                        <small>
-                          {new Date(
-                            latestResult(group)!.finishedAt,
-                          ).toLocaleDateString('ko-KR')}
-                        </small>
+                        <small>{new Date(latestResult(group)!.finishedAt).toLocaleDateString('ko-KR')}</small>
                       </div>
                     ) : null}
                     <h2>{group.label}</h2>
@@ -525,9 +449,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
                       {'문제 · 중복 문항 제외'}
                     </p>
                     {tab === 'topics' && chapterInfo(group.label) ? (
-                      <p className={'chapter-summary'}>
-                        {chapterInfo(group.label)!.summary}
-                      </p>
+                      <p className={'chapter-summary'}>{chapterInfo(group.label)!.summary}</p>
                     ) : null}
                     {tab === 'topics' && chapterInfo(group.label) ? (
                       <button
@@ -685,8 +607,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
                 {'뽑힌 문제를 비슷한 내용끼리 배치'}
               </label>
               <span className={'muted'}>
-                {excludeSeen ? '새로 풀 수 있는' : '반복 포함'}{' '}
-                {randomPool.length.toLocaleString()}
+                {excludeSeen ? '새로 풀 수 있는' : '반복 포함'} {randomPool.length.toLocaleString()}
                 {'문제'}
               </span>
             </div>
@@ -710,9 +631,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
               <p role={'status'} className={'topic-warning'}>
                 {'계산5개 또는 이론'}
                 {count - 5}
-                {
-                  '개가 부족합니다. 범위를 넓히거나 ‘이미 나온 문제 제외’ 또는 ‘계산 5개 포함’을 꺼 주세요.'
-                }
+                {'개가 부족합니다. 범위를 넓히거나 ‘이미 나온 문제 제외’ 또는 ‘계산 5개 포함’을 꺼 주세요.'}
               </p>
             ) : null}
             <div className={'midterm-actions'}>
@@ -760,9 +679,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
               {wrongPool.length}
               {'문제'}
             </h2>
-            <p className={'muted'}>
-              {'기존 공조·한솔 오답과 섞이지 않습니다.'}
-            </p>
+            <p className={'muted'}>{'기존 공조·한솔 오답과 섞이지 않습니다.'}</p>
             <div className={'midterm-actions'}>
               <button
                 disabled={!wrongPool.length}
@@ -789,7 +706,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
                       startOrdered(
                         wrongItems(group.aliases),
                         'learn',
-                        `${group.label} · ${sourceLabel} 오답`,
+                        `${group.label} · ${sourceLabel} 오답`
                       );
                     }}
                   >
@@ -866,11 +783,7 @@ export default function CoolingMidterm(props: CoolingMidtermProps) {
             {safetyPool.length}
             {'문제'}
           </summary>
-          <p>
-            {
-              '일반 전체·랜덤·목차 풀이에서는 제외했습니다. 필요한 경우에만 이 묶음을 따로 풉니다.'
-            }
-          </p>
+          <p>{'일반 전체·랜덤·목차 풀이에서는 제외했습니다. 필요한 경우에만 이 묶음을 따로 풉니다.'}</p>
           <p>
             {'법규·운전안전 '}
             {safetyCounts[0]}

@@ -11,7 +11,7 @@ export function responsiveImageAttrs(source: string, sizes = '64px') {
   return {
     width: image.width,
     height: image.height,
-    srcset: [...image.variants.map(v => `${v.src} ${v.width}w`), `${source} ${image.width}w`].join(', '),
+    srcset: [...image.variants.map((v) => `${v.src} ${v.width}w`), `${source} ${image.width}w`].join(', '),
     sizes,
   };
 }

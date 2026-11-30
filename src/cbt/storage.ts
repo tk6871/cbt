@@ -1,4 +1,4 @@
-import {importLegacyDirectAnswers} from './textbookAnswerProgress';
+import { importLegacyDirectAnswers } from './textbookAnswerProgress';
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { proxy, subscribe } from 'valtio/vanilla';
 import type { AttemptRecord, LegacyStore, StudyMode } from './types';
@@ -8,7 +8,9 @@ const STORAGE_KEY = IS_JEWELRY ? 'unified-jewelry-cbt-v1' : 'unified-industrial-
 const LEGACY_STORAGE_KEY = 'unified-industrial-cbt-v1';
 const THEME_KEY = 'unified-cbt-theme';
 const LEGACY_VISUAL_STYLE_KEY = 'unified-cbt-visual-style';
-const VISUAL_STYLE_KEY = IS_JEWELRY ? 'unified-jewelry-cbt-visual-style' : 'unified-industrial-cbt-visual-style';
+const VISUAL_STYLE_KEY = IS_JEWELRY
+  ? 'unified-jewelry-cbt-visual-style'
+  : 'unified-industrial-cbt-visual-style';
 const DYNAMIC_UI_KEY = 'unified-cbt-dynamic-ui';
 export type VisualStyle = 'default' | 'simpsons' | 'sunjae';
 
@@ -57,17 +59,24 @@ class CbtDatabase extends Dexie {
 
 export const db = new CbtDatabase();
 
-function loadLegacy(): Required<Pick<LegacyStore, 'attempts' | 'wrong' | 'bookmarks' | 'history' | 'notes'>> & LegacyStore {
+function loadLegacy(): Required<Pick<LegacyStore, 'attempts' | 'wrong' | 'bookmarks' | 'history' | 'notes'>> &
+  LegacyStore {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     const source = saved || (IS_JEWELRY ? localStorage.getItem(LEGACY_STORAGE_KEY) : null) || '{}';
     const value = JSON.parse(source) as LegacyStore;
     if (IS_JEWELRY && !saved) {
       const jewelryPrefix = /^(?:jewelry-|gem-|precious-)/;
-      value.attempts = Object.fromEntries(Object.entries(value.attempts || {}).filter(([id]) => jewelryPrefix.test(id)));
-      value.wrong = Object.fromEntries(Object.entries(value.wrong || {}).filter(([id]) => jewelryPrefix.test(id)));
+      value.attempts = Object.fromEntries(
+        Object.entries(value.attempts || {}).filter(([id]) => jewelryPrefix.test(id))
+      );
+      value.wrong = Object.fromEntries(
+        Object.entries(value.wrong || {}).filter(([id]) => jewelryPrefix.test(id))
+      );
       value.bookmarks = (value.bookmarks || []).filter((id) => jewelryPrefix.test(id));
-      value.notes = Object.fromEntries(Object.entries(value.notes || {}).filter(([id]) => jewelryPrefix.test(id)));
+      value.notes = Object.fromEntries(
+        Object.entries(value.notes || {}).filter(([id]) => jewelryPrefix.test(id))
+      );
       value.history = [];
     }
     const progress = value.progress || {};
@@ -85,7 +94,15 @@ function loadLegacy(): Required<Pick<LegacyStore, 'attempts' | 'wrong' | 'bookma
       },
     };
   } catch {
-    return { attempts: {}, wrong: {}, bookmarks: [], progress: {}, history: [], notes: {}, sync: { bookmarks: {} } };
+    return {
+      attempts: {},
+      wrong: {},
+      bookmarks: [],
+      progress: {},
+      history: [],
+      notes: {},
+      sync: { bookmarks: {} },
+    };
   }
 }
 
@@ -101,8 +118,8 @@ let nativeSnapshots: Table<string, string> | undefined;
 let lastNativeSnapshot: string | undefined;
 
 export async function openBundledStudyStorage(): Promise<void> {
-  const store = new Dexie('cbt-bundled-study', {chromeTransactionDurability: 'strict'});
-  store.version(1).stores({snapshots: ''});
+  const store = new Dexie('cbt-bundled-study', { chromeTransactionDurability: 'strict' });
+  store.version(1).stores({ snapshots: '' });
   await store.open();
   const table = store.table<string, string>('snapshots');
   const saved = await table.get(STORAGE_KEY);
@@ -134,12 +151,15 @@ export function persistStudyStoreNow(): void | Promise<void> {
   }
   if (lastNativeSnapshot === data) return;
   lastNativeSnapshot = data;
-  return nativeSnapshots.put(data, STORAGE_KEY).then(() => {
-    if (lastNativeSnapshot === data) localStorage.setItem(STORAGE_KEY, data);
-  }).catch((error: unknown) => {
-    if (lastNativeSnapshot === data) lastNativeSnapshot = undefined;
-    throw error;
-  });
+  return nativeSnapshots
+    .put(data, STORAGE_KEY)
+    .then(() => {
+      if (lastNativeSnapshot === data) localStorage.setItem(STORAGE_KEY, data);
+    })
+    .catch((error: unknown) => {
+      if (lastNativeSnapshot === data) lastNativeSnapshot = undefined;
+      throw error;
+    });
 }
 
 export function markBookmarkSyncState(id: string, value: boolean): void {

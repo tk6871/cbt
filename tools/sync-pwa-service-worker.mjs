@@ -20,19 +20,26 @@ const urls = new Set();
 function include(key) {
   if (visited.has(key)) return;
   visited.add(key);
-  const chunk=manifest[key];
+  const chunk = manifest[key];
   if (!chunk) throw new Error(`Missing PWA build entry: ${key}`);
-  for (const asset of [chunk.file,...(chunk.css||[])]) {
-    if (!['cbt.js','mobile.js','admin.js','visitor.js','cbt.css','admin.css'].includes(asset)) urls.add(`./modern/${asset}`);
+  for (const asset of [chunk.file, ...(chunk.css || [])]) {
+    if (!['cbt.js', 'mobile.js', 'admin.js', 'visitor.js', 'cbt.css', 'admin.css'].includes(asset))
+      urls.add(`./modern/${asset}`);
   }
-  for(const dependency of chunk.imports||[])include(dependency);
+  for (const dependency of chunk.imports || []) include(dependency);
 }
 // Browsers may preload the tiny app entry without fetching its imports. Discover
 // those files alongside the selected bank, while preserving the existing boot gate.
 include('src/cbt/main.ts');
-const preloadLinks = [...urls].filter(url => url.endsWith('.js')).sort()
-  .map(url => '  <link rel="modulepreload" href="' + url.slice(2) + '">');
-const preloadBlock = ['<!-- study-module-preloads -->', ...preloadLinks, '  <!-- /study-module-preloads -->'].join('\n');
+const preloadLinks = [...urls]
+  .filter((url) => url.endsWith('.js'))
+  .sort()
+  .map((url) => '  <link rel="modulepreload" href="' + url.slice(2) + '">');
+const preloadBlock = [
+  '<!-- study-module-preloads -->',
+  ...preloadLinks,
+  '  <!-- /study-module-preloads -->',
+].join('\n');
 for (const page of ['index.html', 'jewelry.html']) {
   const path = resolve(projectRoot, page);
   const html = await readFile(path, 'utf8');
@@ -41,23 +48,44 @@ for (const page of ['index.html', 'jewelry.html']) {
   await writeFile(path, html.replace(markers, preloadBlock));
 }
 const offlineEntries = [
-  'src/cbt/main.ts', 'src/cbt/mobile.ts', 'src/cbt/pwa.ts', 'src/react/tools/CloudSyncPanel.tsx',
-  'src/react/tools/SyncRecoveryPanel.tsx', 'src/react/tools/CoolingMidterm.tsx', 'src/react/practical/PracticalTrainingTools.tsx',
-  'src/react/tools/StudySettings.tsx', 'src/react/tools/ThemeStudio.tsx', 'src/react/tools/SchoolExamManager.tsx',
+  'src/cbt/main.ts',
+  'src/cbt/mobile.ts',
+  'src/cbt/pwa.ts',
+  'src/react/tools/CloudSyncPanel.tsx',
+  'src/react/tools/SyncRecoveryPanel.tsx',
+  'src/react/tools/CoolingMidterm.tsx',
+  'src/react/practical/PracticalTrainingTools.tsx',
+  'src/react/tools/StudySettings.tsx',
+  'src/react/tools/ThemeStudio.tsx',
+  'src/react/tools/SchoolExamManager.tsx',
 ];
 for (const path of offlineEntries) {
   // Rollup can emit a shared entry under its output name instead of the source path.
-  const name = path.split('/').pop().replace(/\.(vue|tsx?)$/, '');
-  const key = manifest[path] ? path : Object.keys(manifest).find(id => manifest[id].isDynamicEntry && manifest[id].name === name);
+  const name = path
+    .split('/')
+    .pop()
+    .replace(/\.(vue|tsx?)$/, '');
+  const key = manifest[path]
+    ? path
+    : Object.keys(manifest).find((id) => manifest[id].isDynamicEntry && manifest[id].name === name);
   include(key ?? path);
 }
-for(const key of manifest['src/cbt/pwa.ts'].dynamicImports||[])include(key);
+for (const key of manifest['src/cbt/pwa.ts'].dynamicImports || []) include(key);
 const marker = /["']\.\/modern\/__CBT_STATIC_CHUNKS__["']/;
-if(!marker.test(source)) throw new Error('PWA dependency placeholder missing');
-source=source.replace(marker,[...urls].sort().map(url=>JSON.stringify(url)).join(','));
+if (!marker.test(source)) throw new Error('PWA dependency placeholder missing');
+source = source.replace(
+  marker,
+  [...urls]
+    .sort()
+    .map((url) => JSON.stringify(url))
+    .join(',')
+);
 const cacheVersion = source.match(/unified-industrial-cbt-v(\d+)/)?.[1];
 if (!cacheVersion) throw new Error('생성된 서비스워커에서 CBT 캐시 버전을 찾지 못했습니다.');
-if (!source.includes(`pwa-v${cacheVersion}.js`) || !source.includes(`workbox-window.prod.es5-v${cacheVersion}.js`)) {
+if (
+  !source.includes(`pwa-v${cacheVersion}.js`) ||
+  !source.includes(`workbox-window.prod.es5-v${cacheVersion}.js`)
+) {
   throw new Error('PWA 등록 청크가 서비스워커 핵심 캐시 목록에서 빠졌습니다.');
 }
 

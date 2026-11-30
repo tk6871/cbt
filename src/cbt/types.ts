@@ -16,7 +16,7 @@ export type AnswerHotspot = AnswerHotspotSegment & {
   segments?: AnswerHotspotSegment[];
 };
 
-export type LearningSolution = {label: string; html: string; source?: string; url?: string};
+export type LearningSolution = { label: string; html: string; source?: string; url?: string };
 
 export type Question = {
   number: number;
@@ -45,9 +45,9 @@ export type Question = {
   images?: string[];
   sourceImage?: string | null;
   sourceImageSize?: number[];
-  bookCorrection?: {note:string;originalImage?:string};
+  bookCorrection?: { note: string; originalImage?: string };
   /** Text for book filtering only. Scanned questions still display their original image. */
-  bookFilterText?:string;
+  bookFilterText?: string;
   bookSourceNumber?: number;
   choices: Choice[];
   answer: number;
@@ -92,7 +92,13 @@ export type Question = {
   midtermOccurrences?: string[];
   midtermLatestSource?: string;
   midtermPriorSource?: string;
-  midtermPdfSources?: Array<{ year: number; session: number; number: number; pdfPage: number; printedPage: number }>;
+  midtermPdfSources?: Array<{
+    year: number;
+    session: number;
+    number: number;
+    pdfPage: number;
+    printedPage: number;
+  }>;
 };
 
 export type Round = {

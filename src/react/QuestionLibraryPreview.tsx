@@ -23,17 +23,23 @@ export default function QuestionLibraryPreview({
   const { mode, entry } = useSourceTranscription(print ? undefined : question.sourceImage);
   const visible = mode !== 'image' || print?.deferredOriginal ? print : undefined;
   const figures = visible
-    ? visible.figures ?? (visible.visual && visible.image ? [visible.image] : [])
+    ? (visible.figures ?? (visible.visual && visible.image ? [visible.image] : []))
     : question.images || [];
-  const hasPartReading = mode !== 'image' && (hasPrintedInline(question.html) || figures.some(src => {
-    const reading = assetReading(src);
-    return reading?.html || reading?.diagram;
-  }));
+  const hasPartReading =
+    mode !== 'image' &&
+    (hasPrintedInline(question.html) ||
+      figures.some((src) => {
+        const reading = assetReading(src);
+        return reading?.html || reading?.diagram;
+      }));
   const hasReading = Boolean(visible || entry?.question || hasPartReading);
-  const stemHtml = visible?.stemHtml ?? (!entry?.question && hasPartReading && question.html
-    ? replacePrintedInline(question.html) : undefined);
-  const sourceLabel = removeExamProvider(visible?.sourceLabel) || (visible?.partial ? '원문 부분 판독' : undefined)
-    || (entry?.status === 'provisional' ? 'OCR 초안' : undefined);
+  const stemHtml =
+    visible?.stemHtml ??
+    (!entry?.question && hasPartReading && question.html ? replacePrintedInline(question.html) : undefined);
+  const sourceLabel =
+    removeExamProvider(visible?.sourceLabel) ||
+    (visible?.partial ? '원문 부분 판독' : undefined) ||
+    (entry?.status === 'provisional' ? 'OCR 초안' : undefined);
   const image = print?.image || question.sourceImage;
   const imageClass = 'restored-image-' + (imageTheme || 'auto');
   const [expanded, setExpanded] = useState(false);
@@ -44,22 +50,32 @@ export default function QuestionLibraryPreview({
       {hasReading ? (
         <div className="printed-study">
           {sourceLabel && <small>{sourceLabel}</small>}
-          {stemHtml !== undefined
-            ? <div dangerouslySetInnerHTML={{ __html: problemImageHtml(stemHtml) }} />
-            : <p>{entry?.question?.stem || text}</p>}
+          {stemHtml !== undefined ? (
+            <div dangerouslySetInnerHTML={{ __html: problemImageHtml(stemHtml) }} />
+          ) : (
+            <p>{entry?.question?.stem || text}</p>
+          )}
           {figures.map((src, index) => {
             const html = mode !== 'image' && assetReading(src)?.html;
-            return html
-              ? <div key={index} dangerouslySetInnerHTML={{ __html: problemImageHtml(html) }} />
-              : <img key={index} src={problemImage(src)} className={imageClass} alt="문제 참고 그림" loading="lazy" decoding="async" />;
+            return html ? (
+              <div key={index} dangerouslySetInnerHTML={{ __html: problemImageHtml(html) }} />
+            ) : (
+              <img
+                key={index}
+                src={problemImage(src)}
+                className={imageClass}
+                alt="문제 참고 그림"
+                loading="lazy"
+                decoding="async"
+              />
+            );
           })}
         </div>
-      ) : !image && <p>{text || '문제를 열어 지문을 확인하세요.'}</p>}
+      ) : (
+        !image && <p>{text || '문제를 열어 지문을 확인하세요.'}</p>
+      )}
       {image && (
-        <details
-          className="library-image-preview"
-          onToggle={(e) => setExpanded(e.currentTarget.open)}
-        >
+        <details className="library-image-preview" onToggle={(e) => setExpanded(e.currentTarget.open)}>
           <summary>
             문제 원문 미리보기 <small>이미지 지문</small>
           </summary>

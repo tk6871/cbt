@@ -1,13 +1,22 @@
-import {mergeTextbookAnswers} from './textbookAnswerProgress';
-import {publicApiBase,readLearning,writeLearning,deleteLearning} from './serviceApi';
+import { mergeTextbookAnswers } from './textbookAnswerProgress';
+import { publicApiBase, readLearning, writeLearning, deleteLearning } from './serviceApi';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import {reactive} from './controllerSignals';
+import { reactive } from './controllerSignals';
 import { db, persistStudyStoreNow, studyStore, subscribeStudyChanges, type ExamRecord } from './storage';
 import type { AttemptRecord, LegacyStore } from './types';
-import { differingLearningCopies, listSyncRecoveries, preserveLearningCopies, restoreLearningCopy, type SyncRecovery } from './syncRecovery';
+import {
+  differingLearningCopies,
+  listSyncRecoveries,
+  preserveLearningCopies,
+  restoreLearningCopy,
+  type SyncRecovery,
+} from './syncRecovery';
 
 type BookmarkState = { value: boolean; at: number };
-type SyncStore = Required<Pick<LegacyStore, 'attempts' | 'wrong' | 'bookmarks' | 'history' | 'notes' | 'progress'>> & LegacyStore;
+type SyncStore = Required<
+  Pick<LegacyStore, 'attempts' | 'wrong' | 'bookmarks' | 'history' | 'notes' | 'progress'>
+> &
+  LegacyStore;
 type SyncPayload = {
   version: 1;
   capturedAt: number;
@@ -55,7 +64,16 @@ export const cloudSyncState = reactive({
   status: 'disabled' as 'disabled' | 'signed-out' | 'syncing' | 'synced' | 'error',
   message: '',
   lastSyncedAt: 0,
-  phase: 'idle' as 'idle' | 'waiting' | 'reading' | 'merging' | 'uploading' | 'applying' | 'complete' | 'offline' | 'error',
+  phase: 'idle' as
+    | 'idle'
+    | 'waiting'
+    | 'reading'
+    | 'merging'
+    | 'uploading'
+    | 'applying'
+    | 'complete'
+    | 'offline'
+    | 'error',
   recoveryCount: 0,
 });
 
@@ -69,7 +87,7 @@ let rerunRequested = false;
 let applyingRemote = false;
 let stopStoreWatch: (() => void) | null = null;
 let localRevision = 0;
-const recoveryOwner = () => session ? `${space}:${session.user.id}` : '';
+const recoveryOwner = () => (session ? `${space}:${session.user.id}` : '');
 const lastSyncKey = () => `cbt-last-sync:${recoveryOwner()}`;
 
 export async function getLearningRecoveryCopies(): Promise<SyncRecovery[]> {
@@ -82,7 +100,7 @@ export async function getLearningRecoveryCopies(): Promise<SyncRecovery[]> {
 export async function recoverLearningCopy(id: string, side: 'local' | 'remote'): Promise<void> {
   if (syncing) throw new Error('동기화가 끝난 뒤 복구해 주세요.');
   const owner = recoveryOwner();
-  const part = (await getLearningRecoveryCopies()).find(row => row.id === id);
+  const part = (await getLearningRecoveryCopies()).find((row) => row.id === id);
   if (!part || owner !== recoveryOwner()) throw new Error('현재 계정의 복구 사본을 찾지 못했습니다.');
   restoreLearningCopy(studyStore, part, side);
   persistStudyStoreNow();
@@ -91,8 +109,11 @@ export async function recoverLearningCopy(id: string, side: 'local' | 'remote'):
 }
 
 async function refreshRecoveryState(): Promise<void> {
-  try { cloudSyncState.recoveryCount = (await getLearningRecoveryCopies()).length; }
-  catch { cloudSyncState.recoveryCount = 0; }
+  try {
+    cloudSyncState.recoveryCount = (await getLearningRecoveryCopies()).length;
+  } catch {
+    cloudSyncState.recoveryCount = 0;
+  }
 }
 
 function syncPhase(phase: typeof cloudSyncState.phase, message: string): void {
@@ -120,20 +141,22 @@ function normalizeStore(value?: LegacyStore): SyncStore {
 
 function bookmarkStates(store: SyncStore): Record<string, BookmarkState> {
   const states = clone(store.sync?.bookmarks || {});
-  store.bookmarks.forEach((id) => { states[id] ||= { value: true, at: 0 }; });
+  store.bookmarks.forEach((id) => {
+    states[id] ||= { value: true, at: 0 };
+  });
   return states;
 }
 
 function mergeProgress(
   local: Record<string, unknown>,
-  remote: Record<string, unknown>,
+  remote: Record<string, unknown>
 ): Record<string, unknown> {
   const merged = { ...remote, ...local };
   mergeTextbookAnswers(merged, local, remote);
   for (const keyResets of ['learningAnswerResetAtV1', 'roundLearningResetAtV1']) {
     if (!local[keyResets] && !remote[keyResets]) continue;
-    const resets = {...remote[keyResets] as Record<string, number>};
-    for (const [id, at] of Object.entries(local[keyResets] as Record<string, number> || {})) {
+    const resets = { ...(remote[keyResets] as Record<string, number>) };
+    for (const [id, at] of Object.entries((local[keyResets] as Record<string, number>) || {})) {
       if (Math.abs(at) > Math.abs(resets[id] || 0)) resets[id] = at;
     }
     merged[keyResets] = resets;
@@ -149,14 +172,19 @@ function mergeProgress(
   else if (localSession !== undefined) merged[key] = clone(localSession);
   const practicalKey = 'hvacPracticalV2';
   const timestampedRows = (value: unknown): Record<string, { updatedAt?: number }> =>
-    value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, { updatedAt?: number }> : {};
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, { updatedAt?: number }>)
+      : {};
   const localPractical = timestampedRows(local[practicalKey]);
   const remotePractical = timestampedRows(remote[practicalKey]);
   const practicalMerged: Record<string, { updatedAt?: number }> = {};
   new Set([...Object.keys(localPractical), ...Object.keys(remotePractical)]).forEach((id) => {
     const left = localPractical[id];
     const right = remotePractical[id];
-    practicalMerged[id] = !right || (left && Number(left.updatedAt || 0) >= Number(right.updatedAt || 0)) ? clone(left) : clone(right);
+    practicalMerged[id] =
+      !right || (left && Number(left.updatedAt || 0) >= Number(right.updatedAt || 0))
+        ? clone(left)
+        : clone(right);
   });
   if (Object.keys(practicalMerged).length) merged[practicalKey] = practicalMerged;
   return merged;
@@ -208,7 +236,9 @@ function mergeStores(localValue: LegacyStore, remoteValue: LegacyStore): SyncSto
     ...local,
     attempts,
     wrong,
-    bookmarks: Object.entries(mergedBookmarks).filter(([, state]) => state.value).map(([id]) => id),
+    bookmarks: Object.entries(mergedBookmarks)
+      .filter(([, state]) => state.value)
+      .map(([id]) => id),
     history: local.history.length >= remote.history.length ? local.history : remote.history,
     notes: { ...remote.notes, ...local.notes },
     progress: mergeProgress(local.progress, remote.progress),
@@ -279,33 +309,43 @@ export async function syncLearningData(): Promise<void> {
   const sameAccount = () => session?.user.id === userId;
   try {
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      syncPhase('reading', attempt ? '다른 기기의 저장을 확인했습니다. 최신 기록을 다시 읽는 중…' : '1/4 서버 기록 읽는 중…');
+      syncPhase(
+        'reading',
+        attempt ? '다른 기기의 저장을 확인했습니다. 최신 기록을 다시 읽는 중…' : '1/4 서버 기록 읽는 중…'
+      );
       const token = session?.access_token;
       if (!sameAccount() || !token) return;
-      let data: {payload:unknown; updated_at:string} | null;
+      let data: { payload: unknown; updated_at: string } | null;
       if (publicApiBase()) {
         data = await readLearning(space, token);
       } else {
-        const read = await client.from('user_learning_states').select('payload,updated_at')
-          .eq('user_id', userId).eq('space', space).maybeSingle();
+        const read = await client
+          .from('user_learning_states')
+          .select('payload,updated_at')
+          .eq('user_id', userId)
+          .eq('space', space)
+          .maybeSingle();
         if (read.error) throw read.error;
         data = read.data;
       }
       if (!sameAccount()) return;
       const remote = data?.payload as SyncPayload | undefined;
-      if (data && remote?.version !== 1) throw new Error('지원하지 않는 동기화 형식입니다. 기존 서버 기록을 보존합니다.');
+      if (data && remote?.version !== 1)
+        throw new Error('지원하지 않는 동기화 형식입니다. 기존 서버 기록을 보존합니다.');
       // Read local state AFTER the network wait; edits made while reading must survive.
       const local = await localPayload();
       const revision = localRevision;
       syncPhase('merging', '2/4 기록 비교·복구 사본 보관 중…');
       if (remote) await preserveLearningCopies(owner, differingLearningCopies(local.store, remote.store));
       if (!sameAccount()) return;
-      const merged: SyncPayload = remote ? {
-          version: 1,
-          capturedAt: Date.now(),
-          store: mergeStores(local.store, remote.store),
-          exams: mergeExams(local.exams, remote.exams || []),
-        } : local;
+      const merged: SyncPayload = remote
+        ? {
+            version: 1,
+            capturedAt: Date.now(),
+            store: mergeStores(local.store, remote.store),
+            exams: mergeExams(local.exams, remote.exams || []),
+          }
+        : local;
       syncPhase('uploading', '3/4 서버에 저장 확인 중…');
       // Optimistic concurrency: only replace the revision we actually read.
       if (publicApiBase()) {
@@ -313,10 +353,18 @@ export async function syncLearningData(): Promise<void> {
         if (!sameAccount()) return;
         if (!saved) continue;
       } else {
-        const updatedAt = new Date(Math.max(Date.now(), (Date.parse(data?.updated_at || '') || 0) + 1)).toISOString();
-        const row = { user_id:userId, space, payload:merged, updated_at:updatedAt };
+        const updatedAt = new Date(
+          Math.max(Date.now(), (Date.parse(data?.updated_at || '') || 0) + 1)
+        ).toISOString();
+        const row = { user_id: userId, space, payload: merged, updated_at: updatedAt };
         const result = data
-          ? await client.from('user_learning_states').update(row).eq('user_id', userId).eq('space', space).eq('updated_at', data.updated_at).select('updated_at')
+          ? await client
+              .from('user_learning_states')
+              .update(row)
+              .eq('user_id', userId)
+              .eq('space', space)
+              .eq('updated_at', data.updated_at)
+              .select('updated_at')
           : await client.from('user_learning_states').insert(row).select('updated_at');
         if (!sameAccount()) return;
         if (result.error?.code === '23505' || (!result.error && !result.data?.length)) continue;
@@ -338,11 +386,18 @@ export async function syncLearningData(): Promise<void> {
       if (!sameAccount()) return;
       cloudSyncState.status = 'synced';
       cloudSyncState.lastSyncedAt = Date.now();
-      try { localStorage.setItem(lastSyncKey(), String(cloudSyncState.lastSyncedAt)); } catch { /* sync itself succeeded */ }
+      try {
+        localStorage.setItem(lastSyncKey(), String(cloudSyncState.lastSyncedAt));
+      } catch {
+        /* sync itself succeeded */
+      }
       await refreshRecoveryState();
-      syncPhase(rerunRequested ? 'waiting' : 'complete', rerunRequested
-        ? '새로 작성한 기록을 이어서 동기화합니다.'
-        : '이 기기와 서버 동기화 완료 · 다른 기기는 연결 후 반영됩니다.');
+      syncPhase(
+        rerunRequested ? 'waiting' : 'complete',
+        rerunRequested
+          ? '새로 작성한 기록을 이어서 동기화합니다.'
+          : '이 기기와 서버 동기화 완료 · 다른 기기는 연결 후 반영됩니다.'
+      );
       return;
     }
     throw new Error('다른 기기에서 연속 저장 중입니다. 잠시 후 다시 시도하세요.');
@@ -350,7 +405,10 @@ export async function syncLearningData(): Promise<void> {
     if (!sameAccount()) return;
     console.error('학습 기록 동기화 실패', error);
     cloudSyncState.status = 'error';
-    syncPhase('error', '동기화하지 못했습니다. 이 기기 기록은 유지됩니다. 지금 동기화를 눌러 다시 시도하세요.');
+    syncPhase(
+      'error',
+      '동기화하지 못했습니다. 이 기기 기록은 유지됩니다. 지금 동기화를 눌러 다시 시도하세요.'
+    );
   } finally {
     syncing = false;
     if (rerunRequested) {
@@ -362,9 +420,15 @@ export async function syncLearningData(): Promise<void> {
 
 export function scheduleLearningSync(delay = 1200): void {
   if (!session || applyingRemote) return;
-  if (!syncing) syncPhase(navigator.onLine ? 'waiting' : 'offline', navigator.onLine ? '이 기기에 저장됨 · 서버 동기화 대기 중…' : '이 기기에 저장됨 · 인터넷 연결 대기 중…');
+  if (!syncing)
+    syncPhase(
+      navigator.onLine ? 'waiting' : 'offline',
+      navigator.onLine ? '이 기기에 저장됨 · 서버 동기화 대기 중…' : '이 기기에 저장됨 · 인터넷 연결 대기 중…'
+    );
   window.clearTimeout(syncTimer);
-  syncTimer = window.setTimeout(() => { void syncLearningData(); }, delay);
+  syncTimer = window.setTimeout(() => {
+    void syncLearningData();
+  }, delay);
 }
 
 export async function initializeCloudSync(): Promise<void> {
@@ -387,11 +451,16 @@ export async function initializeCloudSync(): Promise<void> {
       cloudSyncState.phase = 'idle';
       void refreshRecoveryState();
     }
-    cloudSyncState.email = String(nextSession?.user.user_metadata?.sync_username || nextSession?.user.email || '');
+    cloudSyncState.email = String(
+      nextSession?.user.user_metadata?.sync_username || nextSession?.user.email || ''
+    );
     cloudSyncState.mustChangePassword = Boolean(nextSession?.user.user_metadata?.must_change_password);
     cloudSyncState.status = nextSession ? 'syncing' : 'signed-out';
     cloudSyncState.message = nextSession ? '로그인 확인 완료 · 기록을 불러오는 중…' : '';
-    if (nextSession) window.setTimeout(() => { void syncLearningData(); }, 0);
+    if (nextSession)
+      window.setTimeout(() => {
+        void syncLearningData();
+      }, 0);
   });
   const { data } = await client.auth.getSession();
   session = data.session;
@@ -399,7 +468,10 @@ export async function initializeCloudSync(): Promise<void> {
   cloudSyncState.mustChangePassword = Boolean(session?.user.user_metadata?.must_change_password);
   cloudSyncState.status = session ? 'syncing' : 'signed-out';
   stopStoreWatch ||= subscribeStudyChanges(() => {
-    if (!applyingRemote) { localRevision += 1; scheduleLearningSync(); }
+    if (!applyingRemote) {
+      localRevision += 1;
+      scheduleLearningSync();
+    }
   });
   window.addEventListener('online', () => scheduleLearningSync(100));
   if (session) await syncLearningData();
@@ -441,7 +513,7 @@ async function accountFunction(body: Record<string, unknown>): Promise<AccountFu
       },
       body: JSON.stringify(body),
     });
-    const result = await response.json() as AccountFunctionResult;
+    const result = (await response.json()) as AccountFunctionResult;
     return response.ok ? result : { error: result.error || '계정 요청을 처리하지 못했습니다.' };
   } catch {
     return { error: '인터넷 연결을 확인한 뒤 다시 시도해 주세요.' };
@@ -461,7 +533,12 @@ export async function signUpForSync(username: string, password: string): Promise
   const result = await accountFunction({ action: 'signup', username, password });
   if (result.error || !result.internalEmail) return result;
   const { error } = await client.auth.signInWithPassword({ email: result.internalEmail, password });
-  return error ? { error: '계정은 만들어졌지만 자동 로그인하지 못했습니다. 아이디로 다시 로그인해 주세요.', recoveryCode: result.recoveryCode } : result;
+  return error
+    ? {
+        error: '계정은 만들어졌지만 자동 로그인하지 못했습니다. 아이디로 다시 로그인해 주세요.',
+        recoveryCode: result.recoveryCode,
+      }
+    : result;
 }
 
 export async function signOutFromSync(): Promise<void> {
@@ -472,7 +549,11 @@ export async function findSyncId(recoveryCode: string): Promise<AccountFunctionR
   return accountFunction({ action: 'find-id', recoveryCode });
 }
 
-export async function resetSyncPassword(username: string, recoveryCode: string, password: string): Promise<AccountFunctionResult> {
+export async function resetSyncPassword(
+  username: string,
+  recoveryCode: string,
+  password: string
+): Promise<AccountFunctionResult> {
   return accountFunction({ action: 'reset-password', username, recoveryCode, password });
 }
 
@@ -492,7 +573,10 @@ export async function updateSyncPassword(password: string): Promise<string | nul
 
 export async function clearCloudLearningState(): Promise<void> {
   if (!client || !session) return;
-  if (publicApiBase()) { await deleteLearning(space,session.access_token); return; }
+  if (publicApiBase()) {
+    await deleteLearning(space, session.access_token);
+    return;
+  }
   const { error } = await client.from('user_learning_states').delete().eq('space', space);
   if (error) throw error;
 }

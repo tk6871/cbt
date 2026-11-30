@@ -1,5 +1,5 @@
 import type { SearchViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 export function renderSearchView(m: SearchViewModel) {
   const {

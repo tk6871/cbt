@@ -1,5 +1,5 @@
 import type { AdminResultsModel } from '../adminController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 export function renderAdminResults(m: AdminResultsModel) {
   const {
     dataError,

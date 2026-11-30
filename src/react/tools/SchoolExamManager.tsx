@@ -1,272 +1,327 @@
-import {useState,useMemo,useLayoutEffect,useEffect,useRef,lazy} from 'react';
-import {OptionalTool} from '../OptionalTool';
+import { useState, useMemo, useLayoutEffect, useEffect, useRef, lazy } from 'react';
+import { OptionalTool } from '../OptionalTool';
 import './school-exams.css';
 import { z } from 'zod';
 import type { CardInput } from 'ts-fsrs';
-import { mergeSchoolExamData, normalizeSchoolExamData, type SchoolExamData, type SchoolExamKind, type SchoolMemoryCard } from '../../cbt/schoolExam';
+import {
+  mergeSchoolExamData,
+  normalizeSchoolExamData,
+  type SchoolExamData,
+  type SchoolExamKind,
+  type SchoolMemoryCard,
+} from '../../cbt/schoolExam';
 import { generalChatPatchPrompt, schoolPhotoJsonPrompt } from '../../cbt/schoolExamPrompts';
 import type { Round, StudyMode } from '../../cbt/types';
 
-const schoolImportSchema = z.object({
-  rounds: z.array(z.unknown()).optional(),
-  scopes: z.array(z.unknown()).optional(),
-  memoryCards: z.array(z.unknown()).optional(),
-  questionSets: z.array(z.unknown()).optional(),
-}).passthrough().refine(data => [data.rounds, data.scopes, data.memoryCards, data.questionSets].some(Array.isArray));
+const schoolImportSchema = z
+  .object({
+    rounds: z.array(z.unknown()).optional(),
+    scopes: z.array(z.unknown()).optional(),
+    memoryCards: z.array(z.unknown()).optional(),
+    questionSets: z.array(z.unknown()).optional(),
+  })
+  .passthrough()
+  .refine((data) => [data.rounds, data.scopes, data.memoryCards, data.questionSets].some(Array.isArray));
 
-const SchoolSourcePrep=lazy(()=>import('./SchoolSourcePrep'));
+const SchoolSourcePrep = lazy(() => import('./SchoolSourcePrep'));
 export interface SchoolExamProps {
- data:SchoolExamData;
- onUpdate:(data:SchoolExamData)=>void;
- onStart:(payload:{round:Round;mode:StudyMode})=>void;
- onStartSet:(payload:{id:string;mode:StudyMode})=>void;
- onSearch:(id:string)=>void;
+  data: SchoolExamData;
+  onUpdate: (data: SchoolExamData) => void;
+  onStart: (payload: { round: Round; mode: StudyMode }) => void;
+  onStartSet: (payload: { id: string; mode: StudyMode }) => void;
+  onSearch: (id: string) => void;
 }
-export default function SchoolExamManager({data,onUpdate,onStart,onStartSet,onSearch}:SchoolExamProps) {
- const latest=useRef(data);
- useLayoutEffect(()=>{latest.current=data;},[data]);
- const importInput=useRef<HTMLInputElement>(null),mergeInput=useRef<HTMLInputElement>(null);
- const copyTimer=useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
- useEffect(()=>()=>clearTimeout(copyTimer.current),[]);
-const [copiedPrompt,setCopiedPrompt] = useState<'photo' | 'patch' | ''>('');
-const [sourcePrepOpen,setSourcePrepOpen] = useState(false);
-const [selectedRoundId,setSelectedRoundId] = useState(data.rounds[0]?.id || '');
-const [memoryOpenId,setMemoryOpenId] = useState('');
-const [subject,setSubject] = useState('');
-const [year,setYear] = useState(new Date().getFullYear());
-const [semester,setSemester] = useState<1 | 2>(1);
-const [examKind,setExamKind] = useState<SchoolExamKind>('midterm');
-const [textbook,setTextbook] = useState('');
-const [pages,setPages] = useState('');
-const [note,setNote] = useState('');
-const [questionText,setQuestionText] = useState('');
-const [choices,setChoices] = useState(['', '', '', '']);
-const [answer,setAnswer] = useState(1);
-const [explanation,setExplanation] = useState('');
-const [questionPage,setQuestionPage] = useState('');
-const [teacherHint,setTeacherHint] = useState('');
-const [memoryPrompt,setMemoryPrompt] = useState('');
-const [memoryAnswer,setMemoryAnswer] = useState('');
-const [memoryPage,setMemoryPage] = useState('');
-const [memoryHint,setMemoryHint] = useState('');
+export default function SchoolExamManager({
+  data,
+  onUpdate,
+  onStart,
+  onStartSet,
+  onSearch,
+}: SchoolExamProps) {
+  const latest = useRef(data);
+  useLayoutEffect(() => {
+    latest.current = data;
+  }, [data]);
+  const importInput = useRef<HTMLInputElement>(null),
+    mergeInput = useRef<HTMLInputElement>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+  const [copiedPrompt, setCopiedPrompt] = useState<'photo' | 'patch' | ''>('');
+  const [sourcePrepOpen, setSourcePrepOpen] = useState(false);
+  const [selectedRoundId, setSelectedRoundId] = useState(data.rounds[0]?.id || '');
+  const [memoryOpenId, setMemoryOpenId] = useState('');
+  const [subject, setSubject] = useState('');
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [semester, setSemester] = useState<1 | 2>(1);
+  const [examKind, setExamKind] = useState<SchoolExamKind>('midterm');
+  const [textbook, setTextbook] = useState('');
+  const [pages, setPages] = useState('');
+  const [note, setNote] = useState('');
+  const [questionText, setQuestionText] = useState('');
+  const [choices, setChoices] = useState(['', '', '', '']);
+  const [answer, setAnswer] = useState(1);
+  const [explanation, setExplanation] = useState('');
+  const [questionPage, setQuestionPage] = useState('');
+  const [teacherHint, setTeacherHint] = useState('');
+  const [memoryPrompt, setMemoryPrompt] = useState('');
+  const [memoryAnswer, setMemoryAnswer] = useState('');
+  const [memoryPage, setMemoryPage] = useState('');
+  const [memoryHint, setMemoryHint] = useState('');
 
-const selectedRound = data.rounds.find((round) => round.id === selectedRoundId) || null;
-const sortedMemoryCards = useMemo(() => [...data.memoryCards].sort((a, b) => {
-  const left = a.nextReviewAt || 0;
-  const right = b.nextReviewAt || 0;
-  if (!left && !right) return 0;
-  if (!left) return -1;
-  if (!right) return 1;
-  return left - right;
-}),[data.memoryCards]);
-const kindLabel: Record<SchoolExamKind, string> = { midterm: '중간고사', final: '기말고사', quiz: '쪽지시험', other: '기타 시험' };
-function uid(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function commit(next: SchoolExamData): void {
-  latest.current = normalizeSchoolExamData(next);
-  onUpdate(latest.current);
-}
-
-function scopeFor(round: Round) {
-  return latest.current.scopes.find((scope) => scope.id === round.id);
-}
-
-function removeQuestionSet(id: string): void {
-  if (!confirm('이 학교 시험지의 문제 목록을 삭제할까요? 원래 기출문제와 학습 기록은 유지됩니다.')) return;
-  commit({ ...latest.current, questionSets: latest.current.questionSets?.filter(set => set.id !== id) });
-}
-
-async function copyPrompt(prompt: string, kind: 'photo' | 'patch'): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(prompt);
-  } catch {
-    const textarea = document.createElement('textarea');
-    textarea.value = prompt;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    textarea.remove();
+  const selectedRound = data.rounds.find((round) => round.id === selectedRoundId) || null;
+  const sortedMemoryCards = useMemo(
+    () =>
+      [...data.memoryCards].sort((a, b) => {
+        const left = a.nextReviewAt || 0;
+        const right = b.nextReviewAt || 0;
+        if (!left && !right) return 0;
+        if (!left) return -1;
+        if (!right) return 1;
+        return left - right;
+      }),
+    [data.memoryCards]
+  );
+  const kindLabel: Record<SchoolExamKind, string> = {
+    midterm: '중간고사',
+    final: '기말고사',
+    quiz: '쪽지시험',
+    other: '기타 시험',
+  };
+  function uid(prefix: string): string {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   }
-  setCopiedPrompt(kind);
-  clearTimeout(copyTimer.current);
-  copyTimer.current=setTimeout(()=>setCopiedPrompt(''),1800);
-}
 
-function addScopeAndRound(): void {
-  const cleanSubject = subject.trim();
-  if (!cleanSubject) return;
-  const id = uid('school-round');
-  const round: Round = {
-    id,
-    qualificationKey: 'school-exams',
-    qualification: '학교 중간·기말고사',
-    shortQualification: '학교 시험',
-    year: year,
-    semester: semester,
-    examKind: examKind,
-    textbook: textbook.trim() || undefined,
-    session: `${semester}학기 ${kindLabel[examKind]}`,
-    title: `${year}년 ${semester}학기 ${cleanSubject} ${kindLabel[examKind]}`,
-    subjects: [cleanSubject],
-    questions: [],
-    kind: 'school-exam',
-  };
-  commit({
-    ...latest.current,
-    rounds: [round, ...latest.current.rounds],
-    scopes: [{
-      id, subject: cleanSubject, year: year, semester: semester,
-      examKind: examKind, textbook: textbook.trim() || undefined,
-      pages: pages.trim() || undefined, note: note.trim() || undefined,
-    }, ...latest.current.scopes],
-  });
-  setSelectedRoundId(id);
-  setNote('');
-}
-
-function addQuestion(): void {
-  const round = selectedRound;
-  const cleanChoices = choices.map((choice) => choice.trim());
-  if (!round || !questionText.trim() || cleanChoices.some((choice) => !choice)) return;
-  const updated: Round = {
-    ...round,
-    subjects: round.subjects.length ? round.subjects : [subject.trim() || '학교 과목'],
-    questions: [...round.questions, {
-      number: round.questions.length + 1,
-      text: questionText.trim(),
-      choices: cleanChoices.map((text) => ({ text })),
-      answer: answer,
-      explanation: explanation.trim() || undefined,
-      sourcePage: questionPage.trim() || undefined,
-      teacherHint: teacherHint.trim() || undefined,
-      source: 'school-user',
-      _subject: round.subjects[0] || subject.trim() || '학교 과목',
-    }],
-  };
-  commit({ ...latest.current, rounds: latest.current.rounds.map((item) => item.id === round.id ? updated : item) });
-  setQuestionText('');
-  setChoices(['', '', '', '']);
-  setExplanation('');
-  setQuestionPage('');
-  setTeacherHint('');
-  setAnswer(1);
-}
-
-function addMemoryCard(): void {
-  if (!memoryPrompt.trim() || !memoryAnswer.trim()) return;
-  const card: SchoolMemoryCard = {
-    id: uid('school-memory'),
-    subject: selectedRound?.subjects[0] || subject.trim() || '학교 과목',
-    prompt: memoryPrompt.trim(),
-    answer: memoryAnswer.trim(),
-    sourcePage: memoryPage.trim() || undefined,
-    teacherHint: memoryHint.trim() || undefined,
-    important: Boolean(memoryHint.trim()),
-    reviewCount: 0,
-    knownCount: 0,
-  };
-  commit({ ...latest.current, memoryCards: [card, ...latest.current.memoryCards] });
-  setMemoryPrompt('');
-  setMemoryAnswer('');
-  setMemoryPage('');
-  setMemoryHint('');
-}
-
-async function reviewCard(card: SchoolMemoryCard, known: boolean): Promise<void> {
-  const { Rating, createEmptyCard, fsrs, generatorParameters } = await import('ts-fsrs');
-  const current = latest.current.memoryCards.find(item=>item.id===card.id);
-  if(!current)return;
-  card=current;
-  const now = new Date();
-  const stored: CardInput = card.fsrs ? {
-    ...card.fsrs,
-    due: new Date(card.fsrs.due),
-    last_review: card.fsrs.last_review ? new Date(card.fsrs.last_review) : undefined,
-  } : createEmptyCard(now);
-  const scheduled = fsrs(generatorParameters({ maximum_interval: 365 })).next(
-    stored,
-    now,
-    known ? Rating.Good : Rating.Again,
-  ).card;
-  const serializedFsrs: NonNullable<SchoolMemoryCard['fsrs']> = {
-    ...scheduled,
-    due: scheduled.due.toISOString(),
-    last_review: scheduled.last_review?.toISOString(),
-  };
-  commit({
-    ...latest.current,
-    memoryCards: latest.current.memoryCards.map((item) => item.id === card.id ? {
-      ...item,
-      reviewCount: (item.reviewCount || 0) + 1,
-      knownCount: (item.knownCount || 0) + (known ? 1 : 0),
-      lastReviewedAt: Date.now(),
-      nextReviewAt: scheduled.due.getTime(),
-      fsrs: serializedFsrs,
-    } : item),
-  });
-  setMemoryOpenId('');
-}
-
-function removeRound(round: Round): void {
-  if (!confirm(`'${round.title}' 시험지를 삭제할까요?`)) return;
-  commit({
-    ...latest.current,
-    rounds: latest.current.rounds.filter((item) => item.id !== round.id),
-    scopes: latest.current.scopes.filter((scope) => scope.id !== round.id),
-  });
-  setSelectedRoundId(latest.current.rounds.find((item) => item.id !== round.id)?.id || '');
-}
-
-function removeMemoryCard(card: SchoolMemoryCard): void {
-  if (!confirm('이 주관식 암기카드를 삭제할까요?')) return;
-  commit({ ...latest.current, memoryCards: latest.current.memoryCards.filter((item) => item.id !== card.id) });
-}
-
-function exportData(): void {
-  const blob = new Blob([JSON.stringify(latest.current, null, 2)], { type: 'application/json' });
-  const href = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = href;
-  anchor.download = `학교시험-${new Date().toISOString().slice(0, 10)}.json`;
-  anchor.click();
-  URL.revokeObjectURL(href);
-}
-
-async function importData(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  try {
-    const normalized = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
-    commit(normalized);
-    setSelectedRoundId(normalized.rounds[0]?.id || '');
-  } catch {
-    alert('학교 시험 JSON 파일을 읽지 못했습니다.');
+  function commit(next: SchoolExamData): void {
+    latest.current = normalizeSchoolExamData(next);
+    onUpdate(latest.current);
   }
-  (event.target as HTMLInputElement).value = '';
-}
 
-async function mergeData(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  try {
-    const incoming = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
-    if (!incoming.rounds.length && !incoming.memoryCards.length && !incoming.scopes.length && !incoming.questionSets?.length) {
-      throw new Error('empty school data');
+  function scopeFor(round: Round) {
+    return latest.current.scopes.find((scope) => scope.id === round.id);
+  }
+
+  function removeQuestionSet(id: string): void {
+    if (!confirm('이 학교 시험지의 문제 목록을 삭제할까요? 원래 기출문제와 학습 기록은 유지됩니다.')) return;
+    commit({ ...latest.current, questionSets: latest.current.questionSets?.filter((set) => set.id !== id) });
+  }
+
+  async function copyPrompt(prompt: string, kind: 'photo' | 'patch'): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(prompt);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = prompt;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      textarea.remove();
     }
-    const merged = mergeSchoolExamData(latest.current, incoming);
-    commit(merged);
-    setSelectedRoundId(incoming.rounds[0]?.id || selectedRoundId);
-  } catch {
-    alert('학교 시험 정리본을 읽지 못했습니다. JSON 파일인지 확인해 주세요.');
+    setCopiedPrompt(kind);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopiedPrompt(''), 1800);
   }
-  (event.target as HTMLInputElement).value = '';
-}
+
+  function addScopeAndRound(): void {
+    const cleanSubject = subject.trim();
+    if (!cleanSubject) return;
+    const id = uid('school-round');
+    const round: Round = {
+      id,
+      qualificationKey: 'school-exams',
+      qualification: '학교 중간·기말고사',
+      shortQualification: '학교 시험',
+      year: year,
+      semester: semester,
+      examKind: examKind,
+      textbook: textbook.trim() || undefined,
+      session: `${semester}학기 ${kindLabel[examKind]}`,
+      title: `${year}년 ${semester}학기 ${cleanSubject} ${kindLabel[examKind]}`,
+      subjects: [cleanSubject],
+      questions: [],
+      kind: 'school-exam',
+    };
+    commit({
+      ...latest.current,
+      rounds: [round, ...latest.current.rounds],
+      scopes: [
+        {
+          id,
+          subject: cleanSubject,
+          year: year,
+          semester: semester,
+          examKind: examKind,
+          textbook: textbook.trim() || undefined,
+          pages: pages.trim() || undefined,
+          note: note.trim() || undefined,
+        },
+        ...latest.current.scopes,
+      ],
+    });
+    setSelectedRoundId(id);
+    setNote('');
+  }
+
+  function addQuestion(): void {
+    const round = selectedRound;
+    const cleanChoices = choices.map((choice) => choice.trim());
+    if (!round || !questionText.trim() || cleanChoices.some((choice) => !choice)) return;
+    const updated: Round = {
+      ...round,
+      subjects: round.subjects.length ? round.subjects : [subject.trim() || '학교 과목'],
+      questions: [
+        ...round.questions,
+        {
+          number: round.questions.length + 1,
+          text: questionText.trim(),
+          choices: cleanChoices.map((text) => ({ text })),
+          answer: answer,
+          explanation: explanation.trim() || undefined,
+          sourcePage: questionPage.trim() || undefined,
+          teacherHint: teacherHint.trim() || undefined,
+          source: 'school-user',
+          _subject: round.subjects[0] || subject.trim() || '학교 과목',
+        },
+      ],
+    };
+    commit({
+      ...latest.current,
+      rounds: latest.current.rounds.map((item) => (item.id === round.id ? updated : item)),
+    });
+    setQuestionText('');
+    setChoices(['', '', '', '']);
+    setExplanation('');
+    setQuestionPage('');
+    setTeacherHint('');
+    setAnswer(1);
+  }
+
+  function addMemoryCard(): void {
+    if (!memoryPrompt.trim() || !memoryAnswer.trim()) return;
+    const card: SchoolMemoryCard = {
+      id: uid('school-memory'),
+      subject: selectedRound?.subjects[0] || subject.trim() || '학교 과목',
+      prompt: memoryPrompt.trim(),
+      answer: memoryAnswer.trim(),
+      sourcePage: memoryPage.trim() || undefined,
+      teacherHint: memoryHint.trim() || undefined,
+      important: Boolean(memoryHint.trim()),
+      reviewCount: 0,
+      knownCount: 0,
+    };
+    commit({ ...latest.current, memoryCards: [card, ...latest.current.memoryCards] });
+    setMemoryPrompt('');
+    setMemoryAnswer('');
+    setMemoryPage('');
+    setMemoryHint('');
+  }
+
+  async function reviewCard(card: SchoolMemoryCard, known: boolean): Promise<void> {
+    const { Rating, createEmptyCard, fsrs, generatorParameters } = await import('ts-fsrs');
+    const current = latest.current.memoryCards.find((item) => item.id === card.id);
+    if (!current) return;
+    card = current;
+    const now = new Date();
+    const stored: CardInput = card.fsrs
+      ? {
+          ...card.fsrs,
+          due: new Date(card.fsrs.due),
+          last_review: card.fsrs.last_review ? new Date(card.fsrs.last_review) : undefined,
+        }
+      : createEmptyCard(now);
+    const scheduled = fsrs(generatorParameters({ maximum_interval: 365 })).next(
+      stored,
+      now,
+      known ? Rating.Good : Rating.Again
+    ).card;
+    const serializedFsrs: NonNullable<SchoolMemoryCard['fsrs']> = {
+      ...scheduled,
+      due: scheduled.due.toISOString(),
+      last_review: scheduled.last_review?.toISOString(),
+    };
+    commit({
+      ...latest.current,
+      memoryCards: latest.current.memoryCards.map((item) =>
+        item.id === card.id
+          ? {
+              ...item,
+              reviewCount: (item.reviewCount || 0) + 1,
+              knownCount: (item.knownCount || 0) + (known ? 1 : 0),
+              lastReviewedAt: Date.now(),
+              nextReviewAt: scheduled.due.getTime(),
+              fsrs: serializedFsrs,
+            }
+          : item
+      ),
+    });
+    setMemoryOpenId('');
+  }
+
+  function removeRound(round: Round): void {
+    if (!confirm(`'${round.title}' 시험지를 삭제할까요?`)) return;
+    commit({
+      ...latest.current,
+      rounds: latest.current.rounds.filter((item) => item.id !== round.id),
+      scopes: latest.current.scopes.filter((scope) => scope.id !== round.id),
+    });
+    setSelectedRoundId(latest.current.rounds.find((item) => item.id !== round.id)?.id || '');
+  }
+
+  function removeMemoryCard(card: SchoolMemoryCard): void {
+    if (!confirm('이 주관식 암기카드를 삭제할까요?')) return;
+    commit({
+      ...latest.current,
+      memoryCards: latest.current.memoryCards.filter((item) => item.id !== card.id),
+    });
+  }
+
+  function exportData(): void {
+    const blob = new Blob([JSON.stringify(latest.current, null, 2)], { type: 'application/json' });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.download = `학교시험-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(href);
+  }
+
+  async function importData(event: Event): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const normalized = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
+      commit(normalized);
+      setSelectedRoundId(normalized.rounds[0]?.id || '');
+    } catch {
+      alert('학교 시험 JSON 파일을 읽지 못했습니다.');
+    }
+    (event.target as HTMLInputElement).value = '';
+  }
+
+  async function mergeData(event: Event): Promise<void> {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const incoming = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
+      if (
+        !incoming.rounds.length &&
+        !incoming.memoryCards.length &&
+        !incoming.scopes.length &&
+        !incoming.questionSets?.length
+      ) {
+        throw new Error('empty school data');
+      }
+      const merged = mergeSchoolExamData(latest.current, incoming);
+      commit(merged);
+      setSelectedRoundId(incoming.rounds[0]?.id || selectedRoundId);
+    } catch {
+      alert('학교 시험 정리본을 읽지 못했습니다. JSON 파일인지 확인해 주세요.');
+    }
+    (event.target as HTMLInputElement).value = '';
+  }
   return (
-    <div style={{display:"contents"}} data-react-view="school-exams">
+    <div style={{ display: 'contents' }} data-react-view="school-exams">
       <section className="school-hero">
         <div>
           <span>SCHOOL EXAM LAB</span>
@@ -319,7 +374,13 @@ async function mergeData(event: Event): Promise<void> {
         </div>
       </section>
       {sourcePrepOpen ? (
-        <OptionalTool title="사진·PDF 자르기"><SchoolSourcePrep onClose={() => {setSourcePrepOpen(false);}}/></OptionalTool>
+        <OptionalTool title="사진·PDF 자르기">
+          <SchoolSourcePrep
+            onClose={() => {
+              setSourcePrepOpen(false);
+            }}
+          />
+        </OptionalTool>
       ) : null}
       <section aria-label="사진 문제 등록 순서" className="school-photo-workflow">
         <strong>사진으로 준비하는 순서</strong>
@@ -549,8 +610,8 @@ async function mergeData(event: Event): Promise<void> {
                 <input
                   value={choices[index]}
                   onChange={(event) => {
-                    const value=event.currentTarget.value;
-                    setChoices(previous=>previous.map((choice,i)=>i===index?value:choice));
+                    const value = event.currentTarget.value;
+                    setChoices((previous) => previous.map((choice, i) => (i === index ? value : choice)));
                   }}
                   placeholder={`${index + 1}번 보기`}
                 />

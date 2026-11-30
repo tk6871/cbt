@@ -1,10 +1,11 @@
 import type { AdminAccountsModel } from '../adminController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 export function renderAdminAccounts(m: AdminAccountsModel) {
   const {
     accountError,
     accountLoading,
-    accountSearch, accountPagination,
+    accountSearch,
+    accountPagination,
     adminAccess,
     canManageMembers,
     copyCredentials,
@@ -215,9 +216,27 @@ export function renderAdminAccounts(m: AdminAccountsModel) {
         </div>
         <nav className="admin-result-pagination" aria-label="회원 목록 페이지">
           <span>검색 결과 {displayedSyncAccounts.length.toLocaleString()}명</span>
-          <button type="button" disabled={accountPagination.page<=1} onClick={()=>{m.accountPage=accountPagination.page-1;}}>이전</button>
-          <span>{accountPagination.page} / {accountPagination.pageCount}</span>
-          <button type="button" disabled={accountPagination.page>=accountPagination.pageCount} onClick={()=>{m.accountPage=accountPagination.page+1;}}>다음</button>
+          <button
+            type="button"
+            disabled={accountPagination.page <= 1}
+            onClick={() => {
+              m.accountPage = accountPagination.page - 1;
+            }}
+          >
+            이전
+          </button>
+          <span>
+            {accountPagination.page} / {accountPagination.pageCount}
+          </span>
+          <button
+            type="button"
+            disabled={accountPagination.page >= accountPagination.pageCount}
+            onClick={() => {
+              m.accountPage = accountPagination.page + 1;
+            }}
+          >
+            다음
+          </button>
         </nav>
       </section>
     </>

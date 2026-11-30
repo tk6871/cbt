@@ -1,13 +1,26 @@
-import type {ReactNode} from 'react';
+import type { ReactNode } from 'react';
 import type { AdminHeaderModel } from '../adminController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 export function renderAdminHeader(m: AdminHeaderModel) {
-  const {activeNow, canViewAnalytics, canManageIssues, activeSection, days, dataLoading, loadData, logout, realtimeStatus, realtimeLabel, session} = m;
-  const periodApplies = ['overview','results','qualifications','daily-report'].includes(activeSection);
+  const {
+    activeNow,
+    canViewAnalytics,
+    canManageIssues,
+    activeSection,
+    days,
+    dataLoading,
+    loadData,
+    logout,
+    realtimeStatus,
+    realtimeLabel,
+    session,
+  } = m;
+  const periodApplies = ['overview', 'results', 'qualifications', 'daily-report'].includes(activeSection);
   if (!session) return null;
   return (
     <>
-      <header className="admin-header"><i className="window-lights" aria-hidden="true"/>
+      <header className="admin-header">
+        <i className="window-lights" aria-hidden="true" />
         <div className="admin-brand">
           <span>CBT</span>
           <div>
@@ -16,35 +29,41 @@ export function renderAdminHeader(m: AdminHeaderModel) {
           </div>
         </div>
         <div className="admin-header-actions">
-          {(canViewAnalytics || canManageIssues) && <div className={normalizeClass(['live-status', `is-${realtimeStatus}`])}>
-            <i />
-            <div>
-              <strong>{realtimeLabel}</strong>
-              {canViewAnalytics && <small>현재 {activeNow}명</small>}
+          {(canViewAnalytics || canManageIssues) && (
+            <div className={normalizeClass(['live-status', `is-${realtimeStatus}`])}>
+              <i />
+              <div>
+                <strong>{realtimeLabel}</strong>
+                {canViewAnalytics && <small>현재 {activeNow}명</small>}
+              </div>
             </div>
-          </div>}
-          {periodApplies && canViewAnalytics && <label>
-            조회 기간
-            <select
-              value={days}
-              onChange={(event) => {
-                m.days = Number(event.currentTarget.value);
+          )}
+          {periodApplies && canViewAnalytics && (
+            <label>
+              조회 기간
+              <select
+                value={days}
+                onChange={(event) => {
+                  m.days = Number(event.currentTarget.value);
+                  loadData();
+                }}
+              >
+                <option value={7}>7일</option>
+                <option value={30}>30일</option>
+                <option value={90}>90일</option>
+              </select>
+            </label>
+          )}
+          {!['accounts', 'member-followups', 'banks'].includes(activeSection) && (
+            <button
+              onClick={() => {
                 loadData();
               }}
+              disabled={dataLoading}
             >
-              <option value={7}>7일</option>
-              <option value={30}>30일</option>
-              <option value={90}>90일</option>
-            </select>
-          </label>}
-          {!['accounts','member-followups','banks'].includes(activeSection) && <button
-            onClick={() => {
-              loadData();
-            }}
-            disabled={dataLoading}
-          >
-            {dataLoading ? '불러오는 중' : '새로고침'}
-          </button>}
+              {dataLoading ? '불러오는 중' : '새로고침'}
+            </button>
+          )}
           <button onClick={logout} className="logout-button">
             로그아웃
           </button>
@@ -55,16 +74,38 @@ export function renderAdminHeader(m: AdminHeaderModel) {
 }
 
 export function renderAdminPageHeading(m: AdminHeaderModel, desk: ReactNode) {
-  const {session, allowedPages, activeSection, isSuperAdmin, dataError, lastLoadedAt, formatDate, loadedDays, dataLoading,
-    canViewAnalytics, canManageIssues, activeNow, activeToday, answeredTotal, completedResultCount, interruptedResultCount,
-    averageScore, results, openIssueCount, openSection} = m;
-  const page = allowedPages.find(item => item.id === activeSection);
+  const {
+    session,
+    allowedPages,
+    activeSection,
+    isSuperAdmin,
+    dataError,
+    lastLoadedAt,
+    formatDate,
+    loadedDays,
+    dataLoading,
+    canViewAnalytics,
+    canManageIssues,
+    activeNow,
+    activeToday,
+    answeredTotal,
+    completedResultCount,
+    interruptedResultCount,
+    averageScore,
+    results,
+    openIssueCount,
+    openSection,
+  } = m;
+  const page = allowedPages.find((item) => item.id === activeSection);
   if (!page || !session) return null;
-  return <>
+  return (
+    <>
       <section className="admin-intro">
         <div className="admin-intro-copy">
           <span className="admin-kicker">{page.group}</span>
-          <h1 id="admin-page-title" tabIndex={-1}>{page.title}</h1>
+          <h1 id="admin-page-title" tabIndex={-1}>
+            {page.title}
+          </h1>
         </div>
         <div className="admin-account">
           <span>{isSuperAdmin ? '슈퍼 관리자' : '권한 관리자'}</span>
@@ -78,14 +119,24 @@ export function renderAdminPageHeading(m: AdminHeaderModel, desk: ReactNode) {
           {dataError}
         </p>
       ) : null}
-      {(activeSection !== 'overview' || canViewAnalytics) && !['accounts','member-followups','banks'].includes(activeSection) && <p role="status" className="admin-data-scope">
-        {lastLoadedAt
-          ? `마지막 조회 ${formatDate(lastLoadedAt)}`
-          : dataLoading
-            ? '운영 기록을 불러오는 중입니다.'
-            : '아직 조회된 운영 기록이 없습니다.'}
-        <span>{canViewAnalytics && ['overview','results','qualifications','daily-report'].includes(activeSection) ? `최근 ${loadedDays}일 · 최대 학습 결과 1,000건` : activeSection === 'visitors' ? '최근 접속 브라우저 최대 300개' : '최근 문제 제보 최대 1,000건'}</span>
-      </p>}
+      {(activeSection !== 'overview' || canViewAnalytics) &&
+        !['accounts', 'member-followups', 'banks'].includes(activeSection) && (
+          <p role="status" className="admin-data-scope">
+            {lastLoadedAt
+              ? `마지막 조회 ${formatDate(lastLoadedAt)}`
+              : dataLoading
+                ? '운영 기록을 불러오는 중입니다.'
+                : '아직 조회된 운영 기록이 없습니다.'}
+            <span>
+              {canViewAnalytics &&
+              ['overview', 'results', 'qualifications', 'daily-report'].includes(activeSection)
+                ? `최근 ${loadedDays}일 · 최대 학습 결과 1,000건`
+                : activeSection === 'visitors'
+                  ? '최근 접속 브라우저 최대 300개'
+                  : '최근 문제 제보 최대 1,000건'}
+            </span>
+          </p>
+        )}
       {canViewAnalytics && activeSection === 'overview' ? (
         <section aria-label="핵심 운영 지표" className="admin-stats">
           <button
@@ -170,5 +221,6 @@ export function renderAdminPageHeading(m: AdminHeaderModel, desk: ReactNode) {
           ) : null}
         </section>
       ) : null}
-    </>;
+    </>
+  );
 }

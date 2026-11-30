@@ -48,13 +48,18 @@ test('필답형 답안 도우미와 부분점수표를 사용할 수 있다', as
   await expect(page.locator('.practical-answer-input textarea').first()).not.toHaveValue('');
   // Center the next control after the answer panel grows; tablet sticky bars
   // otherwise race Playwright's automatic edge scrolling.
-  await page.getByRole('button', { name: '단계별 힌트' }).first().evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page
+    .getByRole('button', { name: '단계별 힌트' })
+    .first()
+    .evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.getByRole('button', { name: '단계별 힌트' }).first().click();
   await page.getByRole('button', { name: '힌트 한 단계 열기' }).first().click();
   await expect(page.getByText('1단계 힌트').first()).toBeVisible();
   await page.getByRole('button', { name: '답안 확인', exact: true }).click();
   await page.getByRole('button', { name: '부분점수 채점' }).first().click();
   await expect(page.getByText(/예상 부분점수/).first()).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 });

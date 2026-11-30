@@ -1,7 +1,14 @@
 import '../../cbt/textbookContents.css';
 import { useEffect, useMemo, useState } from 'react';
 import type { QuestionItem } from '../../cbt/types';
-import { textbookEntries, textbookWorkedExamples, textbookStudyId, type TextbookEntry, type TextbookExample, type TextbookKey } from '../../cbt/textbookPages';
+import {
+  textbookEntries,
+  textbookWorkedExamples,
+  textbookStudyId,
+  type TextbookEntry,
+  type TextbookExample,
+  type TextbookKey,
+} from '../../cbt/textbookPages';
 import {
   bookContents,
   contentsRows,
@@ -43,24 +50,31 @@ function Branch({ node, counts, selected, select }: BranchProps) {
   const note = node.note && <p className="contents-note">{node.note}</p>;
   if (node.children?.length)
     return (
-      <details className="contents-branch" onToggle={event => { if (event.currentTarget.open) setHasOpened(true); }}>
+      <details
+        className="contents-branch"
+        onToggle={(event) => {
+          if (event.currentTarget.open) setHasOpened(true);
+        }}
+      >
         <summary>
           <span>{node.title}</span>
           <small>
             {count.ready}문제 연결{suffix}
           </small>
         </summary>
-        {hasOpened && <div className="contents-branch-body">
-          {note}
-          {node.from && (
-            <button type="button" aria-pressed={selected === node.id} onClick={() => select(node.id)}>
-              {node.title} · 연결 문제 모아 보기
-            </button>
-          )}
-          {node.children.map((child) => (
-            <Branch key={child.id} node={child} counts={counts} selected={selected} select={select} />
-          ))}
-        </div>}
+        {hasOpened && (
+          <div className="contents-branch-body">
+            {note}
+            {node.from && (
+              <button type="button" aria-pressed={selected === node.id} onClick={() => select(node.id)}>
+                {node.title} · 연결 문제 모아 보기
+              </button>
+            )}
+            {node.children.map((child) => (
+              <Branch key={child.id} node={child} counts={counts} selected={selected} select={select} />
+            ))}
+          </div>
+        )}
       </details>
     );
   const status = count.ready
@@ -98,7 +112,14 @@ function Branch({ node, counts, selected, select }: BranchProps) {
   );
 }
 
-export function ContentsTree({ book, items, entries = textbookEntries, examples = textbookWorkedExamples, selected, onSelect }: Props) {
+export function ContentsTree({
+  book,
+  items,
+  entries = textbookEntries,
+  examples = textbookWorkedExamples,
+  selected,
+  onSelect,
+}: Props) {
   const [query, setQuery] = useState(''),
     [debounced, setDebounced] = useState(''),
     [limit, setLimit] = useState(20);
@@ -123,14 +144,14 @@ export function ContentsTree({ book, items, entries = textbookEntries, examples 
     let active = true;
     setLoading(true);
     setError(false);
-    import('../../../data/energy-textbook-search.json',{with:{type:'json'}})
+    import('../../../data/energy-textbook-search.json', { with: { type: 'json' } })
       .then(
         (data) => {
           if (active) setOcr(data.default.texts);
         },
         () => {
           if (active) setError(true);
-        },
+        }
       )
       .finally(() => {
         if (active) setLoading(false);
@@ -139,7 +160,7 @@ export function ContentsTree({ book, items, entries = textbookEntries, examples 
       active = false;
     };
   }, [needsIndex, attempt]);
-  const rows = useMemo(() => contentsRows(bookContents[book], entries), [book,entries]);
+  const rows = useMemo(() => contentsRows(bookContents[book], entries), [book, entries]);
   const itemMap = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const counts = useMemo(
     () =>
@@ -150,12 +171,14 @@ export function ContentsTree({ book, items, entries = textbookEntries, examples 
             ready: new Set(row.entries.filter((e) => itemMap.has(textbookStudyId(e))).map((e) => e.sourceId))
               .size,
             direct: row.entries.filter((e) => e.directSourceId).length,
-            pending: row.entries.filter((e) => !e.directSourceId && !e.workedExampleId && !itemMap.has(textbookStudyId(e))).length,
-            examples: contentsExamples(row.node,examples).length,
+            pending: row.entries.filter(
+              (e) => !e.directSourceId && !e.workedExampleId && !itemMap.has(textbookStudyId(e))
+            ).length,
+            examples: contentsExamples(row.node, examples).length,
           },
-        ]),
+        ])
       ),
-    [rows, itemMap, examples],
+    [rows, itemMap, examples]
   );
   const results = useMemo(() => {
     if (!debounced) return [];
@@ -244,14 +267,19 @@ export function ContentsTree({ book, items, entries = textbookEntries, examples 
               ))}
             </ul>
           ) : (
-            !loading && (
-              exam ? <div className="contents-results">
+            !loading &&
+            (exam ? (
+              <div className="contents-results">
                 <p>{debounced}에 해당하는 회차는 이 교재에 없습니다.</p>
-                {searchContents(rows, exam.year+'년').map(row =>
-                  <button type="button" key={row.node.id} onClick={() => select(row.node.id)}>{row.node.title}</button>
-                )}
-              </div> : <p>일치하는 목차를 찾지 못했습니다. 단어를 줄여 보세요. 예: ‘급속동결’ 또는 ‘압축기’.</p>
-            )
+                {searchContents(rows, exam.year + '년').map((row) => (
+                  <button type="button" key={row.node.id} onClick={() => select(row.node.id)}>
+                    {row.node.title}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p>일치하는 목차를 찾지 못했습니다. 단어를 줄여 보세요. 예: ‘급속동결’ 또는 ‘압축기’.</p>
+            ))
           )}
           {results.length > limit && (
             <button type="button" onClick={() => setLimit((v) => v + 20)}>

@@ -15,7 +15,7 @@ class AnalyticsQueue extends Dexie {
   constructor() {
     super('industrial-cbt-analytics');
     this.version(1).stores({
-      queue: 'id, type, createdAt'
+      queue: 'id, type, createdAt',
     });
   }
 }
@@ -73,7 +73,8 @@ function browserName(): string {
 }
 
 function appVersion(): string {
-  const changelog = (window as Window & { CBT_CHANGELOG?: { versions?: { industrial?: string } } }).CBT_CHANGELOG;
+  const changelog = (window as Window & { CBT_CHANGELOG?: { versions?: { industrial?: string } } })
+    .CBT_CHANGELOG;
   return changelog?.versions?.industrial || '';
 }
 
@@ -85,14 +86,17 @@ function commonPayload(): Record<string, unknown> {
     path: location.pathname,
     pageTitle: document.title.slice(0, 180),
     referrerHost: (() => {
-      try { return document.referrer ? new URL(document.referrer).host : ''; }
-      catch { return ''; }
+      try {
+        return document.referrer ? new URL(document.referrer).host : '';
+      } catch {
+        return '';
+      }
     })(),
     deviceType: deviceType(),
     browser: browserName(),
     screenWidth: Math.round(innerWidth),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-    appVersion: appVersion()
+    appVersion: appVersion(),
   };
 }
 
@@ -102,7 +106,7 @@ async function enqueue(type: AnalyticsEventType, payload: Record<string, unknown
     id: randomId(),
     type,
     createdAt: Date.now(),
-    payload: { ...commonPayload(), ...payload }
+    payload: { ...commonPayload(), ...payload },
   });
   const queued = await db.queue.count();
   if (type === 'result' || queued >= BATCH_LIMIT) void flush();
@@ -120,12 +124,12 @@ async function flush(): Promise<void> {
       headers: {
         'Content-Type': 'application/json',
         apikey: config.supabaseAnonKey,
-        Authorization: `Bearer ${config.supabaseAnonKey}`
+        Authorization: `Bearer ${config.supabaseAnonKey}`,
       },
       body: JSON.stringify({
-        events: batch.map(({ type, payload }) => ({ type, payload }))
+        events: batch.map(({ type, payload }) => ({ type, payload })),
       }),
-      keepalive: true
+      keepalive: true,
     });
     if (!response.ok) return;
     await db.queue.bulkDelete(batch.map((item) => item.id));
@@ -165,7 +169,7 @@ window.CBTAnalytics = {
   },
   revokeConsent() {
     // Kept for backwards-compatible settings UI. Tracking is controlled by cloud-config.js.
-  }
+  },
 };
 
 if (enabled) {
@@ -178,10 +182,12 @@ if (enabled) {
     }
   });
   setInterval(() => {
-    if (document.visibilityState === 'visible' && navigator.onLine) void enqueue('heartbeat', { view: currentView });
+    if (document.visibilityState === 'visible' && navigator.onLine)
+      void enqueue('heartbeat', { view: currentView });
   }, HEARTBEAT_INTERVAL);
   setInterval(() => void flush(), HEARTBEAT_INTERVAL);
   window.addEventListener('pagehide', () => void flush());
-  if (document.visibilityState === 'visible' && navigator.onLine) void enqueue('heartbeat', { view: currentView });
+  if (document.visibilityState === 'visible' && navigator.onLine)
+    void enqueue('heartbeat', { view: currentView });
   window.setTimeout(() => void flush(), 1_500);
 }

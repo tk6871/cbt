@@ -24,16 +24,20 @@
     }
   }
   window.addEventListener('error', resourceError, true);
-  document.addEventListener('DOMContentLoaded', async () => {
-    window.removeEventListener('error', resourceError, true);
-    if (missingBank) return;
-    try {
-      await import(new URL(panel.dataset.entry, document.baseURI).href);
-    } catch (error) {
-      console.error('CBT 시작 파일을 불러오지 못했습니다.', error);
-      failed();
-    } finally {
-      clearTimeout(slow);
-    }
-  }, { once: true });
+  document.addEventListener(
+    'DOMContentLoaded',
+    async () => {
+      window.removeEventListener('error', resourceError, true);
+      if (missingBank) return;
+      try {
+        await import(new URL(panel.dataset.entry, document.baseURI).href);
+      } catch (error) {
+        console.error('CBT 시작 파일을 불러오지 못했습니다.', error);
+        failed();
+      } finally {
+        clearTimeout(slow);
+      }
+    },
+    { once: true }
+  );
 })();

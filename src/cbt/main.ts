@@ -1,9 +1,9 @@
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import {createElement} from 'react';
-import {createRoot} from 'react-dom/client';
-import {StudyApp} from './StudyApp';
-import {browserCatalogs} from './catalog';
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { StudyApp } from './StudyApp';
+import { browserCatalogs } from './catalog';
 import 'open-props/easings.min.css';
 import 'open-props/durations.min.css';
 import 'driver.js/dist/driver.css';
@@ -33,7 +33,8 @@ function showRuntimeRecovery(error: unknown): void {
   const panel = document.createElement('aside');
   panel.id = 'cbt-runtime-recovery';
   panel.setAttribute('role', 'alert');
-  panel.innerHTML = '<strong>선택 기능을 불러오는 중 문제가 생겼습니다.</strong><span>학습 기록은 그대로입니다. UI 안전모드로 다시 열어 주세요.</span><a href="?safe=1">안전모드로 열기</a>';
+  panel.innerHTML =
+    '<strong>선택 기능을 불러오는 중 문제가 생겼습니다.</strong><span>학습 기록은 그대로입니다. UI 안전모드로 다시 열어 주세요.</span><a href="?safe=1">안전모드로 열기</a>';
   document.body.append(panel);
   console.error('CBT 화면 오류를 안전하게 격리했습니다.', error);
 }
@@ -43,7 +44,8 @@ function updateNativeFormFactor(): void {
   const shortestSide = Math.min(window.innerWidth, window.innerHeight);
   document.documentElement.dataset.nativeApp = 'true';
   document.documentElement.dataset.nativeFormFactor = shortestSide >= 600 ? 'tablet' : 'phone';
-  document.documentElement.dataset.nativeOrientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+  document.documentElement.dataset.nativeOrientation =
+    window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
 }
 
 if (nativeApp) {
@@ -51,18 +53,24 @@ if (nativeApp) {
   window.addEventListener('resize', updateNativeFormFactor, { passive: true });
   void StatusBar.setOverlaysWebView({ overlay: true });
   void StatusBar.setStyle({ style: Style.Light });
-  void import('./nativeEnhancements').then(({ initializeNativeEnhancements }) => initializeNativeEnhancements());
+  void import('./nativeEnhancements').then(({ initializeNativeEnhancements }) =>
+    initializeNativeEnhancements()
+  );
 }
 
 if (nativeApp && document.documentElement.dataset.bundledAssets === 'true') {
-  const {openBundledStudyStorage} = await import('./storage');
-  await openBundledStudyStorage().catch(error => { showRuntimeRecovery(error); throw error; });
+  const { openBundledStudyStorage } = await import('./storage');
+  await openBundledStudyStorage().catch((error) => {
+    showRuntimeRecovery(error);
+    throw error;
+  });
 }
 
 const initialCatalogs = await browserCatalogs();
-window.addEventListener('unhandledrejection', event => showRuntimeRecovery(event.reason));
-createRoot(document.getElementById('next-app')!, {onUncaughtError:showRuntimeRecovery})
-  .render(createElement(StudyApp,{initialCatalogs}));
+window.addEventListener('unhandledrejection', (event) => showRuntimeRecovery(event.reason));
+createRoot(document.getElementById('next-app')!, { onUncaughtError: showRuntimeRecovery }).render(
+  createElement(StudyApp, { initialCatalogs })
+);
 
 if (!nativeApp && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   void import('./pwa').catch((error) => {

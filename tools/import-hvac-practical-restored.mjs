@@ -46,13 +46,18 @@ const outputRows = sourceRows.map((row) => {
   if (!Number.isInteger(Number(row.year)) || Number(row.year) < 2018 || Number(row.year) > 2026) {
     throw new Error(`${row.id}: 잘못된 연도 ${row.year}`);
   }
-  if (!/^\d+[AB]?$/i.test(String(row.session || ''))) throw new Error(`${row.id}: 잘못된 회차 ${row.session}`);
+  if (!/^\d+[AB]?$/i.test(String(row.session || '')))
+    throw new Error(`${row.id}: 잘못된 회차 ${row.session}`);
   if (!Number.isInteger(Number(row.number)) || Number(row.number) < 1 || Number(row.number) > 12) {
     throw new Error(`${row.id}: 잘못된 문제 번호 ${row.number}`);
   }
   if (!categories.has(row.category)) throw new Error(`${row.id}: 잘못된 분야 ${row.category}`);
   if (!difficulties.has(row.difficulty)) throw new Error(`${row.id}: 잘못된 난이도 ${row.difficulty}`);
-  const keyPoints = [...new Set((row.keyPoints || []).map((point) => String(point).replace(/\s+/g, ' ').trim()).filter(Boolean))];
+  const keyPoints = [
+    ...new Set(
+      (row.keyPoints || []).map((point) => String(point).replace(/\s+/g, ' ').trim()).filter(Boolean)
+    ),
+  ];
   if (!keyPoints.length) throw new Error(`${row.id}: 채점 핵심어가 비어 있습니다.`);
   const images = copyImages(row.sourceImages || row.images, row, 'question');
   const answerImages = copyImages(row.answerImages, row, 'answer');
@@ -77,4 +82,6 @@ const outputRows = sourceRows.map((row) => {
 if (outputRows.length !== 312) throw new Error(`복원문제는 312문항이어야 합니다: ${outputRows.length}`);
 const outputPath = path.join(root, 'data/hvac-practical-restored.json');
 fs.writeFileSync(outputPath, `${JSON.stringify(outputRows, null, 2)}\n`);
-console.log(JSON.stringify({ questions: outputRows.length, outputPath, imageDirectory: outputAssets }, null, 2));
+console.log(
+  JSON.stringify({ questions: outputRows.length, outputPath, imageDirectory: outputAssets }, null, 2)
+);

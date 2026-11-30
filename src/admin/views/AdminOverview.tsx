@@ -80,7 +80,9 @@ export function renderAdminOverview(m: AdminOverviewModel) {
             </div>
           )}
         </section>
-        <OptionalTool title="관리자 통계 그래프"><AdminOverviewCharts results={results} visits={visits}/></OptionalTool>
+        <OptionalTool title="관리자 통계 그래프">
+          <AdminOverviewCharts results={results} visits={visits} />
+        </OptionalTool>
         <div className="admin-overview-grid">
           {canManageIssues ? (
             <article className="admin-panel admin-compact-panel">

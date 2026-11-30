@@ -4,7 +4,9 @@ import vm from 'node:vm';
 
 const root = process.cwd();
 const context = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'data/hvac.js'), 'utf8'), context, { filename: 'data/hvac.js' });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'data/hvac.js'), 'utf8'), context, {
+  filename: 'data/hvac.js',
+});
 
 const catalog = context.window.CBT_DATA_HVAC;
 const comcbtRoot = path.join(root, 'assets/hvac/assets/comcbt');
@@ -38,13 +40,19 @@ function choiceHasImage(choice) {
 }
 
 function clean(value) {
-  return String(value || '').replace(/<[^>]+>/g, ' ').replace(/&(?:nbsp|#160);/gi, ' ').replace(/\s+/g, ' ').trim();
+  return String(value || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:nbsp|#160);/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function preferredImage(candidates) {
-  return candidates.find((candidate) => candidate.extension === 'png')
-    || candidates.find((candidate) => candidate.extension === 'webp')
-    || candidates[0];
+  return (
+    candidates.find((candidate) => candidate.extension === 'png') ||
+    candidates.find((candidate) => candidate.extension === 'webp') ||
+    candidates[0]
+  );
 }
 
 const missingAnswerImageLinks = [];
@@ -62,7 +70,9 @@ const reviewedDiagramReferenceChoices = new Set([
 let questionCount = 0;
 
 for (const round of catalog.rounds || []) {
-  const date = String(round.date || round.sortKey || '').replace(/\D/g, '').slice(0, 8);
+  const date = String(round.date || round.sortKey || '')
+    .replace(/\D/g, '')
+    .slice(0, 8);
   for (const question of round.questions || []) {
     questionCount += 1;
     const location = `${round.id}/${question.number}`;
@@ -72,21 +82,35 @@ for (const round of catalog.rounds || []) {
     const choiceText = (question.choices || []).map((choice) => clean(choice.text || choice.html));
     const unreadableChoices = (question.choices || []).filter((choice, index) => {
       const value = choiceText[index];
-      return !choiceHasImage(choice)
-        && (!value || new RegExp(`^(?:[①②③④]|${index + 1}(?:번)?)$`).test(value));
+      return (
+        !choiceHasImage(choice) && (!value || new RegExp(`^(?:[①②③④]|${index + 1}(?:번)?)$`).test(value))
+      );
     });
-    if (/원문\s*인식\s*확인\s*필요/i.test(text)
-      || unreadableChoices.length >= 3) {
-      unreadableSourceQuestions.push({ location, text, choices: choiceText, sourceImage: question.sourceImage || null });
+    if (/원문\s*인식\s*확인\s*필요/i.test(text) || unreadableChoices.length >= 3) {
+      unreadableSourceQuestions.push({
+        location,
+        text,
+        choices: choiceText,
+        sourceImage: question.sourceImage || null,
+      });
     }
-    if (Number(round.year) <= 2020
-      && /그림|선도|도시기호|기호|부착위치|설치위치|회로|배선도|관계도|신호\s*흐름/i.test(text)
-      && unreadableChoices.length >= 3) {
-      visualChoiceCandidates.push({ location, text, choices: choiceText, sourceImages: question.images || [] });
+    if (
+      Number(round.year) <= 2020 &&
+      /그림|선도|도시기호|기호|부착위치|설치위치|회로|배선도|관계도|신호\s*흐름/i.test(text) &&
+      unreadableChoices.length >= 3
+    ) {
+      visualChoiceCandidates.push({
+        location,
+        text,
+        choices: choiceText,
+        sourceImages: question.images || [],
+      });
     }
     const explanation = clean(question.explanation || question.explanationHtml);
-    if (/문제(?:의|와)?\s*(?:본문|보기|조건).{0,30}(?:확인|보라|읽)/i.test(explanation)
-      && explanation.length < 180) {
+    if (
+      /문제(?:의|와)?\s*(?:본문|보기|조건).{0,30}(?:확인|보라|읽)/i.test(explanation) &&
+      explanation.length < 180
+    ) {
       genericExplanationCandidates.push({ location, explanation });
     }
     (question.choices || []).forEach((choice, index) => {
@@ -118,17 +142,24 @@ for (const candidate of visualChoiceCandidates) {
   if (!current) continue;
   const target = signature(current.question.text || current.question.html);
   candidate.duplicateSources = allQuestions
-    .filter((row) => row.location !== candidate.location && signature(row.question.text || row.question.html) === target)
+    .filter(
+      (row) =>
+        row.location !== candidate.location && signature(row.question.text || row.question.html) === target
+    )
     .filter((row) => row.question.choices?.some(choiceHasImage))
     .map((row) => ({
       location: row.location,
-      choices: row.question.choices.map((choice) => ({ text: clean(choice.text || choice.html), images: choice.images || [] })),
+      choices: row.question.choices.map((choice) => ({
+        text: clean(choice.text || choice.html),
+        images: choice.images || [],
+      })),
     }));
   candidate.reviewedAsDiagramReference = reviewedDiagramReferenceChoices.has(candidate.location);
 }
 
-const unresolvedVisualChoiceCandidates = visualChoiceCandidates
-  .filter((candidate) => !candidate.reviewedAsDiagramReference);
+const unresolvedVisualChoiceCandidates = visualChoiceCandidates.filter(
+  (candidate) => !candidate.reviewedAsDiagramReference
+);
 
 const report = {
   generatedAt: new Date().toISOString(),

@@ -1,16 +1,26 @@
 import './session.css';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import QuestionCard from './QuestionCard';
 import type { ExamSessionViewModel } from '../../cbt/studyController';
-import {useState} from 'react';
-import {macStudyInput} from '../../cbt/studyGestures';
-import {readStudyPreference,writeStudyPreference} from '../../cbt/studyInputPreferences';
+import { useState } from 'react';
+import { macStudyInput } from '../../cbt/studyGestures';
+import { readStudyPreference, writeStudyPreference } from '../../cbt/studyInputPreferences';
 
-function MacQuestionSwipeSetting(){
- const [swipe,setSwipe]=useState(()=>readStudyPreference('mac-question-swipe',false));
- return <label className="session-gesture-setting"><input type="checkbox" checked={swipe} onChange={e=>{
-   setSwipe(e.target.checked);writeStudyPreference('mac-question-swipe',e.target.checked);
- }}/> 트랙패드로 문항 넘기기</label>;
+function MacQuestionSwipeSetting() {
+  const [swipe, setSwipe] = useState(() => readStudyPreference('mac-question-swipe', false));
+  return (
+    <label className="session-gesture-setting">
+      <input
+        type="checkbox"
+        checked={swipe}
+        onChange={(e) => {
+          setSwipe(e.target.checked);
+          writeStudyPreference('mac-question-swipe', e.target.checked);
+        }}
+      />{' '}
+      트랙패드로 문항 넘기기
+    </label>
+  );
 }
 
 export function renderExamSessionView(m: ExamSessionViewModel) {
@@ -79,14 +89,15 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
   if (!session) return null;
   return (
     <>
-      <header className={normalizeClass(['session-topbar', {'learn-topbar': session.mode === 'learn'}])}>
+      <header className={normalizeClass(['session-topbar', { 'learn-topbar': session.mode === 'learn' }])}>
         <div className="session-leading">
           <button
             type="button"
             onClick={() => {
               leaveSession();
             }}
-            aria-label="뒤로가기" className="back-button"
+            aria-label="뒤로가기"
+            className="back-button"
           >
             {'← '}
             <span>뒤로가기</span>
@@ -96,7 +107,9 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             onClick={() => {
               m.sessionMenuOpen = true;
             }}
-            aria-label="풀이 메뉴 열기" aria-expanded={sessionMenuOpen} className="session-menu-button"
+            aria-label="풀이 메뉴 열기"
+            aria-expanded={sessionMenuOpen}
+            className="session-menu-button"
           >
             {'☰ '}
             <span>메뉴</span>
@@ -281,7 +294,11 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           className="session-menu-backdrop"
         />
       ) : null}
-      <aside aria-label="풀이 메뉴" inert={!sessionMenuOpen} className={normalizeClass(['session-drawer', { open: sessionMenuOpen }])}>
+      <aside
+        aria-label="풀이 메뉴"
+        inert={!sessionMenuOpen}
+        className={normalizeClass(['session-drawer', { open: sessionMenuOpen }])}
+      >
         <header>
           <div>
             <span>CBT</span>
@@ -298,11 +315,19 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           </button>
         </header>
         <nav>
-          {macStudyInput()&&<MacQuestionSwipeSetting/>}
-          {session.mode === 'learn' && <button type="button" onClick={()=>{
-            resetLearning();
-            m.sessionMenuOpen=false;
-          }}><span aria-hidden="true">↺</span><strong>이 페이지 선택 초기화</strong></button>}
+          {macStudyInput() && <MacQuestionSwipeSetting />}
+          {session.mode === 'learn' && (
+            <button
+              type="button"
+              onClick={() => {
+                resetLearning();
+                m.sessionMenuOpen = false;
+              }}
+            >
+              <span aria-hidden="true">↺</span>
+              <strong>이 페이지 선택 초기화</strong>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -443,13 +468,18 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           <>
             <div
               key={`${session.page}-${session.pageSize}`}
-              className={normalizeClass(['question-columns', questionTransitionName, {'reading-one':session.pageSize === 1}])}
+              className={normalizeClass([
+                'question-columns',
+                questionTransitionName,
+                { 'reading-one': session.pageSize === 1 },
+              ])}
             >
               {currentItemColumns.map((column, columnIndex) => (
                 <div key={columnIndex} className="question-column">
                   {column.map((item) => (
                     <QuestionCard
-                      key={item.id} {...{
+                      key={item.id}
+                      {...{
                         id: `session-question-${session.items.indexOf(item) + 1}`,
                         item: item,
                         mode: session.mode,
@@ -467,8 +497,13 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                         hotspotIndicator: hotspotIndicator,
                         restoredImageTheme: restoredImageTheme,
                         solveLayout: solveLayoutMode,
-                        active: (solveLayoutMode === 'comcbt' || sessionTitle.startsWith('기말고사 · ') || item.round.kind==='textbook-pages') && activeSessionItem?.id === item.id,
-                        finalBook: sessionTitle.startsWith('기말고사 · ') && item.round.kind==='textbook-pages',
+                        active:
+                          (solveLayoutMode === 'comcbt' ||
+                            sessionTitle.startsWith('기말고사 · ') ||
+                            item.round.kind === 'textbook-pages') &&
+                          activeSessionItem?.id === item.id,
+                        finalBook:
+                          sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
                         experimentalFeatures: experimentalFeaturesEnabled && questionJudgmentEnabled,
                         confidence: betaModeMeta(item.id, session.mode).confidence,
                         mistakeReason: betaModeMeta(item.id, session.mode).reason,
@@ -508,7 +543,8 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             <button
               type="button"
               disabled={session.page === 0}
-              aria-keyshortcuts="ArrowLeft" onClick={() => {
+              aria-keyshortcuts="ArrowLeft"
+              onClick={() => {
                 goToPage(session.page - 1);
               }}
               className="pager-prev"
@@ -573,44 +609,54 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                 </>
               </div>
             </header>
-              <div aria-label="OMR 빠른 필터" className="omr-filter-bar">
-                <button type="button" aria-pressed={omrFilter === 'all'}
-                  onClick={() => {
-                    m.omrFilter = 'all';
-                  }}
-                  className={normalizeClass([{ active: omrFilter === 'all' }])}
-                >
-                  전체
-                </button>
-                <button type="button" aria-pressed={omrFilter === 'unanswered'}
-                  onClick={() => {
-                    m.omrFilter = 'unanswered';
-                  }}
-                  className={normalizeClass([{ active: omrFilter === 'unanswered' }])}
-                >
-                  {'미응답 '}
-                  {unansweredCount}
-                </button>
-                {solveLayoutMode === 'comcbt' && <>
-                <button type="button" aria-pressed={omrFilter === 'kept'}
-                  onClick={() => {
-                    m.omrFilter = 'kept';
-                  }}
-                  className={normalizeClass([{ active: omrFilter === 'kept' }])}
-                >
-                  {'킵 '}
-                  {keptCount}
-                </button>
-                <button type="button" aria-pressed={omrFilter === 'subject'}
-                  onClick={() => {
-                    m.omrFilter = 'subject';
-                  }}
-                  className={normalizeClass([{ active: omrFilter === 'subject' }])}
-                >
-                  현재 과목
-                </button>
-                </>}
-              </div>
+            <div aria-label="OMR 빠른 필터" className="omr-filter-bar">
+              <button
+                type="button"
+                aria-pressed={omrFilter === 'all'}
+                onClick={() => {
+                  m.omrFilter = 'all';
+                }}
+                className={normalizeClass([{ active: omrFilter === 'all' }])}
+              >
+                전체
+              </button>
+              <button
+                type="button"
+                aria-pressed={omrFilter === 'unanswered'}
+                onClick={() => {
+                  m.omrFilter = 'unanswered';
+                }}
+                className={normalizeClass([{ active: omrFilter === 'unanswered' }])}
+              >
+                {'미응답 '}
+                {unansweredCount}
+              </button>
+              {solveLayoutMode === 'comcbt' && (
+                <>
+                  <button
+                    type="button"
+                    aria-pressed={omrFilter === 'kept'}
+                    onClick={() => {
+                      m.omrFilter = 'kept';
+                    }}
+                    className={normalizeClass([{ active: omrFilter === 'kept' }])}
+                  >
+                    {'킵 '}
+                    {keptCount}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={omrFilter === 'subject'}
+                    onClick={() => {
+                      m.omrFilter = 'subject';
+                    }}
+                    className={normalizeClass([{ active: omrFilter === 'subject' }])}
+                  >
+                    현재 과목
+                  </button>
+                </>
+              )}
+            </div>
             <div
               ref={m.setOmrListRef}
               onPointerDown={markOmrManualScroll}
@@ -679,7 +725,8 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
         <button
           type="button"
           disabled={session.page === 0}
-          aria-keyshortcuts="ArrowLeft" onClick={() => {
+          aria-keyshortcuts="ArrowLeft"
+          onClick={() => {
             goToPage(session.page - 1);
           }}
         >
@@ -758,7 +805,8 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           <button
             type="button"
             disabled={session.page === 0}
-            aria-keyshortcuts="ArrowLeft" onClick={() => {
+            aria-keyshortcuts="ArrowLeft"
+            onClick={() => {
               goToPage(session.page - 1);
             }}
             className="compact-prev"

@@ -11,11 +11,11 @@ export interface TextbookSourceFile {
 }
 
 export function unpackTextbookSources(file: TextbookSourceFile): QuestionItem[] {
-  const rounds: Round[] = file.rounds.map(round => ({...round, questions: []}));
-  return file.items.map(([index,id,subject,question]) => {
+  const rounds: Round[] = file.rounds.map((round) => ({ ...round, questions: [] }));
+  return file.items.map(([index, id, subject, question]) => {
     const round = rounds[index];
     if (!round || !question || !id) throw new Error('교재 문항 자료를 확인하세요.');
-    return {round, id, subject, question};
+    return { round, id, subject, question };
   });
 }
 

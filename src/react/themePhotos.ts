@@ -1,4 +1,4 @@
-import type {VisualStyle} from '../cbt/storage';
+import type { VisualStyle } from '../cbt/storage';
 
 type CharacterTheme = Exclude<VisualStyle, 'default'>;
 interface ThemePhoto {
@@ -8,7 +8,7 @@ interface ThemePhoto {
 }
 function photo(theme: CharacterTheme, file: string, position: string): ThemePhoto {
   const stem = 'assets/theme/' + theme + '/' + file.slice(0, file.lastIndexOf('.'));
-  return {full: 'assets/theme/' + theme + '/' + file, small: stem + '-small.webp', position};
+  return { full: 'assets/theme/' + theme + '/' + file, small: stem + '-small.webp', position };
 }
 
 // Keep focal points with the source image so faces and signs survive narrow crops.
@@ -41,7 +41,16 @@ export function roundPhoto(theme: CharacterTheme, id: string): ThemePhoto {
   return albums[theme][hash % albums[theme].length]!;
 }
 
-const slots: Record<string, number> = {home: 0, rounds: 1, textbook: 2, history: 3, settings: 4, wrong: 5, school: 6, menu: 1};
+const slots: Record<string, number> = {
+  home: 0,
+  rounds: 1,
+  textbook: 2,
+  history: 3,
+  settings: 4,
+  wrong: 5,
+  school: 6,
+  menu: 1,
+};
 
 export function workspacePhoto(theme: CharacterTheme, section: string, rotation = 0): ThemePhoto {
   const index = slots[section] ?? 7;
@@ -50,5 +59,9 @@ export function workspacePhoto(theme: CharacterTheme, section: string, rotation 
 
 export function photoStyle(image: ThemePhoto) {
   const url = (path: string) => 'url("' + new URL(path, document.baseURI).href + '")';
-  return {'--theme-main-photo': url(image.full), '--theme-small-photo': url(image.small), '--theme-focus': image.position};
+  return {
+    '--theme-main-photo': url(image.full),
+    '--theme-small-photo': url(image.small),
+    '--theme-focus': image.position,
+  };
 }

@@ -1,4 +1,4 @@
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 import type { WrongViewModel } from '../../cbt/studyController';
 
@@ -40,7 +40,7 @@ export function renderWrongView(m: WrongViewModel) {
                 `${selectedCatalog.shortName || selectedCatalog.name} ${wrongTypeFilter === 'calculation' ? '계산 오답' : '회차별 오답'} 복습`,
                 displayedWrongItems,
                 {},
-                { calculationMode: wrongTypeFilter === 'calculation' },
+                { calculationMode: wrongTypeFilter === 'calculation' }
               );
             }}
           >
@@ -135,7 +135,7 @@ export function renderWrongView(m: WrongViewModel) {
                       `${item.round.year}년 ${item.question.number}번 복습`,
                       [item],
                       {},
-                      { calculationMode: isCalculationItem(item) },
+                      { calculationMode: isCalculationItem(item) }
                     );
                   }}
                 >

@@ -1,6 +1,12 @@
-import type {ReviewAccess} from './adminModels';
+import type { ReviewAccess } from './adminModels';
 import { useEffect, useState } from 'react';
-import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 type Revision = {
   question_id: string;
@@ -11,7 +17,12 @@ type Revision = {
 };
 type Edit = { expectedVersion: number; status: Revision['status']; explanation: string };
 
-async function revisions(access: ReviewAccess, id: string, signal?: AbortSignal, edit?: Edit): Promise<Revision[]> {
+async function revisions(
+  access: ReviewAccess,
+  id: string,
+  signal?: AbortSignal,
+  edit?: Edit
+): Promise<Revision[]> {
   const jwt = await access.token();
   if (!jwt) throw Error('관리자 로그인을 확인하세요.');
   const response = await fetch(access.url.replace(/\/$/, '') + '/reviews/' + encodeURIComponent(id), {
@@ -22,7 +33,11 @@ async function revisions(access: ReviewAccess, id: string, signal?: AbortSignal,
     body: edit && JSON.stringify(edit),
   });
   if (!response.ok) {
-    throw Error(response.status === 409 ? '다른 수정본이 저장됐습니다. 수정안을 복사한 뒤 다시 조회하세요.' : '조회 권한과 서버 연결을 확인하세요.');
+    throw Error(
+      response.status === 409
+        ? '다른 수정본이 저장됐습니다. 수정안을 복사한 뒤 다시 조회하세요.'
+        : '조회 권한과 서버 연결을 확인하세요.'
+    );
   }
   return response.json();
 }
@@ -43,11 +58,11 @@ function Editor(access: ReviewAccess) {
   });
   const save = useMutation({
     mutationFn: (edit: Edit) => revisions(access, key, undefined, edit),
-    onSuccess: rows => {
-      client.setQueryData<Revision[]>(historyKey, previous => [...rows, ...(previous ?? [])]);
+    onSuccess: (rows) => {
+      client.setQueryData<Revision[]>(historyKey, (previous) => [...rows, ...(previous ?? [])]);
       setMessage('검수 이력을 저장했습니다.');
     },
-    onError: error => setMessage(error.message),
+    onError: (error) => setMessage(error.message),
   });
   const busy = history.isFetching || save.isPending;
   async function load() {
@@ -65,23 +80,65 @@ function Editor(access: ReviewAccess) {
     setMessage('');
     save.mutate({ expectedVersion: history.data?.[0]?.version ?? 0, status, explanation: draft });
   }
-  return <details className="review-history"><summary>문항별 해설 검수 이력</summary>
-    <label>문항 ID<input value={id} disabled={busy} placeholder="hvac-20160306:52" onChange={event => {
-      setId(event.target.value); setDraft(''); setLoaded(false); setMessage('');
-    }}/></label>
-    <button type="button" disabled={busy || !/^[a-zA-Z0-9:_-]{1,180}$/.test(key)} onClick={load}>이력 조회</button>
-    {loaded && <>
-      <label>해설 수정안<textarea value={draft} maxLength={20000} disabled={busy} onChange={event => setDraft(event.target.value)}/></label>
-      <button type="button" disabled={busy || !draft.trim()} onClick={() => submit('draft')}>초안 저장</button>
-      <button type="button" disabled={busy || !draft.trim()} onClick={() => submit('approved')}>검토 승인</button>
-      {history.data?.map(row => <details key={row.version}><summary>{row.version}차 · {row.status === 'approved' ? '승인' : '초안'} · {new Date(row.created_at).toLocaleString('ko-KR')}</summary><p>{row.explanation}</p></details>)}
-    </>}
-    <p role="status">{message}</p>
-  </details>;
+  return (
+    <details className="review-history">
+      <summary>문항별 해설 검수 이력</summary>
+      <label>
+        문항 ID
+        <input
+          value={id}
+          disabled={busy}
+          placeholder="hvac-20160306:52"
+          onChange={(event) => {
+            setId(event.target.value);
+            setDraft('');
+            setLoaded(false);
+            setMessage('');
+          }}
+        />
+      </label>
+      <button type="button" disabled={busy || !/^[a-zA-Z0-9:_-]{1,180}$/.test(key)} onClick={load}>
+        이력 조회
+      </button>
+      {loaded && (
+        <>
+          <label>
+            해설 수정안
+            <textarea
+              value={draft}
+              maxLength={20000}
+              disabled={busy}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </label>
+          <button type="button" disabled={busy || !draft.trim()} onClick={() => submit('draft')}>
+            초안 저장
+          </button>
+          <button type="button" disabled={busy || !draft.trim()} onClick={() => submit('approved')}>
+            검토 승인
+          </button>
+          {history.data?.map((row) => (
+            <details key={row.version}>
+              <summary>
+                {row.version}차 · {row.status === 'approved' ? '승인' : '초안'} ·{' '}
+                {new Date(row.created_at).toLocaleString('ko-KR')}
+              </summary>
+              <p>{row.explanation}</p>
+            </details>
+          ))}
+        </>
+      )}
+      <p role="status">{message}</p>
+    </details>
+  );
 }
 
 export function ReviewHistory(access: ReviewAccess) {
   const [client] = useState(() => new QueryClient());
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider client={client}><Editor {...access}/></QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <Editor {...access} />
+    </QueryClientProvider>
+  );
 }

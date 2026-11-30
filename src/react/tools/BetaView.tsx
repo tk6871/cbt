@@ -1,5 +1,5 @@
 import type { BetaViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 export function renderBetaView(m: BetaViewModel) {
   const {
     betaFalseConfidenceRows,

@@ -8,9 +8,7 @@ export default function RoundsLoading({ percent }: { percent: number }) {
       painted = false;
     let cleanup: (() => void) | undefined;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const connection = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (
       reducedMotion.matches ||
       connection?.saveData ||
@@ -75,11 +73,7 @@ export default function RoundsLoading({ percent }: { percent: number }) {
       </span>
       <div className="rounds-loading-copy">
         <strong role="status">
-          {percent === 0
-            ? '문제 자료를 읽는 중…'
-            : percent < 100
-              ? '회차 목록을 준비하는 중…'
-              : '준비 완료'}
+          {percent === 0 ? '문제 자료를 읽는 중…' : percent < 100 ? '회차 목록을 준비하는 중…' : '준비 완료'}
         </strong>
         <small>로딩 단계 {percent}%</small>
         <progress value={percent} max={100} aria-label="회차 준비 진행률" />

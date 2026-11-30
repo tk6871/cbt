@@ -1,9 +1,9 @@
 import type { AdminIssuesModel } from '../adminController';
-import {clsx as normalizeClass} from 'clsx';
-import {lazy} from 'react';
-import {OptionalTool} from '../../react/OptionalTool';
-import {ReviewHistory} from '../ReviewHistory';
-const AdminIssueWorkspace=lazy(()=>import('../AdminIssueWorkspace'));
+import { clsx as normalizeClass } from 'clsx';
+import { lazy } from 'react';
+import { OptionalTool } from '../../react/OptionalTool';
+import { ReviewHistory } from '../ReviewHistory';
+const AdminIssueWorkspace = lazy(() => import('../AdminIssueWorkspace'));
 export function renderAdminIssues(m: AdminIssuesModel) {
   const {
     canManageIssues,
@@ -32,7 +32,7 @@ export function renderAdminIssues(m: AdminIssuesModel) {
     <>
       <section className="admin-panel issue-report-panel">
         {config?.reviewApiUrl && canManageIssues ? (
-          <ReviewHistory key={session?.user.id} url={config.reviewApiUrl} token={reviewToken}/>
+          <ReviewHistory key={session?.user.id} url={config.reviewApiUrl} token={reviewToken} />
         ) : null}
         <div className="admin-panel-title issue-panel-title">
           <div>
@@ -82,26 +82,28 @@ export function renderAdminIssues(m: AdminIssuesModel) {
           </div>
         </div>
         {issueWorkspaceOpen ? (
-          <OptionalTool title="문제 제보 집중 검토"><AdminIssueWorkspace
-            {...{
-              reports: displayedIssueReports,
-              saving: {...issueSaving},
-              drafts: {...issueDrafts},
-              messages: {...issueMessages},
-              failed: {...issueFailed},
-              onClose: () => {
-                m.issueWorkspaceOpen = false;
-              },
-              onExport: exportIssueReports,
-              onUpdateStatus: (
-                report: Parameters<typeof updateIssueReport>[0],
-                status: typeof report.status,
-              ) => updateIssueReport(report, { status }),
-              onDraftNote: (id: number, note: string) => (issueDrafts[id] = note),
-              onSaveNote: saveIssueNote,
-              onRetry: retryIssue,
-            }}
-          /></OptionalTool>
+          <OptionalTool title="문제 제보 집중 검토">
+            <AdminIssueWorkspace
+              {...{
+                reports: displayedIssueReports,
+                saving: { ...issueSaving },
+                drafts: { ...issueDrafts },
+                messages: { ...issueMessages },
+                failed: { ...issueFailed },
+                onClose: () => {
+                  m.issueWorkspaceOpen = false;
+                },
+                onExport: exportIssueReports,
+                onUpdateStatus: (
+                  report: Parameters<typeof updateIssueReport>[0],
+                  status: typeof report.status
+                ) => updateIssueReport(report, { status }),
+                onDraftNote: (id: number, note: string) => (issueDrafts[id] = note),
+                onSaveNote: saveIssueNote,
+                onRetry: retryIssue,
+              }}
+            />
+          </OptionalTool>
         ) : (
           <div className="admin-table-wrap issue-table-wrap">
             <table className="issue-report-table">

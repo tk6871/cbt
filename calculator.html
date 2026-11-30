@@ -9,8 +9,10 @@
   <script>
     try {
       const visualStyle = localStorage.getItem('unified-cbt-visual-style');
-      document.documentElement.dataset.visualStyle = visualStyle === 'simpsons' || visualStyle === 'sunjae' ? visualStyle : 'default';
-      document.documentElement.dataset.dynamicUi = localStorage.getItem('unified-cbt-dynamic-ui') === 'false' ? 'off' : 'on';
+      document.documentElement.dataset.visualStyle =
+        visualStyle === 'simpsons' || visualStyle === 'sunjae' ? visualStyle : 'default';
+      document.documentElement.dataset.dynamicUi =
+        localStorage.getItem('unified-cbt-dynamic-ui') === 'false' ? 'off' : 'on';
     } catch (error) {}
   </script>
   <link rel="stylesheet" href="calculator.css?v=321">

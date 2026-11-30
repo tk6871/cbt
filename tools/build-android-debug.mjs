@@ -6,8 +6,8 @@ const root = resolve(import.meta.dirname, '..');
 const androidRoot = resolve(root, 'android');
 const gradle = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 const macJava21 = '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home';
-const javaHome = process.env.JAVA_HOME
-  || (process.platform === 'darwin' && existsSync(macJava21) ? macJava21 : '');
+const javaHome =
+  process.env.JAVA_HOME || (process.platform === 'darwin' && existsSync(macJava21) ? macJava21 : '');
 
 if (!javaHome) {
   console.error('Java 21을 찾지 못했습니다. JAVA_HOME을 Java 21 경로로 설정해 주세요.');

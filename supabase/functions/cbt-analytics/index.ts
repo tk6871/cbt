@@ -10,17 +10,20 @@ const allowedTypes = new Set(['visit', 'navigation', 'attempt', 'result', 'heart
 function corsHeaders(request: Request): Record<string, string> {
   const configured = Deno.env.get('ALLOWED_ORIGIN') || '*';
   const origin = request.headers.get('origin') || '';
-  const allowOrigin = configured === '*' || configured === origin ? (configured === '*' ? '*' : origin) : configured;
+  const allowOrigin =
+    configured === '*' || configured === origin ? (configured === '*' ? '*' : origin) : configured;
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin'
+    Vary: 'Origin',
   };
 }
 
 function text(value: unknown, max = 240): string {
-  return String(value ?? '').trim().slice(0, max);
+  return String(value ?? '')
+    .trim()
+    .slice(0, max);
 }
 
 function integer(value: unknown, min: number, max: number): number {
@@ -28,27 +31,36 @@ function integer(value: unknown, min: number, max: number): number {
   return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : min;
 }
 
-function subjectScores(value: unknown): Array<{ subject: string; correct: number; total: number; score: number }> {
+function subjectScores(
+  value: unknown
+): Array<{ subject: string; correct: number; total: number; score: number }> {
   if (!Array.isArray(value)) return [];
-  return value.slice(0, 20).map((entry) => {
-    const row = entry && typeof entry === 'object' ? entry as Record<string, unknown> : {};
-    const total = integer(row.total, 1, 1000);
-    const correct = integer(row.correct, 0, total);
-    return {
-      subject: text(row.subject, 120),
-      correct,
-      total,
-      score: integer(row.score, 0, 100)
-    };
-  }).filter((row) => row.subject);
+  return value
+    .slice(0, 20)
+    .map((entry) => {
+      const row = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {};
+      const total = integer(row.total, 1, 1000);
+      const correct = integer(row.correct, 0, total);
+      return {
+        subject: text(row.subject, 120),
+        correct,
+        total,
+        score: integer(row.score, 0, 100),
+      };
+    })
+    .filter((row) => row.subject);
 }
 
 function requestIp(request: Request): string | null {
-  const value = request.headers.get('cf-connecting-ip')
-    || request.headers.get('x-forwarded-for')
-    || request.headers.get('x-real-ip')
-    || '';
-  const first = value.split(',')[0]?.trim().replace(/^::ffff:/, '');
+  const value =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip') ||
+    '';
+  const first = value
+    .split(',')[0]
+    ?.trim()
+    .replace(/^::ffff:/, '');
   return first || null;
 }
 
@@ -65,14 +77,17 @@ type IpLocation = {
 
 function publicIp(value: string | null): boolean {
   if (!value) return false;
-  if (value === '::1' || value.startsWith('fe80:') || value.startsWith('fc') || value.startsWith('fd')) return false;
+  if (value === '::1' || value.startsWith('fe80:') || value.startsWith('fc') || value.startsWith('fd'))
+    return false;
   const parts = value.split('.').map(Number);
   if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part))) return true;
-  return !(parts[0] === 10
-    || parts[0] === 127
-    || (parts[0] === 169 && parts[1] === 254)
-    || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31)
-    || (parts[0] === 192 && parts[1] === 168));
+  return !(
+    parts[0] === 10 ||
+    parts[0] === 127 ||
+    (parts[0] === 169 && parts[1] === 254) ||
+    (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+    (parts[0] === 192 && parts[1] === 168)
+  );
 }
 
 async function lookupIpLocation(ipAddress: string | null, countryCodeFallback = ''): Promise<IpLocation> {
@@ -84,13 +99,13 @@ async function lookupIpLocation(ipAddress: string | null, countryCodeFallback = 
     latitude: null,
     longitude: null,
     timezone: '',
-    provider: ''
+    provider: '',
   };
   if (!publicIp(ipAddress)) return fallback;
   try {
     const fields = 'success,country,country_code,region,city,latitude,longitude,timezone,connection';
     const response = await fetch(`https://ipwho.is/${encodeURIComponent(ipAddress!)}?fields=${fields}`, {
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) return fallback;
     const data = await response.json();
@@ -103,7 +118,7 @@ async function lookupIpLocation(ipAddress: string | null, countryCodeFallback = 
       latitude: Number.isFinite(Number(data.latitude)) ? Number(data.latitude) : null,
       longitude: Number.isFinite(Number(data.longitude)) ? Number(data.longitude) : null,
       timezone: text(data.timezone?.id || data.timezone, 80),
-      provider: text(data.connection?.isp || data.connection?.org, 160)
+      provider: text(data.connection?.isp || data.connection?.org, 160),
     };
   } catch {
     return fallback;
@@ -128,7 +143,9 @@ Deno.serve(async (request) => {
     return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: cors });
   }
 
-  const events = Array.isArray(body.events) ? body.events.slice(0, 50).filter((event) => allowedTypes.has(event?.type)) : [];
+  const events = Array.isArray(body.events)
+    ? body.events.slice(0, 50).filter((event) => allowedTypes.has(event?.type))
+    : [];
   if (!events.length) return Response.json({ ok: true, accepted: 0 }, { headers: cors });
 
   const visitorId = text(events[0].payload?.visitorId, 100);
@@ -137,7 +154,7 @@ Deno.serve(async (request) => {
   }
 
   const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false }
+    auth: { persistSession: false, autoRefreshToken: false },
   });
   const ipAddress = requestIp(request);
   const lastPayload = events[events.length - 1].payload;
@@ -156,17 +173,23 @@ Deno.serve(async (request) => {
         countryCode: text(existing?.location_country_code, 8),
         region: text(existing?.location_region, 100),
         city: text(existing?.location_city, 100),
-        latitude: Number.isFinite(Number(existing?.location_latitude)) ? Number(existing.location_latitude) : null,
-        longitude: Number.isFinite(Number(existing?.location_longitude)) ? Number(existing.location_longitude) : null,
+        latitude: Number.isFinite(Number(existing?.location_latitude))
+          ? Number(existing.location_latitude)
+          : null,
+        longitude: Number.isFinite(Number(existing?.location_longitude))
+          ? Number(existing.location_longitude)
+          : null,
         timezone: text(existing?.location_timezone, 80),
-        provider: text(existing?.network_provider, 160)
+        provider: text(existing?.network_provider, 160),
       };
 
   const visitIncrement = events.filter((event) => event.type === 'visit').length;
   const results = events.filter((event) => event.type === 'result');
   const scores = results.map((event) => integer(event.payload.score, 0, 100));
-  const lastScore = scores.length ? scores[scores.length - 1] : existing?.last_score ?? null;
-  const bestScore = scores.length ? Math.max(existing?.best_score ?? 0, ...scores) : existing?.best_score ?? null;
+  const lastScore = scores.length ? scores[scores.length - 1] : (existing?.last_score ?? null);
+  const bestScore = scores.length
+    ? Math.max(existing?.best_score ?? 0, ...scores)
+    : (existing?.best_score ?? null);
 
   const { error: profileError } = await supabase.from('visitor_profiles').upsert({
     visitor_id: visitorId,
@@ -190,24 +213,26 @@ Deno.serve(async (request) => {
     location_longitude: location.longitude,
     location_timezone: location.timezone || null,
     network_provider: location.provider || null,
-    location_updated_at: needsLocation ? now : existing?.location_updated_at || null
+    location_updated_at: needsLocation ? now : existing?.location_updated_at || null,
   });
   if (profileError) return Response.json({ error: profileError.message }, { status: 500, headers: cors });
 
-  const visitRows = events.filter((event) => event.type === 'visit' || event.type === 'navigation').map((event) => ({
-    visitor_id: visitorId,
-    ip_address: ipAddress,
-    event_type: event.type,
-    visited_at: text(event.payload.occurredAt, 40) || now,
-    path: text(event.payload.path, 160),
-    view_name: text(event.payload.view, 80),
-    referrer_host: text(event.payload.referrerHost, 160),
-    device_type: text(event.payload.deviceType, 40),
-    browser: text(event.payload.browser, 60),
-    screen_width: integer(event.payload.screenWidth, 0, 10000),
-    timezone: text(event.payload.timezone, 80),
-    app_version: text(event.payload.appVersion, 30)
-  }));
+  const visitRows = events
+    .filter((event) => event.type === 'visit' || event.type === 'navigation')
+    .map((event) => ({
+      visitor_id: visitorId,
+      ip_address: ipAddress,
+      event_type: event.type,
+      visited_at: text(event.payload.occurredAt, 40) || now,
+      path: text(event.payload.path, 160),
+      view_name: text(event.payload.view, 80),
+      referrer_host: text(event.payload.referrerHost, 160),
+      device_type: text(event.payload.deviceType, 40),
+      browser: text(event.payload.browser, 60),
+      screen_width: integer(event.payload.screenWidth, 0, 10000),
+      timezone: text(event.payload.timezone, 80),
+      app_version: text(event.payload.appVersion, 30),
+    }));
 
   const resultRows = results.map((event) => ({
     visitor_id: visitorId,
@@ -223,7 +248,7 @@ Deno.serve(async (request) => {
     unanswered_count: integer(event.payload.unanswered, 0, 1000),
     duration_seconds: integer(event.payload.durationSeconds, 0, 86400),
     subject_scores: subjectScores(event.payload.subjects),
-    completed_at: text(event.payload.occurredAt, 40) || now
+    completed_at: text(event.payload.occurredAt, 40) || now,
   }));
 
   const inserts = [];

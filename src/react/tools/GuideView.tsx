@@ -1,16 +1,16 @@
-import {lazy,Suspense} from 'react';
+import { lazy, Suspense } from 'react';
 import type { GuideViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import { problemImage } from '../../cbt/problemImages';
-const PracticalSearchLibrary = lazy(()=>import('../practical/PracticalSearchLibrary'));
-const PracticalCalculationLesson = lazy(()=>import('../practical/PracticalCalculationLesson'));
-const PracticalLoadMore = lazy(()=>import('../practical/PracticalLoadMore'));
-const PracticalFractionLines = lazy(()=>import('../practical/PracticalFractionLines'));
-const PracticalProblemImage = lazy(()=>import('../practical/PracticalProblemImage'));
-const MathFormula = lazy(()=>import('../practical/MathFormula'));
-const PracticalCalculationLibrary = lazy(()=>import('../practical/PracticalCalculationLibrary'));
-const PracticalTrainingTools = lazy(()=>import('../practical/PracticalTrainingTools'));
-const PracticalIssueReport = lazy(()=>import('../practical/PracticalIssueReport'));
+const PracticalSearchLibrary = lazy(() => import('../practical/PracticalSearchLibrary'));
+const PracticalCalculationLesson = lazy(() => import('../practical/PracticalCalculationLesson'));
+const PracticalLoadMore = lazy(() => import('../practical/PracticalLoadMore'));
+const PracticalFractionLines = lazy(() => import('../practical/PracticalFractionLines'));
+const PracticalProblemImage = lazy(() => import('../practical/PracticalProblemImage'));
+const MathFormula = lazy(() => import('../practical/MathFormula'));
+const PracticalCalculationLibrary = lazy(() => import('../practical/PracticalCalculationLibrary'));
+const PracticalTrainingTools = lazy(() => import('../practical/PracticalTrainingTools'));
+const PracticalIssueReport = lazy(() => import('../practical/PracticalIssueReport'));
 export function renderGuideView(m: GuideViewModel) {
   const {
     activeStudyGuide,
@@ -164,7 +164,9 @@ export function renderGuideView(m: GuideViewModel) {
               {activeStudyGuide.formulas.map((formula) => (
                 <article key={formula.label}>
                   <span>{formula.label}</span>
-                  <Suspense fallback={null}><MathFormula {...{ tex: formula.tex, label: formula.label }}/></Suspense>
+                  <Suspense fallback={null}>
+                    <MathFormula {...{ tex: formula.tex, label: formula.label }} />
+                  </Suspense>
                   <p>{formula.note}</p>
                 </article>
               ))}
@@ -428,9 +430,17 @@ export function renderGuideView(m: GuideViewModel) {
                 </button>
               </nav>
               {practicalLibraryTab === 'search' ? (
-                <Suspense fallback={null}><PracticalSearchLibrary {...{ prompts: practicalPrompts, onOpen: openPracticalSearchResults }}/></Suspense>
+                <Suspense fallback={null}>
+                  <PracticalSearchLibrary
+                    {...{ prompts: practicalPrompts, onOpen: openPracticalSearchResults }}
+                  />
+                </Suspense>
               ) : practicalLibraryTab === 'calculation' ? (
-                <Suspense fallback={null}><PracticalCalculationLibrary {...{ prompts: practicalPrompts, onStart: openPracticalCalculations }}/></Suspense>
+                <Suspense fallback={null}>
+                  <PracticalCalculationLibrary
+                    {...{ prompts: practicalPrompts, onStart: openPracticalCalculations }}
+                  />
+                </Suspense>
               ) : practicalLibraryTab === 'rounds' ? (
                 <section className="practical-round-library">
                   {practicalLatestRound ? (
@@ -967,7 +977,9 @@ export function renderGuideView(m: GuideViewModel) {
                   <article>
                     <h4>{practicalAbsoluteTemperatureExample.title}</h4>
                     <p>{practicalAbsoluteTemperatureExample.text}</p>
-                    <Suspense fallback={null}><PracticalFractionLines {...{ rows: practicalAbsoluteTemperatureExample.fractions }}/></Suspense>
+                    <Suspense fallback={null}>
+                      <PracticalFractionLines {...{ rows: practicalAbsoluteTemperatureExample.fractions }} />
+                    </Suspense>
                   </article>
                   <a href={problemImage(practicalCalculationPdf)} download={true}>
                     같은 내용 PDF 받기 ↓
@@ -1074,26 +1086,38 @@ export function renderGuideView(m: GuideViewModel) {
                           </div>
                           <b>{practicalGradeLabel(practicalProgress[prompt.id]?.grade)}</b>
                         </header>
-                        <Suspense fallback={null}><PracticalIssueReport {...{
-                            prompt: practicalSourcePrompt(prompt),
-                            displayNumber:
-                              Number(practicalListNumber(index, prompt)) ||
-                              (practicalPage - 1) * practicalPageSize + index + 1,
-                          }}/></Suspense>
+                        <Suspense fallback={null}>
+                          <PracticalIssueReport
+                            {...{
+                              prompt: practicalSourcePrompt(prompt),
+                              displayNumber:
+                                Number(practicalListNumber(index, prompt)) ||
+                                (practicalPage - 1) * practicalPageSize + index + 1,
+                            }}
+                          />
+                        </Suspense>
                         {prompt.image ? (
-                          <Suspense fallback={null}><PracticalProblemImage {...{
-                              src: prompt.image,
-                              alt: `공조냉동 필답형 ${practicalListNumber(index, prompt)}번 문제 그림`,
-                            }}/></Suspense>
+                          <Suspense fallback={null}>
+                            <PracticalProblemImage
+                              {...{
+                                src: prompt.image,
+                                alt: `공조냉동 필답형 ${practicalListNumber(index, prompt)}번 문제 그림`,
+                              }}
+                            />
+                          </Suspense>
                         ) : null}
                         {prompt.images?.length ? (
                           <div className="practical-prompt-images">
                             {prompt.images.map((image, imageIndex) => (
-                              <Suspense key={image} fallback={null}><PracticalProblemImage {...{
-                                  src: image,
-                                  maxHeight: prompt.imageMaxHeight,
-                                  alt: `공조냉동 필답형 ${practicalListNumber(index, prompt)}번 문제 그림 ${imageIndex + 1}`,
-                                }}/></Suspense>
+                              <Suspense key={image} fallback={null}>
+                                <PracticalProblemImage
+                                  {...{
+                                    src: image,
+                                    maxHeight: prompt.imageMaxHeight,
+                                    alt: `공조냉동 필답형 ${practicalListNumber(index, prompt)}번 문제 그림 ${imageIndex + 1}`,
+                                  }}
+                                />
+                              </Suspense>
                             ))}
                           </div>
                         ) : null}
@@ -1147,7 +1171,11 @@ export function renderGuideView(m: GuideViewModel) {
                               <p>{prompt.explanation}</p>
                             </details>
                             {calculationLesson(practicalSourcePrompt(prompt)) ? (
-                              <Suspense fallback={null}><PracticalCalculationLesson {...{ lesson: calculationLesson(practicalSourcePrompt(prompt))! }}/></Suspense>
+                              <Suspense fallback={null}>
+                                <PracticalCalculationLesson
+                                  {...{ lesson: calculationLesson(practicalSourcePrompt(prompt))! }}
+                                />
+                              </Suspense>
                             ) : null}
                             {prompt.answerImages?.length ? (
                               <div className="practical-answer-images">
@@ -1233,7 +1261,7 @@ export function renderGuideView(m: GuideViewModel) {
                             onToggle={(event) => {
                               event.currentTarget.open
                                 ? (m.practicalDraftClosedIds = practicalDraftClosedIds.filter(
-                                    (id) => id !== prompt.id,
+                                    (id) => id !== prompt.id
                                   ))
                                 : !practicalDraftClosedIds.includes(prompt.id) &&
                                   practicalDraftClosedIds.push(prompt.id);
@@ -1269,22 +1297,26 @@ export function renderGuideView(m: GuideViewModel) {
                           >
                             <summary>힌트 · 답안 골격 · 부분점수 채점</summary>
                             {practicalHelperIds.includes(prompt.id) ? (
-                              <Suspense fallback={null}><PracticalTrainingTools {...{
-                                  prompt: prompt,
-                                  draft: practicalDrafts[prompt.id] || '',
-                                  revealed: practicalAnswerRevealed(prompt.id),
-                                  assessment: practicalProgress[prompt.id]?.assessment,
-                                  similarCount: practicalSimilarCount(prompt),
-                                  onUpdate: (event: Parameters<typeof updatePracticalAssessment>[1]) => {
-                                    updatePracticalAssessment(prompt.id, event);
-                                  },
-                                  onInsertTemplate: (event: string) => {
-                                    replacePracticalDraft(prompt.id, event);
-                                  },
-                                  onReveal: () => {
-                                    togglePracticalAnswer(prompt.id);
-                                  },
-                                }}/></Suspense>
+                              <Suspense fallback={null}>
+                                <PracticalTrainingTools
+                                  {...{
+                                    prompt: prompt,
+                                    draft: practicalDrafts[prompt.id] || '',
+                                    revealed: practicalAnswerRevealed(prompt.id),
+                                    assessment: practicalProgress[prompt.id]?.assessment,
+                                    similarCount: practicalSimilarCount(prompt),
+                                    onUpdate: (event: Parameters<typeof updatePracticalAssessment>[1]) => {
+                                      updatePracticalAssessment(prompt.id, event);
+                                    },
+                                    onInsertTemplate: (event: string) => {
+                                      replacePracticalDraft(prompt.id, event);
+                                    },
+                                    onReveal: () => {
+                                      togglePracticalAnswer(prompt.id);
+                                    },
+                                  }}
+                                />
+                              </Suspense>
                             ) : null}
                           </details>
                         ) : null}
@@ -1294,11 +1326,15 @@ export function renderGuideView(m: GuideViewModel) {
                 </div>
               )}
               {practicalContinuous && visiblePracticalPrompts.length < practicalPagedPrompts.length ? (
-                <Suspense fallback={null}><PracticalLoadMore {...{
-                    onMore: () => {
-                      m.practicalContinuousLimit += 20;
-                    },
-                  }}/></Suspense>
+                <Suspense fallback={null}>
+                  <PracticalLoadMore
+                    {...{
+                      onMore: () => {
+                        m.practicalContinuousLimit += 20;
+                      },
+                    }}
+                  />
+                </Suspense>
               ) : null}
               {visiblePracticalPrompts.length && !practicalContinuous ? (
                 <nav aria-label="필답형 문제 페이지" className="practical-pagination">

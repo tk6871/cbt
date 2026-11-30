@@ -11,8 +11,8 @@ const androidRoot = resolve(root, 'android');
 const propertiesFile = resolve(androidRoot, 'signing/keystore.properties');
 const gradle = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 const macJava21 = '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home';
-const javaHome = process.env.JAVA_HOME
-  || (process.platform === 'darwin' && existsSync(macJava21) ? macJava21 : '');
+const javaHome =
+  process.env.JAVA_HOME || (process.platform === 'darwin' && existsSync(macJava21) ? macJava21 : '');
 
 if (!javaHome) {
   console.error('Java 21을 찾지 못했습니다. JAVA_HOME을 Java 21 경로로 설정해 주세요.');
@@ -24,13 +24,15 @@ if (!existsSync(propertiesFile)) {
   process.exit(1);
 }
 
-const properties = Object.fromEntries((await readFile(propertiesFile, 'utf8'))
-  .split(/\r?\n/)
-  .filter((line) => line && !line.startsWith('#'))
-  .map((line) => {
-    const index = line.indexOf('=');
-    return [line.slice(0, index), line.slice(index + 1)];
-  }));
+const properties = Object.fromEntries(
+  (await readFile(propertiesFile, 'utf8'))
+    .split(/\r?\n/)
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => {
+      const index = line.indexOf('=');
+      return [line.slice(0, index), line.slice(index + 1)];
+    })
+);
 const required = ['keystoreFile', 'keystorePassword', 'keyAlias', 'keyPassword'];
 if (required.some((key) => !properties[key]) || !existsSync(properties.keystoreFile)) {
   console.error('Android 서명 설정이 없거나 서명키 파일을 찾지 못했습니다.');
@@ -45,7 +47,7 @@ const env = {
   ANDROID_KEY_ALIAS: properties.keyAlias,
   ANDROID_KEY_PASSWORD: properties.keyPassword,
 };
-const {versionName: version} = androidReleaseVersion(resolve(androidRoot, 'app/src/main/assets/public'));
+const { versionName: version } = androidReleaseVersion(resolve(androidRoot, 'app/src/main/assets/public'));
 const sdkRoot = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
 const localProperties = resolve(androidRoot, 'local.properties');
 const configuredSdk = existsSync(localProperties)
@@ -65,15 +67,25 @@ try {
     const name = basename(source);
     if (name === '.DS_Store') return false;
     const sibling = name.replace(/ (?:[2-9]|[1-9]\d+)(?=\.[^./]+$)/, '');
-    return sibling === name || tracked.has(relative(root, source)) ||
-      tracked.has(relative(webAssets, source)) || !existsSync(join(dirname(source), sibling));
+    return (
+      sibling === name ||
+      tracked.has(relative(root, source)) ||
+      tracked.has(relative(webAssets, source)) ||
+      !existsSync(join(dirname(source), sibling))
+    );
   };
   for (const dir of ['assets', 'res']) {
     await cp(resolve(androidRoot, 'app/src/main', dir), join(staging, dir), { recursive: true, filter });
   }
-  const build = spawnSync(gradle, ['--project-cache-dir', join(staging, 'project-cache'), 'assembleRelease'], {
-    cwd: androidRoot, env: { ...env, CBT_ANDROID_LOCAL_RELEASE_SOURCES: staging }, stdio: 'inherit',
-  });
+  const build = spawnSync(
+    gradle,
+    ['--project-cache-dir', join(staging, 'project-cache'), 'assembleRelease'],
+    {
+      cwd: androidRoot,
+      env: { ...env, CBT_ANDROID_LOCAL_RELEASE_SOURCES: staging },
+      stdio: 'inherit',
+    }
+  );
   if (build.status !== 0) {
     process.exitCode = build.status ?? 1;
   } else {

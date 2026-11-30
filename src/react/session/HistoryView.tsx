@@ -1,4 +1,4 @@
-import {RecordComparison} from './RecordComparison';
+import { RecordComparison } from './RecordComparison';
 import type { HistoryViewModel } from '../../cbt/studyController';
 
 export function renderHistoryView(m: HistoryViewModel) {
@@ -29,9 +29,15 @@ export function renderHistoryView(m: HistoryViewModel) {
         ) : null}
       </section>
       <nav aria-label="복습 도구" className="history-tools">
-        <button type="button" onClick={()=>openView('wrong')}>오답 노트</button>
-        <button type="button" onClick={()=>openView('coach')}>취약 과목 복습</button>
-        <button type="button" onClick={()=>openView('stats')}>학습 분석</button>
+        <button type="button" onClick={() => openView('wrong')}>
+          오답 노트
+        </button>
+        <button type="button" onClick={() => openView('coach')}>
+          취약 과목 복습
+        </button>
+        <button type="button" onClick={() => openView('stats')}>
+          학습 분석
+        </button>
       </nav>
       {savedLearningSession ? (
         <section className="history-resume-card">
@@ -73,9 +79,18 @@ export function renderHistoryView(m: HistoryViewModel) {
                   {record.wrongAnswers?.length || 0}개
                 </span>
               </div>
-              <RecordComparison record={record} previous={recentExamRecords.slice(index+1).find(older=>
-                record.roundId ? older.roundId===record.roundId && (older.mode??'exam')===(record.mode??'exam') :
-                older.title===record.title && older.qualificationKey===record.qualificationKey && (older.mode??'exam')===(record.mode??'exam'))}/>
+              <RecordComparison
+                record={record}
+                previous={recentExamRecords
+                  .slice(index + 1)
+                  .find((older) =>
+                    record.roundId
+                      ? older.roundId === record.roundId && (older.mode ?? 'exam') === (record.mode ?? 'exam')
+                      : older.title === record.title &&
+                        older.qualificationKey === record.qualificationKey &&
+                        (older.mode ?? 'exam') === (record.mode ?? 'exam')
+                  )}
+              />
               <footer>
                 <button
                   type="button"

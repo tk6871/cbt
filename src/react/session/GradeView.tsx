@@ -1,4 +1,4 @@
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import { problemImage } from '../../cbt/problemImages';
 import type { GradeViewModel } from '../../cbt/studyController';
 
@@ -72,7 +72,7 @@ export function renderGradeView(m: GradeViewModel) {
                     <div className="simpsons-result-message">
                       <img
                         src={problemImage(
-                          examResult.score >= 60 ? simpsonsKingSizeImage : simpsonsThemeImage,
+                          examResult.score >= 60 ? simpsonsKingSizeImage : simpsonsThemeImage
                         )}
                         alt={examResult.score >= 60 ? '꽃무늬 옷을 입은 뚱뚱한 호머' : '호머와 바트'}
                       />
@@ -98,7 +98,7 @@ export function renderGradeView(m: GradeViewModel) {
                       <img
                         {...gradeImageAttrs(
                           sunjaeResultImage(examResult.score),
-                          'auto, (max-width: 820px) 80vw, 640px',
+                          'auto, (max-width: 820px) 80vw, 640px'
                         )}
                         onError={restoreOriginalImage}
                         src={problemImage(sunjaeResultImage(examResult.score))}

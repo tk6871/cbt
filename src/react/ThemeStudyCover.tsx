@@ -1,9 +1,6 @@
 import { subjectPhoto } from './subjectPhotos';
 import { problemImage } from '../cbt/problemImages';
-import {
-  responsiveImageAttrs,
-  restoreOriginalImage,
-} from '../cbt/responsiveImages';
+import { responsiveImageAttrs, restoreOriginalImage } from '../cbt/responsiveImages';
 import './theme-cover.css';
 interface Props {
   styleName: 'simpsons' | 'sunjae';
@@ -34,7 +31,7 @@ export default function ThemeStudyCover({
   const simpsons = styleName === 'simpsons';
   const { srcset, ...imageAttrs } = responsiveImageAttrs(
     portrait,
-    '(max-width:650px) 94vw, (max-width:1400px) 46vw, 680px',
+    '(max-width:650px) 94vw, (max-width:1400px) 46vw, 680px'
   );
   return (
     <section className={'fan-cover cover-' + styleName} data-subject={subject}>
@@ -50,9 +47,7 @@ export default function ThemeStudyCover({
           <button onClick={onRounds}>
             회차별 기출 고르기 <span aria-hidden="true">→</span>
           </button>
-          <button onClick={onSecondary}>
-            {jewelry ? '오답 다시 풀기' : '교재에서 풀기'}
-          </button>
+          <button onClick={onSecondary}>{jewelry ? '오답 다시 풀기' : '교재에서 풀기'}</button>
         </div>
         <small>
           누적 {answered.toLocaleString()}문제 · 정답률 {accuracy}%
@@ -71,11 +66,7 @@ export default function ThemeStudyCover({
           <figcaption>{subjectName}</figcaption>
         </figure>
       </div>
-      <button
-        className="fan-cover-settings"
-        aria-label="테마 설정"
-        onClick={onSettings}
-      >
+      <button className="fan-cover-settings" aria-label="테마 설정" onClick={onSettings}>
         ⚙
       </button>
     </section>

@@ -1,12 +1,24 @@
-import {problemImage} from '../cbt/problemImages';
+import { problemImage } from '../cbt/problemImages';
 export function adminViewLabel(value: string | null): string {
   const key = (value || '').replace(/^next-/, '');
   const labels: Record<string, string> = {
-    home: '학습 홈', rounds: '회차별 문제', learning: '학습모드', learn: '학습모드',
-    exam: 'CBT 시험', wrong: '오답노트', search: '문제 검색', stats: '학습 분석',
-    updates: '패치노트', school: '학교 시험 준비', history: '학습 내역',
-    calculation: '계산문제', guide: '시험 자료실', coach: '합격 엔진',
-    beta: '베타 학습 도구', settings: '전체 설정', showcase: '신기술 체험관',
+    home: '학습 홈',
+    rounds: '회차별 문제',
+    learning: '학습모드',
+    learn: '학습모드',
+    exam: 'CBT 시험',
+    wrong: '오답노트',
+    search: '문제 검색',
+    stats: '학습 분석',
+    updates: '패치노트',
+    school: '학교 시험 준비',
+    history: '학습 내역',
+    calculation: '계산문제',
+    guide: '시험 자료실',
+    coach: '합격 엔진',
+    beta: '베타 학습 도구',
+    settings: '전체 설정',
+    showcase: '신기술 체험관',
   };
   return labels[key] || value || '-';
 }
@@ -20,14 +32,31 @@ export function issueImageUrl(value: string | null | undefined): string | undefi
 }
 
 export function issueTypeLabel(value: string): string {
-  return ({ 'missing-image': '그림 없음', 'wrong-image': '그림 오류·잘림',
-    'answer-hotspot': '답안 클릭 영역', answer: '정답 오류', explanation: '해설 오류·부족',
-    'text-ocr': '글자·수식 오류', layout: '화면 배치', other: '기타',
-  } as Record<string, string>)[value] || value;
+  return (
+    (
+      {
+        'missing-image': '그림 없음',
+        'wrong-image': '그림 오류·잘림',
+        'answer-hotspot': '답안 클릭 영역',
+        answer: '정답 오류',
+        explanation: '해설 오류·부족',
+        'text-ocr': '글자·수식 오류',
+        layout: '화면 배치',
+        other: '기타',
+      } as Record<string, string>
+    )[value] || value
+  );
 }
 
 export function issueStatusLabel(value: string): string {
-  return ({ open: '대기', reviewing: '확인 중', resolved: '수정 완료', deferred: '보류' } as Record<string, string>)[value] || value;
+  return (
+    (
+      { open: '대기', reviewing: '확인 중', resolved: '수정 완료', deferred: '보류' } as Record<
+        string,
+        string
+      >
+    )[value] || value
+  );
 }
 
 export function seoulDayStart(now: number): number {

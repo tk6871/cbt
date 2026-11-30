@@ -3,8 +3,15 @@ import type { Question } from './types';
 const cache = new WeakMap<Question, { text: string; fingerprint: string }>();
 
 export function coolingBookFingerprint(q: Question): string {
-  const text = JSON.stringify([q.text || '', q.html || '', q.ocrText || '',
-    q.choices.map(c => [c.text || '', c.html || '', c.images || []]), q.answer, q.images || [], q.sourceImage || '']);
+  const text = JSON.stringify([
+    q.text || '',
+    q.html || '',
+    q.ocrText || '',
+    q.choices.map((c) => [c.text || '', c.html || '', c.images || []]),
+    q.answer,
+    q.images || [],
+    q.sourceImage || '',
+  ]);
   const known = cache.get(q);
   if (known?.text === text) return known.fingerprint;
   // FNV-1a's 64-bit prime is 2^40 + 435. Both word products fit exactly in a JS number.

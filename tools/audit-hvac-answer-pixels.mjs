@@ -5,12 +5,14 @@ import path from 'node:path';
 
 const root = process.cwd();
 
-const displayAssets = JSON.parse(fs.readFileSync(path.join(root, 'data/problem-images-webp90.json'))).mappings;
+const displayAssets = JSON.parse(
+  fs.readFileSync(path.join(root, 'data/problem-images-webp90.json'))
+).mappings;
 
 // Preserve the original basenames used for matching bitmap results to answer boxes.
 function decodeGroup(images, outputDirectory) {
-  const sources = images.map(image => path.join(root, image));
-  if (fs.existsSync('/usr/bin/sips') && sources.every(file => fs.existsSync(file))) {
+  const sources = images.map((image) => path.join(root, image));
+  if (fs.existsSync('/usr/bin/sips') && sources.every((file) => fs.existsSync(file))) {
     execFileSync('/usr/bin/sips', ['-s', 'format', 'bmp', ...sources, '--out', outputDirectory]);
     return;
   }
@@ -18,13 +20,20 @@ function decodeGroup(images, outputDirectory) {
     source: fs.existsSync(sources[index]) ? sources[index] : path.join(root, displayAssets[image] || image),
     bitmap: path.join(outputDirectory, path.parse(image).name + '.bmp'),
   }));
-  execFileSync('python3', ['-c', [
-    'import json, sys',
-    'from PIL import Image',
-    'for item in json.load(sys.stdin):',
-    '    with Image.open(item["source"]) as image:',
-    '        image.convert("RGB").save(item["bitmap"], format="BMP")',
-  ].join('\n')], {input: JSON.stringify(files)});
+  execFileSync(
+    'python3',
+    [
+      '-c',
+      [
+        'import json, sys',
+        'from PIL import Image',
+        'for item in json.load(sys.stdin):',
+        '    with Image.open(item["source"]) as image:',
+        '        image.convert("RGB").save(item["bitmap"], format="BMP")',
+      ].join('\n'),
+    ],
+    { input: JSON.stringify(files) }
+  );
 }
 
 function readObject(file) {
@@ -36,7 +45,14 @@ function readObject(file) {
 }
 
 function parseArguments(argv) {
-  const options = { image: '', report: '', output: '', segments: 'src/cbt/generatedHvacAnswerSegments.ts', threshold: 120, tolerance: 0.75 };
+  const options = {
+    image: '',
+    report: '',
+    output: '',
+    segments: 'src/cbt/generatedHvacAnswerSegments.ts',
+    threshold: 120,
+    tolerance: 0.75,
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--image') options.image = argv[++index] || '';
@@ -62,7 +78,7 @@ function readBitmap(file) {
   }
   const height = Math.abs(signedHeight);
   const topDown = signedHeight < 0;
-  const stride = Math.ceil(width * 3 / 4) * 4;
+  const stride = Math.ceil((width * 3) / 4) * 4;
   return { buffer, pixelOffset, width, height, topDown, stride };
 }
 
@@ -81,30 +97,38 @@ function answerSearchCells(hotspots, currentBoxes) {
   const maxX = Math.max(...hotspots.map((hotspot) => hotspot.x));
   const twoColumns = maxX - minX > 24;
   const columns = twoColumns
-    ? [hotspots.filter((item) => item.choice === 1 || item.choice === 3), hotspots.filter((item) => item.choice === 2 || item.choice === 4)]
+    ? [
+        hotspots.filter((item) => item.choice === 1 || item.choice === 3),
+        hotspots.filter((item) => item.choice === 2 || item.choice === 4),
+      ]
     : [hotspots];
   const currentByChoice = new Map(currentBoxes.map((item) => [item.choice, item]));
   let columnBoundary = 100;
   if (twoColumns) {
-    const currentLeftEdge = Math.max(...columns[0].map((item) => {
-      const box = currentByChoice.get(item.choice);
-      return box.x + box.width;
-    }));
+    const currentLeftEdge = Math.max(
+      ...columns[0].map((item) => {
+        const box = currentByChoice.get(item.choice);
+        return box.x + box.width;
+      })
+    );
     const currentRightEdge = Math.min(...columns[1].map((item) => currentByChoice.get(item.choice).x));
     const originalLeftEdge = Math.max(...columns[0].map((item) => item.x + item.width));
     const originalRightEdge = Math.min(...columns[1].map((item) => item.x));
-    columnBoundary = currentLeftEdge < currentRightEdge
-      ? (currentLeftEdge + currentRightEdge) / 2
-      : (originalLeftEdge + originalRightEdge) / 2;
+    columnBoundary =
+      currentLeftEdge < currentRightEdge
+        ? (currentLeftEdge + currentRightEdge) / 2
+        : (originalLeftEdge + originalRightEdge) / 2;
   }
   const cells = new Map();
 
   for (const [columnIndex, column] of columns.entries()) {
     const orderedColumn = [...column].sort((leftItem, rightItem) => leftItem.y - rightItem.y);
-    const left = columnIndex === 0 ? Math.max(0, Math.min(...column.map((item) => item.x)) - 2) : columnBoundary;
-    const right = twoColumns && columnIndex === 0
-      ? columnBoundary
-      : Math.min(100, Math.max(...column.map((item) => item.x + item.width)) + 2);
+    const left =
+      columnIndex === 0 ? Math.max(0, Math.min(...column.map((item) => item.x)) - 2) : columnBoundary;
+    const right =
+      twoColumns && columnIndex === 0
+        ? columnBoundary
+        : Math.min(100, Math.max(...column.map((item) => item.x + item.width)) + 2);
     for (const [itemIndex, item] of orderedColumn.entries()) {
       const current = currentByChoice.get(item.choice);
       const previous = orderedColumn[itemIndex - 1];
@@ -112,9 +136,7 @@ function answerSearchCells(hotspots, currentBoxes) {
       const topBoundary = previous
         ? (previous.y + previous.height + item.y) / 2
         : Math.max(0, Math.min(item.y, current.y) - 2);
-      const bottomBoundary = next
-        ? (item.y + item.height + next.y) / 2
-        : 100;
+      const bottomBoundary = next ? (item.y + item.height + next.y) / 2 : 100;
       const top = Math.max(0, Math.min(topBoundary, current.y - 2));
       const isLastInColumn = itemIndex === orderedColumn.length - 1;
       const bottom = isLastInColumn
@@ -131,10 +153,10 @@ function inspectionCell(searchCell, current) {
 }
 
 function actualInkBox(bitmap, cell, current, sourceSegments, threshold) {
-  const left = Math.max(0, Math.floor(bitmap.width * cell.x / 100));
-  const top = Math.max(0, Math.floor(bitmap.height * cell.y / 100));
-  const right = Math.min(bitmap.width, Math.ceil(bitmap.width * (cell.x + cell.width) / 100));
-  const bottom = Math.min(bitmap.height, Math.ceil(bitmap.height * (cell.y + cell.height) / 100));
+  const left = Math.max(0, Math.floor((bitmap.width * cell.x) / 100));
+  const top = Math.max(0, Math.floor((bitmap.height * cell.y) / 100));
+  const right = Math.min(bitmap.width, Math.ceil((bitmap.width * (cell.x + cell.width)) / 100));
+  const bottom = Math.min(bitmap.height, Math.ceil((bitmap.height * (cell.y + cell.height)) / 100));
   const rowInk = new Uint32Array(Math.max(0, bottom - top));
 
   for (let y = top; y < bottom; y += 1) {
@@ -155,21 +177,30 @@ function actualInkBox(bitmap, cell, current, sourceSegments, threshold) {
     if (last && row - last.end <= 3) last.end = row;
     else rowGroups.push({ start: row, end: row });
   }
-  const currentTop = bitmap.height * current.y / 100 - top;
-  const currentBottom = bitmap.height * (current.y + current.height) / 100 - top;
+  const currentTop = (bitmap.height * current.y) / 100 - top;
+  const currentBottom = (bitmap.height * (current.y + current.height)) / 100 - top;
   const currentCenter = (currentTop + currentBottom) / 2;
   const segmentCenters = sourceSegments.length
-    ? sourceSegments.map((segment) => bitmap.height * (segment.y + segment.height / 2) / 100 - top)
+    ? sourceSegments.map((segment) => (bitmap.height * (segment.y + segment.height / 2)) / 100 - top)
     : [currentCenter];
-  const anchoredGroups = [...new Set(segmentCenters.map((center) => rowGroups.reduce((closest, group) => {
-    const distance = Math.abs((group.start + group.end) / 2 - center);
-    return !closest || distance < closest.distance ? { group, distance } : closest;
-  }, null).group))];
+  const anchoredGroups = [
+    ...new Set(
+      segmentCenters.map(
+        (center) =>
+          rowGroups.reduce((closest, group) => {
+            const distance = Math.abs((group.start + group.end) / 2 - center);
+            return !closest || distance < closest.distance ? { group, distance } : closest;
+          }, null).group
+      )
+    ),
+  ];
   let firstGroupIndex = Math.min(...anchoredGroups.map((group) => rowGroups.indexOf(group)));
   let lastGroupIndex = Math.max(...anchoredGroups.map((group) => rowGroups.indexOf(group)));
   const maximumContentGap = Math.max(7, Math.round(bitmap.height * 0.08));
-  while (lastGroupIndex < rowGroups.length - 1
-    && rowGroups[lastGroupIndex + 1].start - rowGroups[lastGroupIndex].end <= maximumContentGap) {
+  while (
+    lastGroupIndex < rowGroups.length - 1 &&
+    rowGroups[lastGroupIndex + 1].start - rowGroups[lastGroupIndex].end <= maximumContentGap
+  ) {
     lastGroupIndex += 1;
   }
   const selectedGroups = rowGroups.slice(firstGroupIndex, lastGroupIndex + 1);
@@ -185,13 +216,14 @@ function actualInkBox(bitmap, cell, current, sourceSegments, threshold) {
       }
     }
   }
-  const currentLeft = bitmap.width * current.x / 100 - left;
-  const currentRight = bitmap.width * (current.x + current.width) / 100 - left;
-  const leftMargin = bitmap.width * 8 / 100;
-  const rightMargin = bitmap.width * 4 / 100;
-  const columns = [...columnInk.keys()].filter((index) => columnInk[index] >= 2
-    && index >= currentLeft - leftMargin
-    && index <= currentRight + rightMargin);
+  const currentLeft = (bitmap.width * current.x) / 100 - left;
+  const currentRight = (bitmap.width * (current.x + current.width)) / 100 - left;
+  const leftMargin = (bitmap.width * 8) / 100;
+  const rightMargin = (bitmap.width * 4) / 100;
+  const columns = [...columnInk.keys()].filter(
+    (index) =>
+      columnInk[index] >= 2 && index >= currentLeft - leftMargin && index <= currentRight + rightMargin
+  );
   if (!columns.length) return null;
 
   const padding = 4;
@@ -200,10 +232,10 @@ function actualInkBox(bitmap, cell, current, sourceSegments, threshold) {
   const inkRight = Math.min(right, left + columns.at(-1) + 1 + padding);
   const inkBottom = Math.min(bottom, top + lastRow + 1 + padding);
   return {
-    x: inkLeft / bitmap.width * 100,
-    y: inkTop / bitmap.height * 100,
-    width: (inkRight - inkLeft) / bitmap.width * 100,
-    height: (inkBottom - inkTop) / bitmap.height * 100,
+    x: (inkLeft / bitmap.width) * 100,
+    y: (inkTop / bitmap.height) * 100,
+    width: ((inkRight - inkLeft) / bitmap.width) * 100,
+    height: ((inkBottom - inkTop) / bitmap.height) * 100,
   };
 }
 
@@ -235,7 +267,12 @@ function edgeDeficits(current, actual) {
 }
 
 function roundedBox(box) {
-  return Object.fromEntries(Object.entries(box).map(([key, value]) => [key, typeof value === 'number' ? Number(value.toFixed(2)) : value]));
+  return Object.fromEntries(
+    Object.entries(box).map(([key, value]) => [
+      key,
+      typeof value === 'number' ? Number(value.toFixed(2)) : value,
+    ])
+  );
 }
 
 const options = parseArguments(process.argv.slice(2));
@@ -247,13 +284,17 @@ const generatedSegments = readObject(path.resolve(root, options.segments));
 // Audit that same merged data; otherwise a manually fixed box is excluded as
 // "reviewed" while the pixel measurement still inspects its stale generator box.
 const segments = Object.fromEntries(
-  [...new Set([...Object.keys(generatedSegments), ...Object.keys(reviewedSegments)])]
-    .map((image) => [image, { ...generatedSegments[image], ...reviewedSegments[image] }]),
+  [...new Set([...Object.keys(generatedSegments), ...Object.keys(reviewedSegments)])].map((image) => [
+    image,
+    { ...generatedSegments[image], ...reviewedSegments[image] },
+  ])
 );
 const hotspots = { ...generated, ...reviewed };
-const reviewedKeys = new Set(Object.entries(reviewedSegments).flatMap(([image, choices]) => (
-  Object.keys(choices).map((choice) => `${image}/${choice}`)
-)));
+const reviewedKeys = new Set(
+  Object.entries(reviewedSegments).flatMap(([image, choices]) =>
+    Object.keys(choices).map((choice) => `${image}/${choice}`)
+  )
+);
 const images = Object.keys(hotspots).filter((image) => !options.image || image.includes(options.image));
 const groups = Map.groupBy(images, (image) => path.dirname(image));
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cbt-hvac-pixel-audit-'));
@@ -273,14 +314,22 @@ try {
     for (const image of groupImages) {
       const bitmapFile = path.join(outputDirectory, `${path.basename(image, path.extname(image))}.bmp`);
       const bitmap = readBitmap(bitmapFile);
-      const currentBoxes = hotspots[image].map((hotspot) => unionSegments(hotspot, segments[image]?.[hotspot.choice]));
+      const currentBoxes = hotspots[image].map((hotspot) =>
+        unionSegments(hotspot, segments[image]?.[hotspot.choice])
+      );
       const currentByChoice = new Map(currentBoxes.map((item) => [item.choice, item]));
       const searchCells = answerSearchCells(hotspots[image], currentBoxes);
       for (const hotspot of hotspots[image]) {
         checkedAnswers += 1;
         const current = currentByChoice.get(hotspot.choice);
         const choiceSegments = relevantSegments(hotspot, segments[image]?.[hotspot.choice] || []);
-        const actual = actualInkBox(bitmap, inspectionCell(searchCells.get(hotspot.choice), current), current, choiceSegments, options.threshold);
+        const actual = actualInkBox(
+          bitmap,
+          inspectionCell(searchCells.get(hotspot.choice), current),
+          current,
+          choiceSegments,
+          options.threshold
+        );
         if (!actual) {
           missing.push(`${image}/${hotspot.choice}`);
           continue;
@@ -326,7 +375,8 @@ if (options.output) {
       const source = repaired[image][hotspot.choice] || [];
       const relevant = relevantSegments(hotspot, source);
       const key = `${image}/${hotspot.choice}`;
-      if (!source.length || candidateKeys.has(key)) repaired[image][hotspot.choice] = [actualByImage[image][hotspot.choice]];
+      if (!source.length || candidateKeys.has(key))
+        repaired[image][hotspot.choice] = [actualByImage[image][hotspot.choice]];
       else repaired[image][hotspot.choice] = relevant;
     }
   }
@@ -347,10 +397,14 @@ if (options.output) {
 
 console.log(`실제 픽셀 대조: ${images.length.toLocaleString()}장 / ${checkedAnswers.toLocaleString()}답안`);
 console.log(`글자 픽셀 미검출: ${missing.length.toLocaleString()}답안`);
-console.log(`현재 박스가 실제 글자를 ${options.tolerance}%p 넘게 자르는 후보: ${candidates.length.toLocaleString()}답안`);
+console.log(
+  `현재 박스가 실제 글자를 ${options.tolerance}%p 넘게 자르는 후보: ${candidates.length.toLocaleString()}답안`
+);
 console.log(`원본 직접 검수 예외: ${reviewedKeys.size.toLocaleString()}답안`);
 for (const candidate of candidates.slice(0, 30)) {
-  console.log(`${candidate.image}/${candidate.choice}: 최대 ${candidate.maximumDeficit}%p ${JSON.stringify(candidate.deficits)}`);
+  console.log(
+    `${candidate.image}/${candidate.choice}: 최대 ${candidate.maximumDeficit}%p ${JSON.stringify(candidate.deficits)}`
+  );
 }
 if (options.report) console.log(`상세 보고서: ${options.report}`);
 if (options.output) console.log(`픽셀 보정 좌표: ${options.output}`);

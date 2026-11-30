@@ -1,7 +1,7 @@
-import {useEffect, useSyncExternalStore} from 'react';
-import {fetchJson} from '../../cbt/fetchJson';
-import type {PrintedStudyData} from '../../cbt/printedStudy';
-import {applyPrintedStudyErrata} from '../../cbt/printedStudyErrata';
+import { useEffect, useSyncExternalStore } from 'react';
+import { fetchJson } from '../../cbt/fetchJson';
+import type { PrintedStudyData } from '../../cbt/printedStudy';
+import { applyPrintedStudyErrata } from '../../cbt/printedStudyErrata';
 
 type Groups<T> = [string[], T][];
 type Archive = {
@@ -21,8 +21,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-function expand<T>(groups: Groups<T>): Record<string,T> {
-  const records: Record<string,T> = Object.create(null);
+function expand<T>(groups: Groups<T>): Record<string, T> {
+  const records: Record<string, T> = Object.create(null);
   for (const [keys, value] of groups) {
     for (const key of keys) records[key] = value;
   }
@@ -48,7 +48,10 @@ async function load(retry = true) {
       credentials: 'omit',
     });
     window.CBT_PRINTED_STUDY = applyPrintedStudyErrata({
-      books: expand(archive.books), assets: expand(archive.assets), placements: archive.placements, solutions: archive.solutions,
+      books: expand(archive.books),
+      assets: expand(archive.assets),
+      placements: archive.placements,
+      solutions: archive.solutions,
     });
     clearRetry();
     for (const listener of listeners) listener();
@@ -66,13 +69,16 @@ async function load(retry = true) {
   }
 }
 
-if (typeof window !== 'undefined') window.addEventListener('online', () => {
-  clearRetry();
-  retryAfter = 0;
-  if (listeners.size) void load();
-});
+if (typeof window !== 'undefined')
+  window.addEventListener('online', () => {
+    clearRetry();
+    retryAfter = 0;
+    if (listeners.size) void load();
+  });
 
 export function usePrintedStudy() {
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
   return useSyncExternalStore(subscribe, snapshot);
 }

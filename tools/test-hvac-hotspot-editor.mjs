@@ -18,8 +18,12 @@ const makeElement = () => ({
   hidden: false,
   disabled: false,
   textContent: '',
-  remove() { this.removed = true; },
-  click() { this.clicked = true; },
+  remove() {
+    this.removed = true;
+  },
+  click() {
+    this.clicked = true;
+  },
 });
 for (const selector of ['#progress', '#path', '#saved', '#prev', '#undo', '#reset', '#next', '#export']) {
   elements.set(selector, makeElement());
@@ -32,7 +36,9 @@ elements.set('#image', image);
 const stage = makeElement();
 stage.querySelectorAll = () => markers.filter((marker) => !marker.removed);
 stage.append = (marker) => markers.push(marker);
-stage.addEventListener = (_name, listener) => { stage.listener = listener; };
+stage.addEventListener = (_name, listener) => {
+  stage.listener = listener;
+};
 elements.set('#stage', stage);
 
 let downloadedBlob;
@@ -42,7 +48,10 @@ const document = {
   createElement: () => makeElement(),
 };
 const urlApi = {
-  createObjectURL(blob) { downloadedBlob = blob; return 'blob:mock'; },
+  createObjectURL(blob) {
+    downloadedBlob = blob;
+    return 'blob:mock';
+  },
   revokeObjectURL() {},
 };
 
@@ -51,7 +60,9 @@ vm.runInNewContext(script, {
   localStorage,
   Blob,
   URL: urlApi,
-  alert: (message) => { alertMessage = message; },
+  alert: (message) => {
+    alertMessage = message;
+  },
   JSON,
   Object,
   Math,
@@ -69,7 +80,8 @@ for (const [index, event] of clicks.entries()) {
   const stored = JSON.parse(values.get(storageKey));
   const entry = Object.values(stored)[0];
   if (entry.points.length !== index + 1) throw new Error(`${index + 1}번째 점이 저장되지 않았습니다.`);
-  if (markers.filter((marker) => !marker.removed).length !== index + 1) throw new Error(`${index + 1}번째 점 표시가 유지되지 않았습니다.`);
+  if (markers.filter((marker) => !marker.removed).length !== index + 1)
+    throw new Error(`${index + 1}번째 점 표시가 유지되지 않았습니다.`);
   if (index === 0) {
     elements.get('#export').onclick();
     if (!alertMessage.includes('네 점')) throw new Error('미완료 내보내기 안내가 표시되지 않았습니다.');

@@ -1,6 +1,14 @@
 import type { AdminVisitorsModel } from '../adminController';
 export function renderAdminVisitors(m: AdminVisitorsModel) {
-  const { formatDate, locationDetail, locationLabel, realtimeUpdatedAt, shortId, visitors, displayedVisitors } = m;
+  const {
+    formatDate,
+    locationDetail,
+    locationLabel,
+    realtimeUpdatedAt,
+    shortId,
+    visitors,
+    displayedVisitors,
+  } = m;
 
   return (
     <>
@@ -14,10 +22,20 @@ export function renderAdminVisitors(m: AdminVisitorsModel) {
             {formatDate(realtimeUpdatedAt)}
           </p>
         </div>
-        <div className="admin-result-filters"><label>접속 기록 검색
-          <input type="search" placeholder="IP·방문자 ID·기기·브라우저·위치" value={m.visitorSearch}
-            onChange={event => {m.visitorSearch = event.currentTarget.value;}}/>
-        </label><span role="status">{displayedVisitors.length}개 표시</span></div>
+        <div className="admin-result-filters">
+          <label>
+            접속 기록 검색
+            <input
+              type="search"
+              placeholder="IP·방문자 ID·기기·브라우저·위치"
+              value={m.visitorSearch}
+              onChange={(event) => {
+                m.visitorSearch = event.currentTarget.value;
+              }}
+            />
+          </label>
+          <span role="status">{displayedVisitors.length}개 표시</span>
+        </div>
         <div className="admin-table-wrap">
           <table>
             <thead>

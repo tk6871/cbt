@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {readQuestionBanks} from './read-question-banks.mjs';
+import { readQuestionBanks } from './read-question-banks.mjs';
 
 const root = process.cwd();
-const displayImages=JSON.parse(fs.readFileSync('data/problem-images-webp90.json','utf8')).mappings;
+const displayImages = JSON.parse(fs.readFileSync('data/problem-images-webp90.json', 'utf8')).mappings;
 const catalogs = [...readQuestionBanks(root)];
 
 const errors = [];
@@ -22,7 +22,8 @@ function addImage(image, location) {
   if (!image || /^(?:https?:|data:)/i.test(image)) return;
   const clean = decodeURIComponent(String(image).split(/[?#]/)[0]).replace(/^\//, '');
   referencedImages.add(clean);
-  if (!fs.existsSync(path.join(root, displayImages[clean]||clean))) missingImages.push({ location, image: clean });
+  if (!fs.existsSync(path.join(root, displayImages[clean] || clean)))
+    missingImages.push({ location, image: clean });
 }
 
 function cleanImageReference(image) {
@@ -57,7 +58,12 @@ function plainText(value) {
 }
 
 function duplicateSignature(question) {
-  if (question.sourceImage || question.images?.length || question.choices?.some((choice) => choice.images?.length)) return '';
+  if (
+    question.sourceImage ||
+    question.images?.length ||
+    question.choices?.some((choice) => choice.images?.length)
+  )
+    return '';
   const questionText = plainText(question.text || question.html);
   const choices = (question.choices || []).map((choice) => plainText(choice.text || choice.html));
   const combined = [questionText, ...choices].join('|');
@@ -65,29 +71,41 @@ function duplicateSignature(question) {
 }
 
 function statedExplanationAnswer(question) {
-  const explanation = plainText(String(question.explanation || question.explanationHtml || '')
-    .split(/\n\n\[(?:한솔아카데미 동일 문제 보충 해설|COMCBT 동일 문제 추가 해설|정답·해설 대조 완료)\]\n/)[0]);
+  const explanation = plainText(
+    String(question.explanation || question.explanationHtml || '').split(
+      /\n\n\[(?:한솔아카데미 동일 문제 보충 해설|COMCBT 동일 문제 추가 해설|정답·해설 대조 완료)\]\n/
+    )[0]
+  );
   if (!explanation) return null;
   const matches = [
-    ...explanation.matchAll(/(?:^|[^가-힣])(?:정답|답)\s*(?:은|:|=)?\s*([①②③④])(?:\s*(?:입니다|이다|임|맞습니다)|[.]|$)/g),
-    ...explanation.matchAll(/(?:^|[^가-힣])(?:정답|답)\s*(?:은|:|=)?\s*([1-4])\s*번(?:\s*(?:입니다|이다|임|맞습니다)|[.]|$)/g),
+    ...explanation.matchAll(
+      /(?:^|[^가-힣])(?:정답|답)\s*(?:은|:|=)?\s*([①②③④])(?:\s*(?:입니다|이다|임|맞습니다)|[.]|$)/g
+    ),
+    ...explanation.matchAll(
+      /(?:^|[^가-힣])(?:정답|답)\s*(?:은|:|=)?\s*([1-4])\s*번(?:\s*(?:입니다|이다|임|맞습니다)|[.]|$)/g
+    ),
   ].map((match) => ({ '①': 1, '②': 2, '③': 3, '④': 4 })[match[1]] || Number(match[1]));
   const unique = [...new Set(matches)];
   return unique.length === 1 ? unique[0] : null;
 }
 
 function quotedExplanationAnswerMismatch(question) {
-  const source = String(question.explanation || question.explanationHtml || '')
-    .split(/\n\n\[(?:한솔아카데미 동일 문제 보충 해설|COMCBT 동일 문제 추가 해설|정답·해설 대조 완료)\]\n/)[0];
+  const source = String(question.explanation || question.explanationHtml || '').split(
+    /\n\n\[(?:한솔아카데미 동일 문제 보충 해설|COMCBT 동일 문제 추가 해설|정답·해설 대조 완료)\]\n/
+  )[0];
   const normalize = (value) => plainText(value).replace(/[^0-9a-z가-힣]/gi, '');
   const choiceTexts = (question.choices || []).map((choice) => normalize(choice.text || choice.html));
   const circleMap = { '①': 1, '②': 2, '③': 3, '④': 4 };
   for (const match of source.matchAll(/[‘']([^’']{2,160})[’'][^.!?\n]{0,70}?(?:([①②③④])|([1-4])\s*번)/g)) {
     const quoted = normalize(match[1]);
-    const matchedChoices = choiceTexts.map((choice, index) => choice === quoted ? index + 1 : 0).filter(Boolean);
+    const matchedChoices = choiceTexts
+      .map((choice, index) => (choice === quoted ? index + 1 : 0))
+      .filter(Boolean);
     const stated = circleMap[match[2]] || Number(match[3]);
-    if (matchedChoices.length === 1
-      && (matchedChoices[0] !== question.answer || stated !== question.answer || stated !== matchedChoices[0])) {
+    if (
+      matchedChoices.length === 1 &&
+      (matchedChoices[0] !== question.answer || stated !== question.answer || stated !== matchedChoices[0])
+    ) {
       return { quotedChoice: matchedChoices[0], stated };
     }
   }
@@ -103,10 +121,10 @@ for (const catalog of catalogs) {
     if (!round.id) errors.push({ location, issue: '회차 ID 없음' });
     const owners = roundOwners.get(round.id) || new Set();
     // The midterm screen joins its two source banks by topic round ID.
-    const sharedTopic = owners.size === 1 && (
-      (owners.has('energy-midterm') && catalog.key === 'energy-textbook') ||
-      (owners.has('energy-textbook') && catalog.key === 'energy-midterm')
-    );
+    const sharedTopic =
+      owners.size === 1 &&
+      ((owners.has('energy-midterm') && catalog.key === 'energy-textbook') ||
+        (owners.has('energy-textbook') && catalog.key === 'energy-midterm'));
     if (owners.size && !sharedTopic) errors.push({ location, issue: '중복 회차 ID' });
     owners.add(catalog.key);
     roundOwners.set(round.id, owners);
@@ -115,36 +133,65 @@ for (const catalog of catalogs) {
       questionCount += 1;
       const questionLocation = `${location}/${question.number}`;
       const storedId = `${question._originRoundId || round.id}:${question._originalNumber || question.number}`;
-      if (storedQuestions.has(storedId)) errors.push({ location: questionLocation, issue: `중복 풀이 저장 ID: ${storedId}` });
+      if (storedQuestions.has(storedId))
+        errors.push({ location: questionLocation, issue: `중복 풀이 저장 ID: ${storedId}` });
       storedQuestions.add(storedId);
-      if (numbers.has(question.number)) errors.push({ location: questionLocation, issue: '회차 안의 중복 문제 번호' });
+      if (numbers.has(question.number))
+        errors.push({ location: questionLocation, issue: '회차 안의 중복 문제 번호' });
       numbers.add(question.number);
       const choices = question.choices || [];
       if (!Number.isInteger(question.answer) || question.answer < 1 || question.answer > choices.length) {
-        errors.push({ location: questionLocation, issue: `정답 범위 오류: ${question.answer}/${choices.length}` });
+        errors.push({
+          location: questionLocation,
+          issue: `정답 범위 오류: ${question.answer}/${choices.length}`,
+        });
       }
-      if (choices.length !== 4) warnings.push({ location: questionLocation, issue: `보기 ${choices.length}개` });
-      if (!question.text && !question.html && !question.sourceImage) errors.push({ location: questionLocation, issue: '문제 본문과 원문 이미지가 모두 없음' });
-      if (question.explanation || question.explanationHtml || question.explanationImages?.length) explanationCount += 1;
-      const images = [question.sourceImage, ...(question.images || []), ...choices.flatMap((choice) => choice.images || [])].filter(Boolean);
+      if (choices.length !== 4)
+        warnings.push({ location: questionLocation, issue: `보기 ${choices.length}개` });
+      if (!question.text && !question.html && !question.sourceImage)
+        errors.push({ location: questionLocation, issue: '문제 본문과 원문 이미지가 모두 없음' });
+      if (question.explanation || question.explanationHtml || question.explanationImages?.length)
+        explanationCount += 1;
+      const images = [
+        question.sourceImage,
+        ...(question.images || []),
+        ...choices.flatMap((choice) => choice.images || []),
+      ].filter(Boolean);
       if (images.length) imageQuestionCount += 1;
       images.forEach((image) => addImage(image, questionLocation));
-      (question.explanationImages || []).forEach((image) => addImage(image, `${questionLocation}/explanation`));
+      (question.explanationImages || []).forEach((image) =>
+        addImage(image, `${questionLocation}/explanation`)
+      );
       const htmlImages = [question.html, question.explanationHtml, ...choices.map((choice) => choice.html)]
-        .filter(Boolean).join(' ').matchAll(/(?:src|href)=["']([^"']+)["']/gi);
+        .filter(Boolean)
+        .join(' ')
+        .matchAll(/(?:src|href)=["']([^"']+)["']/gi);
       for (const match of htmlImages) addImage(match[1], questionLocation);
       for (const hotspot of question.answerHotspots || []) {
         const values = [hotspot.x, hotspot.y, hotspot.width, hotspot.height];
-        if (!Number.isInteger(hotspot.choice) || hotspot.choice < 1 || hotspot.choice > choices.length
-          || values.some((value) => !Number.isFinite(value) || value < 0 || value > 100)
-          || hotspot.x + hotspot.width > 100 || hotspot.y + hotspot.height > 100) {
-          errors.push({ location: questionLocation, issue: `이미지 답안 좌표 오류: ${JSON.stringify(hotspot)}` });
+        if (
+          !Number.isInteger(hotspot.choice) ||
+          hotspot.choice < 1 ||
+          hotspot.choice > choices.length ||
+          values.some((value) => !Number.isFinite(value) || value < 0 || value > 100) ||
+          hotspot.x + hotspot.width > 100 ||
+          hotspot.y + hotspot.height > 100
+        ) {
+          errors.push({
+            location: questionLocation,
+            issue: `이미지 답안 좌표 오류: ${JSON.stringify(hotspot)}`,
+          });
         }
       }
       if (question.imageOnly && !question.sourceImage && !(question.images || []).length) {
         manualReview.push({ location: questionLocation, issue: 'imageOnly인데 표시할 문제 이미지 없음' });
       }
-      if (images.length && !question.explanation && !question.explanationHtml && !question.explanationImages?.length) {
+      if (
+        images.length &&
+        !question.explanation &&
+        !question.explanationHtml &&
+        !question.explanationImages?.length
+      ) {
         manualReview.push({
           location: questionLocation,
           issue: '이미지 문제·해설 없음: 원본 육안 검수 필요',
@@ -189,7 +236,13 @@ for (const catalog of catalogs) {
       }
     }
   }
-  catalogRows.push({ key: catalog.key, rounds: catalog.rounds?.length || 0, questions: questionCount, imageQuestions: imageQuestionCount, explanations: explanationCount });
+  catalogRows.push({
+    key: catalog.key,
+    rounds: catalog.rounds?.length || 0,
+    questions: questionCount,
+    imageQuestions: imageQuestionCount,
+    explanations: explanationCount,
+  });
 }
 
 for (const rows of duplicateSignatures.values()) {
@@ -199,7 +252,8 @@ for (const rows of duplicateSignatures.values()) {
 
 const report = {
   generatedAt: new Date().toISOString(),
-  scope: '구조·참조 자동 검사. 실제 정답과 해설의 학술적 정확성 및 업스케일 변형은 원본 육안 대조가 별도로 필요함.',
+  scope:
+    '구조·참조 자동 검사. 실제 정답과 해설의 학술적 정확성 및 업스케일 변형은 원본 육안 대조가 별도로 필요함.',
   totals: {
     catalogs: catalogs.length,
     rounds: catalogRows.reduce((sum, row) => sum + row.rounds, 0),

@@ -8,7 +8,10 @@ const concepts: Array<[string, RegExp]> = [
   ['브라인', /브라인/],
   ['냉동유', /냉동유|냉동기유|윤활유/],
   ['냉매선도', /몰리에르|냉매선도|p[－-]?h선도|압력엔탈피/i],
-  ['냉매', /냉매.*(?:특성|특징|성질|조건|종류|명명|번호|구비)|공비|비공비|천연냉매|자연냉매|신냉매|R[-－]?\d{2,3}[a-z]?/i],
+  [
+    '냉매',
+    /냉매.*(?:특성|특징|성질|조건|종류|명명|번호|구비)|공비|비공비|천연냉매|자연냉매|신냉매|R[-－]?\d{2,3}[a-z]?/i,
+  ],
   ['압력', /진공압|절대압|게이지압|표준대기압/],
   ['열전달', /열전달|열관류|열통과|대수평균|전열면적/],
   ['열량·비열', /잠열|현열|비열|열당량/],
@@ -47,25 +50,32 @@ export function coolingOrderConcept(item: QuestionItem): string | undefined {
 
 function tokens(item: QuestionItem): Set<string> {
   // Number masking is only for proximity; never discard numerical variants.
-  const text = coolingStem(item).toLowerCase().replace(/&[a-z]+;/g, '')
-    .replace(/\d+(?:[.,]\d+)*/g, '#').replace(/[^가-힣a-z#]/g, '');
+  const text = coolingStem(item)
+    .toLowerCase()
+    .replace(/&[a-z]+;/g, '')
+    .replace(/\d+(?:[.,]\d+)*/g, '#')
+    .replace(/[^가-힣a-z#]/g, '');
   return new Set(Array.from({ length: Math.max(0, text.length - 1) }, (_, i) => text.slice(i, i + 2)));
 }
 
 function nearestOrder(items: QuestionItem[]): QuestionItem[] {
   if (items.length < 3) return items.slice();
-  const pending = items.map(item => ({ item, tokens: tokens(item) }));
+  const pending = items.map((item) => ({ item, tokens: tokens(item) }));
   const result: QuestionItem[] = [];
   let current = pending.shift()!;
   while (true) {
     result.push(current.item);
     if (!pending.length) break;
-    let best = 0, bestScore = -1;
+    let best = 0,
+      bestScore = -1;
     for (let i = 0; i < pending.length; i++) {
       const other = pending[i].tokens;
-      const overlap = [...current.tokens].filter(token => other.has(token)).length;
+      const overlap = [...current.tokens].filter((token) => other.has(token)).length;
       const score = overlap / Math.max(1, current.tokens.size + other.size - overlap);
-      if (score > bestScore) { best = i; bestScore = score; }
+      if (score > bestScore) {
+        best = i;
+        bestScore = score;
+      }
     }
     current = pending.splice(best, 1)[0];
   }
@@ -86,5 +96,5 @@ export function orderCoolingSimilar(items: readonly QuestionItem[]): QuestionIte
     group.push(item);
     section.set(key, group);
   });
-  return [...sections.values()].flatMap(section => [...section.values()].flatMap(nearestOrder));
+  return [...sections.values()].flatMap((section) => [...section.values()].flatMap(nearestOrder));
 }

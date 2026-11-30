@@ -61,52 +61,81 @@ export function emptySchoolExamData(): SchoolExamData {
 function validRound(round: unknown): round is Round {
   if (!round || typeof round !== 'object') return false;
   const candidate = round as Partial<Round>;
-  return typeof candidate.id === 'string'
-    && typeof candidate.title === 'string'
-    && Number.isFinite(Number(candidate.year))
-    && Array.isArray(candidate.subjects)
-    && candidate.subjects.every((subject) => typeof subject === 'string')
-    && Array.isArray(candidate.questions)
-    && candidate.questions.every((question) => Boolean(question)
-      && (typeof question.text === 'string' || typeof question.html === 'string')
-      && Array.isArray(question.choices)
-      && question.choices.length === 4
-      && question.choices.every((choice) => choice && typeof choice === 'object'
-        && (typeof choice.text === 'string' || typeof choice.html === 'string'))
-      && Number(question.answer) >= 1
-      && Number(question.answer) <= 4);
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.title === 'string' &&
+    Number.isFinite(Number(candidate.year)) &&
+    Array.isArray(candidate.subjects) &&
+    candidate.subjects.every((subject) => typeof subject === 'string') &&
+    Array.isArray(candidate.questions) &&
+    candidate.questions.every(
+      (question) =>
+        Boolean(question) &&
+        (typeof question.text === 'string' || typeof question.html === 'string') &&
+        Array.isArray(question.choices) &&
+        question.choices.length === 4 &&
+        question.choices.every(
+          (choice) =>
+            choice &&
+            typeof choice === 'object' &&
+            (typeof choice.text === 'string' || typeof choice.html === 'string')
+        ) &&
+        Number(question.answer) >= 1 &&
+        Number(question.answer) <= 4
+    )
+  );
 }
 
 export function normalizeSchoolExamData(value: unknown): SchoolExamData {
   if (!value || typeof value !== 'object') return emptySchoolExamData();
   const source = value as Partial<SchoolExamData>;
-  const rounds = Array.isArray(source.rounds) ? source.rounds.filter(validRound).map((round) => ({
-    ...round,
-    qualificationKey: SCHOOL_EXAM_CATALOG_KEY,
-    qualification: '학교 중간·기말고사',
-    shortQualification: '학교 시험',
-    kind: 'school-exam',
-    questions: round.questions.map((question, index) => ({
-      ...question,
-      number: index + 1,
-      source: question.source || 'school-user',
-      choices: question.choices.slice(0, 4),
-      answer: Math.min(4, Math.max(1, Number(question.answer) || 1)),
-    })),
-  })) : [];
-  const scopes = Array.isArray(source.scopes) ? source.scopes.filter((scope) => scope
-    && typeof scope.id === 'string'
-    && typeof scope.subject === 'string') as SchoolStudyScope[] : [];
-  const memoryCards = Array.isArray(source.memoryCards) ? source.memoryCards.filter((card) => card
-    && typeof card.id === 'string'
-    && typeof card.subject === 'string'
-    && typeof card.prompt === 'string'
-    && typeof card.answer === 'string') as SchoolMemoryCard[] : [];
-  const questionSets = Array.isArray(source.questionSets) ? source.questionSets.filter(set => set
-    && typeof set.id === 'string' && typeof set.title === 'string' && typeof set.subject === 'string'
-    && Array.isArray(set.itemIds) && set.itemIds.every(id => typeof id === 'string')).map(set => ({
-      ...set, itemIds: [...new Set(set.itemIds)],
-    })) : [];
+  const rounds = Array.isArray(source.rounds)
+    ? source.rounds.filter(validRound).map((round) => ({
+        ...round,
+        qualificationKey: SCHOOL_EXAM_CATALOG_KEY,
+        qualification: '학교 중간·기말고사',
+        shortQualification: '학교 시험',
+        kind: 'school-exam',
+        questions: round.questions.map((question, index) => ({
+          ...question,
+          number: index + 1,
+          source: question.source || 'school-user',
+          choices: question.choices.slice(0, 4),
+          answer: Math.min(4, Math.max(1, Number(question.answer) || 1)),
+        })),
+      }))
+    : [];
+  const scopes = Array.isArray(source.scopes)
+    ? (source.scopes.filter(
+        (scope) => scope && typeof scope.id === 'string' && typeof scope.subject === 'string'
+      ) as SchoolStudyScope[])
+    : [];
+  const memoryCards = Array.isArray(source.memoryCards)
+    ? (source.memoryCards.filter(
+        (card) =>
+          card &&
+          typeof card.id === 'string' &&
+          typeof card.subject === 'string' &&
+          typeof card.prompt === 'string' &&
+          typeof card.answer === 'string'
+      ) as SchoolMemoryCard[])
+    : [];
+  const questionSets = Array.isArray(source.questionSets)
+    ? source.questionSets
+        .filter(
+          (set) =>
+            set &&
+            typeof set.id === 'string' &&
+            typeof set.title === 'string' &&
+            typeof set.subject === 'string' &&
+            Array.isArray(set.itemIds) &&
+            set.itemIds.every((id) => typeof id === 'string')
+        )
+        .map((set) => ({
+          ...set,
+          itemIds: [...new Set(set.itemIds)],
+        }))
+    : [];
   return { version: 1, rounds, scopes, memoryCards, questionSets };
 }
 

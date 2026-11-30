@@ -1,8 +1,14 @@
-import {GlassScene} from '../GlassScene';
-import {lazy, type ReactNode} from 'react';
-import {GlassPicker} from '../GlassPicker';
-import {OptionalTool} from '../OptionalTool';
-import {settingsHelp,type SettingsValues,type SettingsContext,type SettingsAction,type SettingChange} from '../../cbt/settingsCatalog';
+import { GlassScene } from '../GlassScene';
+import { lazy, type ReactNode } from 'react';
+import { GlassPicker } from '../GlassPicker';
+import { OptionalTool } from '../OptionalTool';
+import {
+  settingsHelp,
+  type SettingsValues,
+  type SettingsContext,
+  type SettingsAction,
+  type SettingChange,
+} from '../../cbt/settingsCatalog';
 const ThemeStudio = lazy(() => import('./ThemeStudio'));
 export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   const {
@@ -42,9 +48,13 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   } = m;
   return (
     <>
-      {matches('glass') && <section className="setting-group glass-setting" data-setting="glass">
-        <span>리퀴드 글라스</span><GlassScene/><GlassPicker/>
-      </section>}
+      {matches('glass') && (
+        <section className="setting-group glass-setting" data-setting="glass">
+          <span>리퀴드 글라스</span>
+          <GlassScene />
+          <GlassPicker />
+        </section>
+      )}
       <section
         className="setting-group"
         data-setting="mobileModel"
@@ -235,7 +245,9 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
         </div>
       </section>
       {matches('studio') ? (
-        <OptionalTool title="UI·테마 실험실"><ThemeStudio onStartTour={() => emit('action', 'tour')} /></OptionalTool>
+        <OptionalTool title="UI·테마 실험실">
+          <ThemeStudio onStartTour={() => emit('action', 'tour')} />
+        </OptionalTool>
       ) : null}
       <section
         data-setting="solveLayout"
@@ -288,9 +300,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
         className="setting-group"
       >
         <span>UI 스타일</span>
-        <p className="setting-description">
-          테마를 고르면 홈·메뉴·회차·풀이 배경이 함께 바뀝니다.
-        </p>
+        <p className="setting-description">테마를 고르면 홈·메뉴·회차·풀이 배경이 함께 바뀝니다.</p>
         <div className="style-options">
           <button
             aria-pressed={visualStyle === 'default'}
@@ -326,7 +336,16 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             <small>변우석 포토 앨범</small>
           </button>
         </div>
-        {visualStyle !== 'default' && <a className="wall-credits" href={'assets/theme/' + visualStyle + '/SOURCES.md'} target="_blank" rel="noreferrer">테마 사진 출처</a>}
+        {visualStyle !== 'default' && (
+          <a
+            className="wall-credits"
+            href={'assets/theme/' + visualStyle + '/SOURCES.md'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            테마 사진 출처
+          </a>
+        )}
       </section>
       {visualStyle === 'sunjae' ? (
         <section
@@ -449,10 +468,14 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
         <span>글씨체</span>
         <p className="setting-description">문제·보기·해설과 메뉴 글꼴을 함께 바꿉니다.</p>
         <div className="font-family-options">
-          <button type="button" aria-pressed={fontFamilyPreference === 'clear-sans'}
+          <button
+            type="button"
+            aria-pressed={fontFamilyPreference === 'clear-sans'}
             onClick={() => setFontFamilyPreference('clear-sans')}
-            className={fontFamilyPreference === 'clear-sans' ? 'active' : ''}>
-            <strong>클리어 산스</strong><small>Pretendard 기반 · 기본</small>
+            className={fontFamilyPreference === 'clear-sans' ? 'active' : ''}
+          >
+            <strong>클리어 산스</strong>
+            <small>Pretendard 기반 · 기본</small>
           </button>
           <button
             aria-pressed={fontFamilyPreference === 'regular'}
@@ -662,7 +685,9 @@ export function renderSettingsContentData(m: ReturnType<typeof settingsModel>) {
           className="setting-group data-setting pwa-recovery-setting"
         >
           <span>PWA 업데이트 복구</span>
-          {context.pwaRegistrationError && <p role="status">오프라인 준비를 마치지 못했습니다. 온라인 문제 풀이는 계속할 수 있습니다.</p>}
+          {context.pwaRegistrationError && (
+            <p role="status">오프라인 준비를 마치지 못했습니다. 온라인 문제 풀이는 계속할 수 있습니다.</p>
+          )}
           <p>
             업데이트 뒤 화면이 꼬였을 때 학습 기록은 보존하고 이 사이트의 캐시와 서비스워커만 다시 설정합니다.
           </p>
@@ -728,42 +753,108 @@ export function renderSettingsContentData(m: ReturnType<typeof settingsModel>) {
   );
 }
 
-function settingsModel({values,context,visible,onChange,onAction,children}:{values:SettingsValues;context:SettingsContext;visible:ReadonlySet<string>;onChange:(c:SettingChange)=>void;onAction:(a:SettingsAction)=>void;children?:ReactNode}){
- function change<K extends keyof SettingsValues>(key:K,value:SettingsValues[K]){onChange({key,value} as SettingChange);}
-const setFontScale = (value: SettingsValues['fontScale']) => change('fontScale', value);
-const setFontFamilyPreference = (value: SettingsValues['fontFamily']) => change('fontFamily', value);
-const setVisualStyle = (value: SettingsValues['visualStyle']) => change('visualStyle', value);
-const setDisplayPreference = (value: SettingsValues['display']) => change('display', value);
-const setDynamicUiEnabled = (value: SettingsValues['dynamic']) => change('dynamic', value);
-const setSolveLayoutMode = (value: SettingsValues['solveLayout']) => change('solveLayout', value);
-const setAnswerLayout = (value: SettingsValues['answerLayout']) => change('answerLayout', value);
-const setHotspotIndicator = (value: SettingsValues['indicator']) => change('indicator', value);
-const setRestoredImageTheme = (value: SettingsValues['imageTheme']) => change('imageTheme', value);
-const setExperimentalFeatures = (value: SettingsValues['experimental']) => change('experimental', value);
-const setQuestionJudgmentEnabled = (value: SettingsValues['judgment']) => change('judgment', value);
-const setSunjaeRotationSeconds = (value: SettingsValues['rotation']) => change('rotation', value);
-function matches(key: string) { return visible.has(key); }
-function sunjaeRotationLabel(seconds: number) { return !seconds ? '끔' : seconds < 60 ? seconds + '초' : seconds / 60 + '분'; }
- return {values,context,visible,settingsHelp,change,matches,sunjaeRotationLabel,emit:(_event:"action",action:SettingsAction)=>onAction(action),
-isJewelry:context.jewelry,
-isNativeApp:context.native,
-theme:values.theme,
-fontScale:values.fontScale,
-fontFamilyPreference:values.fontFamily,
-visualStyle:values.visualStyle,
-displayPreference:values.display,
-dynamicUiEnabled:values.dynamic,
-solveLayoutMode:values.solveLayout,
-answerLayout:values.answerLayout,
-hotspotIndicator:values.indicator,
-restoredImageTheme:values.imageTheme,
-explanationDisplay:values.explanationDisplay,
-experimentalFeaturesEnabled:values.experimental,
-questionJudgmentEnabled:values.judgment,
-sunjaeRotationSeconds:values.rotation,
-setFontScale, setFontFamilyPreference, setVisualStyle, setDisplayPreference, setDynamicUiEnabled, setSolveLayoutMode, setAnswerLayout, setHotspotIndicator, setRestoredImageTheme, setExperimentalFeatures, setQuestionJudgmentEnabled, setSunjaeRotationSeconds};
+function settingsModel({
+  values,
+  context,
+  visible,
+  onChange,
+  onAction,
+  children,
+}: {
+  values: SettingsValues;
+  context: SettingsContext;
+  visible: ReadonlySet<string>;
+  onChange: (c: SettingChange) => void;
+  onAction: (a: SettingsAction) => void;
+  children?: ReactNode;
+}) {
+  function change<K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) {
+    onChange({ key, value } as SettingChange);
+  }
+  const setFontScale = (value: SettingsValues['fontScale']) => change('fontScale', value);
+  const setFontFamilyPreference = (value: SettingsValues['fontFamily']) => change('fontFamily', value);
+  const setVisualStyle = (value: SettingsValues['visualStyle']) => change('visualStyle', value);
+  const setDisplayPreference = (value: SettingsValues['display']) => change('display', value);
+  const setDynamicUiEnabled = (value: SettingsValues['dynamic']) => change('dynamic', value);
+  const setSolveLayoutMode = (value: SettingsValues['solveLayout']) => change('solveLayout', value);
+  const setAnswerLayout = (value: SettingsValues['answerLayout']) => change('answerLayout', value);
+  const setHotspotIndicator = (value: SettingsValues['indicator']) => change('indicator', value);
+  const setRestoredImageTheme = (value: SettingsValues['imageTheme']) => change('imageTheme', value);
+  const setExperimentalFeatures = (value: SettingsValues['experimental']) => change('experimental', value);
+  const setQuestionJudgmentEnabled = (value: SettingsValues['judgment']) => change('judgment', value);
+  const setSunjaeRotationSeconds = (value: SettingsValues['rotation']) => change('rotation', value);
+  function matches(key: string) {
+    return visible.has(key);
+  }
+  function sunjaeRotationLabel(seconds: number) {
+    return !seconds ? '끔' : seconds < 60 ? seconds + '초' : seconds / 60 + '분';
+  }
+  return {
+    values,
+    context,
+    visible,
+    settingsHelp,
+    change,
+    matches,
+    sunjaeRotationLabel,
+    emit: (_event: 'action', action: SettingsAction) => onAction(action),
+    isJewelry: context.jewelry,
+    isNativeApp: context.native,
+    theme: values.theme,
+    fontScale: values.fontScale,
+    fontFamilyPreference: values.fontFamily,
+    visualStyle: values.visualStyle,
+    displayPreference: values.display,
+    dynamicUiEnabled: values.dynamic,
+    solveLayoutMode: values.solveLayout,
+    answerLayout: values.answerLayout,
+    hotspotIndicator: values.indicator,
+    restoredImageTheme: values.imageTheme,
+    explanationDisplay: values.explanationDisplay,
+    experimentalFeaturesEnabled: values.experimental,
+    questionJudgmentEnabled: values.judgment,
+    sunjaeRotationSeconds: values.rotation,
+    setFontScale,
+    setFontFamilyPreference,
+    setVisualStyle,
+    setDisplayPreference,
+    setDynamicUiEnabled,
+    setSolveLayoutMode,
+    setAnswerLayout,
+    setHotspotIndicator,
+    setRestoredImageTheme,
+    setExperimentalFeatures,
+    setQuestionJudgmentEnabled,
+    setSunjaeRotationSeconds,
+  };
 }
-export function SettingsControls({values,context,visible,onChange,onAction,children}:{values:SettingsValues;context:SettingsContext;visible:ReadonlySet<string>;onChange:(c:SettingChange)=>void;onAction:(a:SettingsAction)=>void;children?:ReactNode}){
- const model=settingsModel({values,context,visible,onChange,onAction});
- return <div className="legacy-settings-content"><div data-react-view="settings-controls" style={{display:"contents"}}>{renderSettingsContent(model)}</div><section data-setting="data" style={{display:visible.has("data")?undefined:"none"}}>{children}</section><div data-react-view="settings-controls-data" style={{display:"contents"}}>{renderSettingsContentData(model)}</div></div>;
+export function SettingsControls({
+  values,
+  context,
+  visible,
+  onChange,
+  onAction,
+  children,
+}: {
+  values: SettingsValues;
+  context: SettingsContext;
+  visible: ReadonlySet<string>;
+  onChange: (c: SettingChange) => void;
+  onAction: (a: SettingsAction) => void;
+  children?: ReactNode;
+}) {
+  const model = settingsModel({ values, context, visible, onChange, onAction });
+  return (
+    <div className="legacy-settings-content">
+      <div data-react-view="settings-controls" style={{ display: 'contents' }}>
+        {renderSettingsContent(model)}
+      </div>
+      <section data-setting="data" style={{ display: visible.has('data') ? undefined : 'none' }}>
+        {children}
+      </section>
+      <div data-react-view="settings-controls-data" style={{ display: 'contents' }}>
+        {renderSettingsContentData(model)}
+      </div>
+    </div>
+  );
 }

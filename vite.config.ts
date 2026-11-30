@@ -27,7 +27,7 @@ export default defineConfig({
           if (output.type !== 'chunk') continue;
           for (const id of Object.keys(output.modules)) {
             if (/\.vue(?:\?|$)|\/node_modules\/(?:vue|@vue|@vueuse)\//.test(id))
-              this.error('Unexpected Vue runtime in '+output.fileName+': '+id);
+              this.error('Unexpected Vue runtime in ' + output.fileName + ': ' + id);
           }
         }
       },
@@ -47,8 +47,12 @@ export default defineConfig({
             .replace(/src="data\/study-start\.js\?v=\d+"/, 'type="module" src="/src/cbt/main.ts"')
             .replace(/src="modern\/admin\.js\?v=\d+"/, 'src="/src/admin/admin.ts"')
             .replace(/'\.\/modern\/visitor\.js\?v=\d+'/, "'/src/visitor.ts'")
-            .replace(/<script src="cloud-config\.js\?v=\d+"><\/script>/,
-              existsSync(resolve(projectRoot, 'cloud-config.local.js')) ? '<script src="/cloud-config.local.js"></script>' : '');
+            .replace(
+              /<script src="cloud-config\.js\?v=\d+"><\/script>/,
+              existsSync(resolve(projectRoot, 'cloud-config.local.js'))
+                ? '<script src="/cloud-config.local.js"></script>'
+                : ''
+            );
         },
       },
     },
@@ -67,13 +71,14 @@ export default defineConfig({
         sourcemap: false,
       },
     }),
-    analyzeBundle && visualizer({
-      filename: `work/bundle-report-v${buildVersion}.html`,
-      gzipSize: true,
-      brotliSize: true,
-      open: false,
-      template: 'treemap',
-    }),
+    analyzeBundle &&
+      visualizer({
+        filename: `work/bundle-report-v${buildVersion}.html`,
+        gzipSize: true,
+        brotliSize: true,
+        open: false,
+        template: 'treemap',
+      }),
   ],
   build: {
     outDir: 'modern',
@@ -89,7 +94,7 @@ export default defineConfig({
         admin: resolve(projectRoot, 'src/admin/admin.ts'),
         visitor: resolve(projectRoot, 'src/visitor.ts'),
         cbt: resolve(projectRoot, 'src/cbt/main.ts'),
-        mobile: resolve(projectRoot, 'src/cbt/mobile.ts')
+        mobile: resolve(projectRoot, 'src/cbt/mobile.ts'),
       },
       output: {
         manualChunks: (id) => {
@@ -103,8 +108,15 @@ export default defineConfig({
         // Lazy component styles change their scoped selectors when the component changes.
         // Version their URLs too, so an older service worker cannot mix old CSS
         // with a new component chunk. The entry CSS uses a versioned HTML query.
-        assetFileNames: (assetInfo) => assetInfo.name === 'main.css' ? 'cbt.css' : assetInfo.name === 'admin.css' ? 'admin.css' : assetInfo.name?.endsWith('.css') ? `[name]-v${buildVersion}[extname]` : 'assets/[name]-[hash][extname]'
-      }
-    }
-  }
+        assetFileNames: (assetInfo) =>
+          assetInfo.name === 'main.css'
+            ? 'cbt.css'
+            : assetInfo.name === 'admin.css'
+              ? 'admin.css'
+              : assetInfo.name?.endsWith('.css')
+                ? `[name]-v${buildVersion}[extname]`
+                : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
 });

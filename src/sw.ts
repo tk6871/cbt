@@ -6,13 +6,31 @@ const worker = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `unified-industrial-cbt-v${__CBT_BUILD_VERSION__}`;
 const versionQuery = `v=${__CBT_BUILD_VERSION__}`;
 const CORE = [
-  './', './index.html', './jewelry.html', './next.html', './recovery.html', './manifest.webmanifest', './jewelry.webmanifest',
-  './assets/icons/icon-192.png', './assets/icons/icon-512.png',
-  `./data/study-start.js?${versionQuery}`, `./data/catalog-index.js?${versionQuery}`, `./data/catalog-bootstrap.js?${versionQuery}`,
-  './data/jewelry.js?v=255', './data/changelog.js?v=255', `./data/changelog-vue.js?${versionQuery}`,
-  './calculator.html', './calculator.css?v=321', './calculator.js?v=255', './vendor/math.js?v=194',
-  './admin.html', './cloud-config.js?v=200',
-  `./modern/cbt.css?${versionQuery}`, `./modern/cbt.js?${versionQuery}`, `./modern/mobile.js?${versionQuery}`, './modern/visitor.js?v=255',
+  './',
+  './index.html',
+  './jewelry.html',
+  './next.html',
+  './recovery.html',
+  './manifest.webmanifest',
+  './jewelry.webmanifest',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  `./data/study-start.js?${versionQuery}`,
+  `./data/catalog-index.js?${versionQuery}`,
+  `./data/catalog-bootstrap.js?${versionQuery}`,
+  './data/jewelry.js?v=255',
+  './data/changelog.js?v=255',
+  `./data/changelog-vue.js?${versionQuery}`,
+  './calculator.html',
+  './calculator.css?v=321',
+  './calculator.js?v=255',
+  './vendor/math.js?v=194',
+  './admin.html',
+  './cloud-config.js?v=200',
+  `./modern/cbt.css?${versionQuery}`,
+  `./modern/cbt.js?${versionQuery}`,
+  `./modern/mobile.js?${versionQuery}`,
+  './modern/visitor.js?v=255',
   // Resolve actual imports and their CSS from the build manifest, not guessed chunk names.
   './modern/__CBT_STATIC_CHUNKS__',
   // sync-pwa-service-worker.mjs resolves the actual content-hashed worker.
@@ -21,11 +39,13 @@ const CORE = [
 
 async function refreshCoreCache(): Promise<void> {
   const cache = await caches.open(CACHE);
-  await Promise.all(CORE.map(async (url) => {
-    const response = await fetch(url, { cache: 'reload' });
-    if (!response.ok) throw new Error(`Failed to cache ${url}`);
-    await cache.put(url, response);
-  }));
+  await Promise.all(
+    CORE.map(async (url) => {
+      const response = await fetch(url, { cache: 'reload' });
+      if (!response.ok) throw new Error(`Failed to cache ${url}`);
+      await cache.put(url, response);
+    })
+  );
 }
 
 worker.addEventListener('install', (event) => {
@@ -40,11 +60,16 @@ worker.addEventListener('message', (event) => {
 
 worker.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys
-        .filter((key) => key.startsWith('unified-industrial-cbt-') && key !== CACHE)
-        .map((key) => caches.delete(key))))
-      .then(() => worker.clients.claim()),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('unified-industrial-cbt-') && key !== CACHE)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => worker.clients.claim())
   );
 });
 
@@ -52,37 +77,45 @@ worker.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   // Account-authorized files must never use the offline cache or HTML fallback.
   if (event.request.headers.has('authorization')) return;
-  event.respondWith((async (): Promise<Response> => {
-    const request = event.request;
-    const url = new URL(request.url);
-    const sameOrigin = url.origin === worker.location.origin;
-    const networkFirst = sameOrigin && (
-      url.pathname.endsWith('/')
-      || /\/(?:index\.html|jewelry\.html|next\.html|recovery\.html|admin\.html|cloud-config\.js|modern\/(?:cbt|mobile|admin)\.js|modern\/(?:cbt|admin)\.css|data\/(?:catalog-index|catalog-bootstrap|changelog(?:-vue)?)\.js)$/.test(url.pathname)
-    );
+  event.respondWith(
+    (async (): Promise<Response> => {
+      const request = event.request;
+      const url = new URL(request.url);
+      const sameOrigin = url.origin === worker.location.origin;
+      const networkFirst =
+        sameOrigin &&
+        (url.pathname.endsWith('/') ||
+          /\/(?:index\.html|jewelry\.html|next\.html|recovery\.html|admin\.html|cloud-config\.js|modern\/(?:cbt|mobile|admin)\.js|modern\/(?:cbt|admin)\.css|data\/(?:catalog-index|catalog-bootstrap|changelog(?:-vue)?)\.js)$/.test(
+            url.pathname
+          ));
 
-    if (networkFirst) {
+      if (networkFirst) {
+        try {
+          const response = await fetch(request, { cache: 'no-store' });
+          if (response.ok) void (await caches.open(CACHE)).put(request, response.clone());
+          return response;
+        } catch {
+          return (
+            (await caches.match(request, { ignoreSearch: true })) ||
+            (request.mode === 'navigate' ? await caches.match('./index.html') : undefined) ||
+            Response.error()
+          );
+        }
+      }
+
+      const cached = await caches.match(request);
+      if (cached) return cached;
       try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response.ok) void (await caches.open(CACHE)).put(request, response.clone());
+        const response = await fetch(request);
+        if (response.ok && sameOrigin) void (await caches.open(CACHE)).put(request, response.clone());
         return response;
       } catch {
-        return (await caches.match(request, { ignoreSearch: true }))
-          || (request.mode === 'navigate' ? await caches.match('./index.html') : undefined)
-          || Response.error();
+        return (
+          (request.mode === 'navigate' ? await caches.match('./index.html') : undefined) || Response.error()
+        );
       }
-    }
-
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response.ok && sameOrigin) void (await caches.open(CACHE)).put(request, response.clone());
-      return response;
-    } catch {
-      return (request.mode === 'navigate' ? await caches.match('./index.html') : undefined) || Response.error();
-    }
-  })());
+    })()
+  );
 });
 
 export {};

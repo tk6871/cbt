@@ -11,14 +11,15 @@ function readObject(path) {
 const generated = readObject('src/cbt/generatedHvacHotspots.ts');
 const reviewed = readObject('src/cbt/reviewedHvacHotspots.ts');
 const segmentsArgument = process.argv.indexOf('--segments');
-const segmentsPath = segmentsArgument >= 0
-  ? process.argv[segmentsArgument + 1]
-  : 'src/cbt/generatedHvacAnswerSegments.ts';
+const segmentsPath =
+  segmentsArgument >= 0 ? process.argv[segmentsArgument + 1] : 'src/cbt/generatedHvacAnswerSegments.ts';
 const generatedSegments = readObject(segmentsPath);
 const reviewedSegments = readObject('src/cbt/reviewedHvacAnswerSegments.ts');
 const segments = Object.fromEntries(
-  [...new Set([...Object.keys(generatedSegments), ...Object.keys(reviewedSegments)])]
-    .map((image) => [image, { ...generatedSegments[image], ...reviewedSegments[image] }]),
+  [...new Set([...Object.keys(generatedSegments), ...Object.keys(reviewedSegments)])].map((image) => [
+    image,
+    { ...generatedSegments[image], ...reviewedSegments[image] },
+  ])
 );
 const hotspots = { ...generated, ...reviewed };
 const errors = [];
@@ -48,12 +49,17 @@ function unifiedAnswerHotspot(hotspot, choiceSegments) {
 }
 
 function unifiedAnswerHotspots(imageHotspots, imageSegments = {}) {
-  const boxes = imageHotspots.map((hotspot) => unifiedAnswerHotspot(hotspot, imageSegments[hotspot.choice] || []));
+  const boxes = imageHotspots.map((hotspot) =>
+    unifiedAnswerHotspot(hotspot, imageSegments[hotspot.choice] || [])
+  );
   const minX = Math.min(...imageHotspots.map((hotspot) => hotspot.x));
   const maxX = Math.max(...imageHotspots.map((hotspot) => hotspot.x));
   const twoColumns = maxX - minX > 24;
   const columns = twoColumns
-    ? [boxes.filter((box) => box.choice === 1 || box.choice === 3), boxes.filter((box) => box.choice === 2 || box.choice === 4)]
+    ? [
+        boxes.filter((box) => box.choice === 1 || box.choice === 3),
+        boxes.filter((box) => box.choice === 2 || box.choice === 4),
+      ]
     : [boxes];
   if (twoColumns) {
     const [leftColumn, rightColumn] = columns;
@@ -86,15 +92,17 @@ function unifiedAnswerHotspots(imageHotspots, imageSegments = {}) {
   return boxes;
 }
 
-const hotspotCss = fs.readFileSync('src/cbt/cbt.css', 'utf8')
-  .match(/\.image-answer-hotspot\s*\{[^}]+\}/)?.[0] || '';
+const hotspotCss =
+  fs.readFileSync('src/cbt/cbt.css', 'utf8').match(/\.image-answer-hotspot\s*\{[^}]+\}/)?.[0] || '';
 if (/min-(?:width|height)\s*:/.test(hotspotCss)) {
   errors.push('모바일에서 답안 클릭 구역을 겹치게 만드는 CSS 최소 크기가 남아 있습니다.');
 }
 
 const questionCard = fs.readFileSync('src/react/session/QuestionCard.tsx', 'utf8');
-if (!/unifiedHotspots\.map\(hit =>/.test(questionCard)
-  || !/return \[hotspotStyle\(hotspot\)\]/.test(questionCard)) {
+if (
+  !/unifiedHotspots\.map\(hit =>/.test(questionCard) ||
+  !/return \[hotspotStyle\(hotspot\)\]/.test(questionCard)
+) {
   errors.push('마우스 올림·클릭·선택 표시가 같은 단일 답안 박스를 사용하지 않습니다.');
 }
 
@@ -108,10 +116,18 @@ for (const [image, imageHotspots] of Object.entries(hotspots)) {
   unifiedBoxCount += boxes.length;
   for (const box of boxes) {
     const values = [box.x, box.y, box.width, box.height];
-    if (values.some((value) => !Number.isFinite(value))
-      || box.x < 0 || box.y < 0 || box.width <= 0 || box.height <= 0
-      || box.x + box.width > 100.01 || box.y + box.height > 100.01) {
-      errors.push(`${image}/${box.choice}: 통합 답안 박스가 이미지 범위를 벗어났습니다. ${JSON.stringify(box)}`);
+    if (
+      values.some((value) => !Number.isFinite(value)) ||
+      box.x < 0 ||
+      box.y < 0 ||
+      box.width <= 0 ||
+      box.height <= 0 ||
+      box.x + box.width > 100.01 ||
+      box.y + box.height > 100.01
+    ) {
+      errors.push(
+        `${image}/${box.choice}: 통합 답안 박스가 이미지 범위를 벗어났습니다. ${JSON.stringify(box)}`
+      );
     }
   }
   for (let leftIndex = 0; leftIndex < boxes.length; leftIndex += 1) {
@@ -119,7 +135,9 @@ for (const [image, imageHotspots] of Object.entries(hotspots)) {
       const overlap = intersection(boxes[leftIndex], boxes[rightIndex]);
       if (overlap.width > 0.001 && overlap.height > 0.001) {
         unifiedOverlapCount += 1;
-        errors.push(`${image}/${boxes[leftIndex].choice}-${boxes[rightIndex].choice}: 통합 답안 박스가 겹칩니다.`);
+        errors.push(
+          `${image}/${boxes[leftIndex].choice}-${boxes[rightIndex].choice}: 통합 답안 박스가 겹칩니다.`
+        );
       }
     }
   }
@@ -133,7 +151,10 @@ for (const [image, imageHotspots] of Object.entries(hotspots)) {
       const retainedArea = Math.max(0, overlap.width) * Math.max(0, overlap.height);
       const sourceArea = segment.width * segment.height;
       if (retainedArea / sourceArea >= 0.9) containedSegmentCount += 1;
-      else errors.push(`${image}/${hotspot.choice}: 통합 박스가 OCR 조각을 90% 이상 포함하지 못합니다. ${JSON.stringify(segment)}`);
+      else
+        errors.push(
+          `${image}/${hotspot.choice}: 통합 박스가 OCR 조각을 90% 이상 포함하지 못합니다. ${JSON.stringify(segment)}`
+        );
     }
   }
 }
@@ -186,7 +207,8 @@ const maximumBottomRegressions = [
 for (const [image, choice, maximum] of maximumBottomRegressions) {
   const box = unifiedAnswerHotspots(hotspots[image], segments[image]).find((item) => item.choice === choice);
   const bottom = box ? box.y + box.height : Number.POSITIVE_INFINITY;
-  if (bottom > maximum) errors.push(`${image}/${choice}: 과목명·하단 문구 침범 회귀 검사 실패 (bottom=${bottom})`);
+  if (bottom > maximum)
+    errors.push(`${image}/${choice}: 과목명·하단 문구 침범 회귀 검사 실패 (bottom=${bottom})`);
 }
 
 const visualBoundaryRegressions = [
@@ -222,14 +244,20 @@ const visualBoundaryRegressions = [
 ];
 for (const [image, choice, rule, expected] of visualBoundaryRegressions) {
   const box = unifiedAnswerHotspots(hotspots[image], segments[image]).find((item) => item.choice === choice);
-  const value = !box ? Number.NaN
-    : rule === 'bottomMax' || rule === 'bottomMin' ? box.y + box.height
-      : rule === 'topMax' || rule === 'topMin' ? box.y
-        : rule === 'rightMin' ? box.x + box.width
-          : rule === 'widthMin' ? box.width : box.height;
-  const failed = !Number.isFinite(value)
-    || (rule.endsWith('Max') ? value > expected : value < expected);
-  if (failed) errors.push(`${image}/${choice}: 원본 육안 검수 경계 회귀 실패 (${rule}=${value}, 기준=${expected})`);
+  const value = !box
+    ? Number.NaN
+    : rule === 'bottomMax' || rule === 'bottomMin'
+      ? box.y + box.height
+      : rule === 'topMax' || rule === 'topMin'
+        ? box.y
+        : rule === 'rightMin'
+          ? box.x + box.width
+          : rule === 'widthMin'
+            ? box.width
+            : box.height;
+  const failed = !Number.isFinite(value) || (rule.endsWith('Max') ? value > expected : value < expected);
+  if (failed)
+    errors.push(`${image}/${choice}: 원본 육안 검수 경계 회귀 실패 (${rule}=${value}, 기준=${expected})`);
 }
 
 for (const [image, imageSegments] of Object.entries(segments)) {
@@ -240,16 +268,26 @@ for (const [image, imageSegments] of Object.entries(segments)) {
   }
   for (const [choiceText, choiceSegments] of Object.entries(imageSegments)) {
     const choice = Number(choiceText);
-    if (!imageHotspots.some((item) => item.choice === choice) || !Array.isArray(choiceSegments) || !choiceSegments.length) {
+    if (
+      !imageHotspots.some((item) => item.choice === choice) ||
+      !Array.isArray(choiceSegments) ||
+      !choiceSegments.length
+    ) {
       errors.push(`${image}/${choice}: 답안 또는 OCR 좌표 형식이 잘못됐습니다.`);
       continue;
     }
     for (const segment of choiceSegments) {
       segmentCount += 1;
       const values = [segment.x, segment.y, segment.width, segment.height];
-      if (values.some((value) => !Number.isFinite(value))
-        || segment.x < 0 || segment.y < 0 || segment.width <= 0 || segment.height <= 0
-        || segment.x + segment.width > 100.01 || segment.y + segment.height > 100.01) {
+      if (
+        values.some((value) => !Number.isFinite(value)) ||
+        segment.x < 0 ||
+        segment.y < 0 ||
+        segment.width <= 0 ||
+        segment.height <= 0 ||
+        segment.x + segment.width > 100.01 ||
+        segment.y + segment.height > 100.01
+      ) {
         errors.push(`${image}/${choice}: 이미지 범위를 벗어난 OCR 좌표 ${JSON.stringify(segment)}`);
       }
     }
@@ -273,9 +311,15 @@ if (segmentCount < 5000) {
   errors.push(`OCR 답안 조각이 비정상적으로 줄었습니다. (${segmentCount}/최소 5,000)`);
 }
 
-console.log(`PaddleOCR 좌표: ${Object.keys(segments).length}/${Object.keys(hotspots).length}장, ${segmentCount.toLocaleString()}개`);
-console.log(`답안별 단일 박스: ${unifiedBoxCount.toLocaleString()}개 (여러 조각 통합 ${multiLineChoices.toLocaleString()}개)`);
-console.log(`통합 박스에 연결된 OCR 조각: ${containedSegmentCount.toLocaleString()}/${segmentCount.toLocaleString()}개`);
+console.log(
+  `PaddleOCR 좌표: ${Object.keys(segments).length}/${Object.keys(hotspots).length}장, ${segmentCount.toLocaleString()}개`
+);
+console.log(
+  `답안별 단일 박스: ${unifiedBoxCount.toLocaleString()}개 (여러 조각 통합 ${multiLineChoices.toLocaleString()}개)`
+);
+console.log(
+  `통합 박스에 연결된 OCR 조각: ${containedSegmentCount.toLocaleString()}/${segmentCount.toLocaleString()}개`
+);
 console.log(`통합 답안 박스 겹침: ${unifiedOverlapCount}건`);
 console.log(`픽셀 분석 대체: 이미지 ${missingImages.length}장, 답안 ${missingChoices.length}개`);
 if (missingImages.length) console.log(`이미지 대체 대상: ${missingImages.join(', ')}`);

@@ -1,5 +1,5 @@
 import type { PatchViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import { problemImage } from '../../cbt/problemImages';
 
 export function renderPatchView(m: PatchViewModel) {
@@ -82,31 +82,45 @@ export function renderPatchView(m: PatchViewModel) {
       ) : null}
       <div className="patch-timeline">
         {patchEntries.map((entry, index) => {
-          const changes = <ul>{entry.changes.map((change) => <li key={change}>{change}</li>)}</ul>;
+          const changes = (
+            <ul>
+              {entry.changes.map((change) => (
+                <li key={change}>{change}</li>
+              ))}
+            </ul>
+          );
           return (
-          <article
-            key={`${entry.version}-${entry.date}-${entry.title}`}
-            className={normalizeClass([{ latest: index === 0 }])}
-          >
-            <div className="patch-version">
-              <span>v{entry.version}</span>
-              <small>{entry.date}</small>
-            </div>
-            <div>
-              <header>
-                <h2>{entry.title}</h2>
-                {index === 0 ? <b>최신</b> : null}
-              </header>
-              <p>{entry.summary}</p>
-              <div className="patch-tags">
-                {(entry.tags || []).map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
+            <article
+              key={`${entry.version}-${entry.date}-${entry.title}`}
+              className={normalizeClass([{ latest: index === 0 }])}
+            >
+              <div className="patch-version">
+                <span>v{entry.version}</span>
+                <small>{entry.date}</small>
               </div>
-              {entry.changes.length > 4 ? <details><summary>세부 변경 {entry.changes.length}건 보기</summary>{changes}</details> : changes}
-            </div>
-          </article>
-        );})}
+              <div>
+                <header>
+                  <h2>{entry.title}</h2>
+                  {index === 0 ? <b>최신</b> : null}
+                </header>
+                <p>{entry.summary}</p>
+                <div className="patch-tags">
+                  {(entry.tags || []).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                {entry.changes.length > 4 ? (
+                  <details>
+                    <summary>세부 변경 {entry.changes.length}건 보기</summary>
+                    {changes}
+                  </details>
+                ) : (
+                  changes
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </>
   );

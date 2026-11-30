@@ -10,9 +10,13 @@
   const historyPanel = document.getElementById('historyPanel');
   const historyList = document.getElementById('historyList');
   const visualStyleButton = document.querySelector('[data-action="visual-style"]');
-  const CALCULATOR_SPACE = new URLSearchParams(location.search).get('space') === 'jewelry' ? 'jewelry' : 'industrial';
+  const CALCULATOR_SPACE =
+    new URLSearchParams(location.search).get('space') === 'jewelry' ? 'jewelry' : 'industrial';
   const LEGACY_VISUAL_STYLE_KEY = 'unified-cbt-visual-style';
-  const VISUAL_STYLE_KEY = CALCULATOR_SPACE === 'jewelry' ? 'unified-jewelry-cbt-visual-style' : 'unified-industrial-cbt-visual-style';
+  const VISUAL_STYLE_KEY =
+    CALCULATOR_SPACE === 'jewelry'
+      ? 'unified-jewelry-cbt-visual-style'
+      : 'unified-industrial-cbt-visual-style';
   const DYNAMIC_UI_KEY = 'unified-cbt-dynamic-ui';
   let angleMode = 'deg';
   let shift = false;
@@ -30,15 +34,22 @@
   }
 
   function applyVisualStyle(style = savedVisualStyle()) {
-    const normalized = style === 'simpsons' || (style === 'sunjae' && CALCULATOR_SPACE === 'jewelry') ? style : 'default';
+    const normalized =
+      style === 'simpsons' || (style === 'sunjae' && CALCULATOR_SPACE === 'jewelry') ? style : 'default';
     document.documentElement.dataset.visualStyle = normalized;
     if (visualStyleButton) {
-      visualStyleButton.textContent = normalized === 'default' ? '🍩' : normalized === 'simpsons' && CALCULATOR_SPACE === 'jewelry' ? '☂' : 'CBT';
-      visualStyleButton.title = normalized === 'default'
-        ? '심슨 계산기로 바꾸기'
-        : normalized === 'simpsons' && CALCULATOR_SPACE === 'jewelry'
-          ? '선재 업고 튀어 계산기로 바꾸기'
-          : '기본 CBT 계산기로 바꾸기';
+      visualStyleButton.textContent =
+        normalized === 'default'
+          ? '🍩'
+          : normalized === 'simpsons' && CALCULATOR_SPACE === 'jewelry'
+            ? '☂'
+            : 'CBT';
+      visualStyleButton.title =
+        normalized === 'default'
+          ? '심슨 계산기로 바꾸기'
+          : normalized === 'simpsons' && CALCULATOR_SPACE === 'jewelry'
+            ? '선재 업고 튀어 계산기로 바꾸기'
+            : '기본 CBT 계산기로 바꾸기';
     }
   }
 
@@ -48,9 +59,17 @@
 
   function switchVisualStyle() {
     const current = document.documentElement.dataset.visualStyle;
-    const next = current === 'default' ? 'simpsons' : current === 'simpsons' && CALCULATOR_SPACE === 'jewelry' ? 'sunjae' : 'default';
+    const next =
+      current === 'default'
+        ? 'simpsons'
+        : current === 'simpsons' && CALCULATOR_SPACE === 'jewelry'
+          ? 'sunjae'
+          : 'default';
     localStorage.setItem(VISUAL_STYLE_KEY, next);
-    if (document.documentElement.dataset.dynamicUi !== 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      document.documentElement.dataset.dynamicUi !== 'on' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       applyVisualStyle(next);
       return;
     }
@@ -108,7 +127,9 @@
 
   function format(value) {
     if (fractionMode && typeof value === 'number' && Number.isFinite(value)) {
-      try { return window.math.fraction(value).toFraction(true); } catch (error) {}
+      try {
+        return window.math.fraction(value).toFraction(true);
+      } catch (error) {}
     }
     return window.math.format(value, { precision: 14 });
   }
@@ -150,19 +171,31 @@
 
   function moveCaret(direction) {
     const current = input.selectionStart ?? input.value.length;
-    const next = direction === 'left' || direction === 'up' ? Math.max(0, current - 1) : Math.min(input.value.length, current + 1);
+    const next =
+      direction === 'left' || direction === 'up'
+        ? Math.max(0, current - 1)
+        : Math.min(input.value.length, current + 1);
     input.setSelectionRange(next, next);
     input.focus();
   }
 
   function renderHistory() {
     historyList.innerHTML = history.length
-      ? history.map((item, index) => `<li data-history="${index}">${escapeHtml(item.expression)} = <b>${escapeHtml(item.result)}</b></li>`).join('')
+      ? history
+          .map(
+            (item, index) =>
+              `<li data-history="${index}">${escapeHtml(item.expression)} = <b>${escapeHtml(item.result)}</b></li>`
+          )
+          .join('')
       : '<li>아직 계산 기록이 없습니다.</li>';
   }
 
   function escapeHtml(value) {
-    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
   }
 
   document.addEventListener('click', (event) => {
@@ -192,7 +225,13 @@
     } else if (action === 'clear') clearAll();
     else if (action === 'backspace') backspace();
     else if (action === 'equals') evaluate();
-    else if (action === 'caret-left' || action === 'caret-up' || action === 'caret-right' || action === 'caret-down') moveCaret(action.replace('caret-', ''));
+    else if (
+      action === 'caret-left' ||
+      action === 'caret-up' ||
+      action === 'caret-right' ||
+      action === 'caret-down'
+    )
+      moveCaret(action.replace('caret-', ''));
     else if (action === 'memory-recall') {
       if (shift) {
         const numeric = Number(answer);
@@ -200,8 +239,7 @@
         memoryStatus.classList.toggle('on', memory !== 0);
         setModifier('shift', false);
       } else insert('M');
-    }
-    else if (action === 'memory-add') {
+    } else if (action === 'memory-add') {
       const numeric = Number(answer);
       if (Number.isFinite(numeric)) memory += shift ? -numeric : numeric;
       memoryStatus.classList.toggle('on', memory !== 0);

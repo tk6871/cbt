@@ -1,11 +1,11 @@
 import type { CalculationViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 import { problemImage } from '../../cbt/problemImages';
-import {lazy,Suspense} from 'react';
-import {OptionalTool} from '../OptionalTool';
-const MathFormula=lazy(()=>import('../practical/MathFormula'));
-const FormulaWorkbench=lazy(()=>import('./FormulaWorkbench'));
+import { lazy, Suspense } from 'react';
+import { OptionalTool } from '../OptionalTool';
+const MathFormula = lazy(() => import('../practical/MathFormula'));
+const FormulaWorkbench = lazy(() => import('./FormulaWorkbench'));
 export function renderCalculationView(m: CalculationViewModel) {
   const {
     beginSession,
@@ -65,7 +65,13 @@ export function renderCalculationView(m: CalculationViewModel) {
         </div>
       </section>
       {formulaWorkbenchOpen ? (
-        <OptionalTool title="수식 계산 실험실"><FormulaWorkbench onClose={()=>{m.formulaWorkbenchOpen=false;}}/></OptionalTool>
+        <OptionalTool title="수식 계산 실험실">
+          <FormulaWorkbench
+            onClose={() => {
+              m.formulaWorkbenchOpen = false;
+            }}
+          />
+        </OptionalTool>
       ) : null}
       {selectedCatalog.key === 'hvac' || selectedCatalog.key === 'hvac-hansol' ? (
         <section className="calculator-memory-sheet">
@@ -171,7 +177,9 @@ export function renderCalculationView(m: CalculationViewModel) {
                   </section>
                   <section className="is-katex">
                     <span>KaTeX</span>
-                    <Suspense fallback={null}><MathFormula {...{ tex: sample.tex, label: `${sample.title} 수식` }}/></Suspense>
+                    <Suspense fallback={null}>
+                      <MathFormula {...{ tex: sample.tex, label: `${sample.title} 수식` }} />
+                    </Suspense>
                   </section>
                 </article>
               ))}
@@ -303,7 +311,7 @@ export function renderCalculationView(m: CalculationViewModel) {
                       `${item.round.year}년 ${item.question.number}번 계산 풀이`,
                       [item],
                       {},
-                      { calculationMode: true },
+                      { calculationMode: true }
                     );
                   }}
                 >

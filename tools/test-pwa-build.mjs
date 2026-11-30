@@ -7,16 +7,17 @@ const root = resolve(import.meta.dirname, '..');
 // .gitignore. Do not mistake an unreferenced copy for a deployed build artifact.
 const localConflictCopy = (name) => / [2-9]\.[^/]+$/.test(name);
 const read = (path) => readFile(resolve(root, path), 'utf8');
-const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, questionCard] = await Promise.all([
-  read('vite.config.ts'),
-  read('sw.js'),
-  read('src/sw.ts'),
-  read('recovery.html'),
-  read('index.html'),
-  read('jewelry.html'),
-  read('package.json'),
-  read('src/react/session/QuestionCard.tsx'),
-]);
+const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, questionCard] =
+  await Promise.all([
+    read('vite.config.ts'),
+    read('sw.js'),
+    read('src/sw.ts'),
+    read('recovery.html'),
+    read('index.html'),
+    read('jewelry.html'),
+    read('package.json'),
+    read('src/react/session/QuestionCard.tsx'),
+  ]);
 
 const version = viteConfig.match(/const buildVersion = '(\d+)'/)?.[1];
 if (!version) throw new Error('vite.config.ts에서 PWA 빌드 버전을 찾지 못했습니다.');
@@ -32,8 +33,10 @@ requiredWorkerValues.forEach((value) => {
   if (!worker.includes(value)) throw new Error(`서비스워커 필수 항목 누락: ${value}`);
 });
 
-if (worker.includes('__CBT_BUILD_VERSION__')) throw new Error('서비스워커 빌드 버전 치환이 끝나지 않았습니다.');
-if (worker.includes('__CBT_SEARCH_WORKER__')) throw new Error('검색 워커의 빌드 경로 치환이 끝나지 않았습니다.');
+if (worker.includes('__CBT_BUILD_VERSION__'))
+  throw new Error('서비스워커 빌드 버전 치환이 끝나지 않았습니다.');
+if (worker.includes('__CBT_SEARCH_WORKER__'))
+  throw new Error('검색 워커의 빌드 경로 치환이 끝나지 않았습니다.');
 if (!worker.includes(`"v=${version}"`)) throw new Error('서비스워커의 쿼리 버전이 배포 버전과 다릅니다.');
 if (/event\.waitUntil\(refreshCoreCache\(\)\.then\([^\n]*skipWaiting/.test(workerSource)) {
   throw new Error('서비스워커가 사용자 확인 전에 새 버전을 강제로 활성화합니다.');
@@ -47,7 +50,10 @@ if (!recovery.includes("key.startsWith('unified-industrial-cbt-')")) {
 if (/localStorage\.clear|indexedDB\.deleteDatabase/.test(recovery)) {
   throw new Error('복구 화면에서 사용자 학습 기록을 지우는 코드가 감지됐습니다.');
 }
-if (!packageJson.includes('"vite-plugin-pwa": "1.3.0"') || !packageJson.includes('"workbox-window": "7.4.1"')) {
+if (
+  !packageJson.includes('"vite-plugin-pwa": "1.3.0"') ||
+  !packageJson.includes('"workbox-window": "7.4.1"')
+) {
   throw new Error('검증한 PWA 의존성 버전이 고정되지 않았습니다.');
 }
 if (!questionCard.includes('setBeginnerCalculationOpen(false);')) {
@@ -56,18 +62,29 @@ if (!questionCard.includes('setBeginnerCalculationOpen(false);')) {
 
 await access(resolve(root, 'modern/cbt.css'));
 const [learnerCss, adminCss] = await Promise.all([read('modern/cbt.css'), read('modern/admin.css')]);
-if (!learnerCss.includes('.app-frame') || !adminCss.includes('.admin-page') || learnerCss.includes('.admin-data-scope')) {
+if (
+  !learnerCss.includes('.app-frame') ||
+  !adminCss.includes('.admin-page') ||
+  learnerCss.includes('.admin-data-scope')
+) {
   throw new Error('학습/관리 CSS 진입점이 뒤바뀌었거나 누락됐습니다.');
 }
 for (const file of await readdir(resolve(root, 'modern'))) {
   if (localConflictCopy(file)) continue;
-  if (file.endsWith('.css') && !['cbt.css', 'admin.css'].includes(file) && !file.endsWith(`-v${version}.css`)) {
+  if (
+    file.endsWith('.css') &&
+    !['cbt.css', 'admin.css'].includes(file) &&
+    !file.endsWith(`-v${version}.css`)
+  ) {
     throw new Error(`분리 CSS가 버전 없는 주소를 사용합니다: ${file}`);
   }
 }
 for (const document of ['index.html', 'jewelry.html', 'admin.html']) {
   const html = await read(document);
-  if (document === 'admin.html' && (!html.includes(`admin.js?v=${version}`) || !html.includes(`admin.css?v=${version}`))) {
+  if (
+    document === 'admin.html' &&
+    (!html.includes(`admin.js?v=${version}`) || !html.includes(`admin.css?v=${version}`))
+  ) {
     throw new Error('관리 진입점의 코드·CSS 버전이 배포 버전과 다릅니다.');
   }
   for (const match of html.matchAll(/href="(modern\/[^"?]+\.css)(?:\?[^" ]*)?"/g)) {
@@ -87,7 +104,11 @@ runInNewContext(worker, {
     return { ok: true };
   },
 });
-workerEvents.get('install')({ waitUntil: promise => { installation = promise; } });
+workerEvents.get('install')({
+  waitUntil: (promise) => {
+    installation = promise;
+  },
+});
 await installation;
 await access(resolve(root, `modern/chunks/main-v${version}.js`));
 for (const file of await readdir(resolve(root, 'modern/chunks'))) {
@@ -96,11 +117,14 @@ for (const file of await readdir(resolve(root, 'modern/chunks'))) {
   const source = await read(`modern/chunks/${file}`);
   for (const match of source.matchAll(/\.\.\/([^"']+\.css)/g)) {
     // Entry CSS is linked with the build query and explicitly network-first.
-    if (!['cbt.css', 'admin.css'].includes(match[1]) && !match[1].endsWith(`-v${version}.css`)) throw new Error(`이전 CSS 캐시 혼합 위험: ${file} → ${match[1]}`);
+    if (!['cbt.css', 'admin.css'].includes(match[1]) && !match[1].endsWith(`-v${version}.css`))
+      throw new Error(`이전 CSS 캐시 혼합 위험: ${file} → ${match[1]}`);
   }
   if (/from["']\.\.\/(?:cbt|mobile)\.js["']/.test(source)) {
     throw new Error(`앱 중복 실행 위험: ${file}이 버전 없는 앱 진입점을 다시 가져옵니다.`);
   }
 }
 
-console.log(`PWA v${version} audit passed: version sync, recovery safety, offline registration chunks, manual calculation expansion.`);
+console.log(
+  `PWA v${version} audit passed: version sync, recovery safety, offline registration chunks, manual calculation expansion.`
+);

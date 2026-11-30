@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { CoachViewModel } from '../../cbt/studyController';
-import {clsx as normalizeClass} from 'clsx';
+import { clsx as normalizeClass } from 'clsx';
 export function renderCoachView(m: CoachViewModel) {
   const {
     coachAnswered,

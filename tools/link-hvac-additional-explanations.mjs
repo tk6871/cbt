@@ -11,11 +11,18 @@ function readCatalog(filename) {
 }
 
 function plain(value = '') {
-  return String(value).replace(/<[^>]+>/g, ' ').replace(/&(?:nbsp|amp|lt|gt);/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(value)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:nbsp|amp|lt|gt);/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function normalized(value = '') {
-  return plain(value).normalize('NFKC').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  return plain(value)
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]/g, '');
 }
 
 function bigrams(value) {
@@ -37,7 +44,7 @@ function diceSimilarity(left, right) {
   const bBigrams = bigrams(b);
   let shared = 0;
   for (const [gram, count] of aBigrams) shared += Math.min(count, bBigrams.get(gram) || 0);
-  return (2 * shared) / ((a.length - 1) + (b.length - 1));
+  return (2 * shared) / (a.length - 1 + (b.length - 1));
 }
 
 function primaryExplanation(question) {
@@ -49,7 +56,9 @@ function primaryExplanation(question) {
 function markerSupplement(question) {
   const source = String(question.explanation || question.explanationHtml || '');
   const match = source.split(/\n\n\[(?:한솔아카데미 동일 문제 보충 해설|COMCBT 동일 문제 추가 해설)\]\n/)[1];
-  return String(match || '').split(/\n\n\[정답·해설 대조 완료\]\n/)[0].trim();
+  return String(match || '')
+    .split(/\n\n\[정답·해설 대조 완료\]\n/)[0]
+    .trim();
 }
 
 function correctChoice(question) {
@@ -89,21 +98,27 @@ function safeSourceMatch(target, source) {
   const sourceAnswer = correctChoice(source.question);
   if (!normalized(targetAnswer) || !normalized(sourceAnswer)) return false;
   if (diceSimilarity(targetAnswer, sourceAnswer) < 0.9) return false;
-  return diceSimilarity(
-    target.question.text || target.question.html || '',
-    source.question.text || source.question.html || '',
-  ) >= 0.9;
+  return (
+    diceSimilarity(
+      target.question.text || target.question.html || '',
+      source.question.text || source.question.html || ''
+    ) >= 0.9
+  );
 }
 
 const hvac = readCatalog('data/hvac.js');
 const hansol = readCatalog('data/hvac-hansol.js');
-const rows = [hvac, hansol].flatMap((catalog) => catalog.rounds.flatMap((round) => round.questions.map((question) => ({
-  catalog,
-  round,
-  question,
-  kind: sourceKind(catalog, round),
-  primary: primaryExplanation(question),
-}))));
+const rows = [hvac, hansol].flatMap((catalog) =>
+  catalog.rounds.flatMap((round) =>
+    round.questions.map((question) => ({
+      catalog,
+      round,
+      question,
+      kind: sourceKind(catalog, round),
+      primary: primaryExplanation(question),
+    }))
+  )
+);
 const bySignature = new Map();
 const byId = new Map();
 
@@ -126,8 +141,10 @@ for (const target of rows) {
   const seenTexts = new Set([normalized(target.primary)]);
   const seenSources = new Set();
   const candidates = [...(bySignature.get(signature(target.question)) || [])];
-  const explicitIds = [target.question.explanationProvenance, target.question.explanationSupplementSource]
-    .filter((value) => typeof value === 'string' && /:\d+$/.test(value));
+  const explicitIds = [
+    target.question.explanationProvenance,
+    target.question.explanationSupplementSource,
+  ].filter((value) => typeof value === 'string' && /:\d+$/.test(value));
   for (const id of explicitIds) {
     const explicit = byId.get(id);
     if (explicit && !candidates.includes(explicit)) candidates.unshift(explicit);
@@ -135,7 +152,13 @@ for (const target of rows) {
 
   const usedKinds = new Set();
   for (const source of candidates) {
-    if (source === target || source.kind === target.kind || usedKinds.has(source.kind) || !safeSourceMatch(target, source)) continue;
+    if (
+      source === target ||
+      source.kind === target.kind ||
+      usedKinds.has(source.kind) ||
+      !safeSourceMatch(target, source)
+    )
+      continue;
     const text = explanationForTarget(target, source, source.primary);
     const key = normalized(text);
     if (!text || !key || seenTexts.has(key)) continue;
@@ -150,9 +173,15 @@ for (const target of rows) {
     usedKinds.add(source.kind);
   }
 
-  const linkedMarkerSource = explicitIds.map((id) => byId.get(id)).find((source) => source && safeSourceMatch(target, source));
+  const linkedMarkerSource = explicitIds
+    .map((id) => byId.get(id))
+    .find((source) => source && safeSourceMatch(target, source));
   const marker = linkedMarkerSource
-    ? explanationForTarget(target, linkedMarkerSource, markerSupplement(target.question).replace(/\[해설작성자[^\]]*\]/g, ' '))
+    ? explanationForTarget(
+        target,
+        linkedMarkerSource,
+        markerSupplement(target.question).replace(/\[해설작성자[^\]]*\]/g, ' ')
+      )
     : '';
   const markerKey = normalized(marker);
   if (marker && markerKey && !seenTexts.has(markerKey)) {
@@ -184,6 +213,9 @@ for (const target of rows) {
 }
 
 fs.writeFileSync(path.join(root, 'data/hvac.js'), `window.CBT_DATA_HVAC=${JSON.stringify(hvac)};\n`);
-fs.writeFileSync(path.join(root, 'data/hvac-hansol.js'), `window.CBT_DATA_HANSOL_HVAC=${JSON.stringify(hansol)};\n`);
+fs.writeFileSync(
+  path.join(root, 'data/hvac-hansol.js'),
+  `window.CBT_DATA_HANSOL_HVAC=${JSON.stringify(hansol)};\n`
+);
 
 console.log(JSON.stringify({ linkedQuestions, linkedSections, linkedByKind }, null, 2));

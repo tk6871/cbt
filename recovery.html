@@ -7,7 +7,90 @@
   <meta name="theme-color" content="#10243b">
   <title>CBT 업데이트 복구</title>
   <style>
-    :root{color-scheme:dark;font-family:"Nanum Gothic",system-ui,sans-serif;background:#09131f;color:#ecf4ff}*{box-sizing:border-box}body{min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:radial-gradient(circle at top,#173452,#09131f 60%)}main{width:min(560px,100%);padding:28px;border:1px solid #35516e;border-radius:24px;background:#102238;box-shadow:0 24px 80px #0008}span{color:#70c8ff;font-size:.75rem;font-weight:900;letter-spacing:.12em}h1{margin:8px 0 12px;font-size:1.55rem}p{color:#bdcde0;line-height:1.7}ul{padding-left:20px;color:#d8e5f3;line-height:1.8}.actions{display:grid;gap:10px;margin-top:22px}button,a{min-height:50px;border:0;border-radius:13px;font:inherit;font-weight:900;display:grid;place-items:center;text-decoration:none;cursor:pointer}button{color:#062037;background:#72d0ff}button:disabled{opacity:.55;cursor:wait}a{color:#d8e8f8;background:#1d3854}#status{min-height:24px;margin-top:16px;color:#91e3ba;font-size:.85rem;font-weight:800}.note{font-size:.76rem;color:#90a6bd}
+    :root {
+      color-scheme: dark;
+      font-family: 'Nanum Gothic', system-ui, sans-serif;
+      background: #09131f;
+      color: #ecf4ff;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #173452, #09131f 60%);
+    }
+    main {
+      width: min(560px, 100%);
+      padding: 28px;
+      border: 1px solid #35516e;
+      border-radius: 24px;
+      background: #102238;
+      box-shadow: 0 24px 80px #0008;
+    }
+    span {
+      color: #70c8ff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+    h1 {
+      margin: 8px 0 12px;
+      font-size: 1.55rem;
+    }
+    p {
+      color: #bdcde0;
+      line-height: 1.7;
+    }
+    ul {
+      padding-left: 20px;
+      color: #d8e5f3;
+      line-height: 1.8;
+    }
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    button,
+    a {
+      min-height: 50px;
+      border: 0;
+      border-radius: 13px;
+      font: inherit;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button {
+      color: #062037;
+      background: #72d0ff;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    a {
+      color: #d8e8f8;
+      background: #1d3854;
+    }
+    #status {
+      min-height: 24px;
+      margin-top: 16px;
+      color: #91e3ba;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .note {
+      font-size: 0.76rem;
+      color: #90a6bd;
+    }
   </style>
   <script defer src="data/glass-standalone.js?v=847"></script>
   <link rel="stylesheet" href="modern/materials-v847.css">
@@ -38,7 +121,9 @@
         }
         if ('caches' in window) {
           const keys = await caches.keys();
-          await Promise.all(keys.filter((key) => key.startsWith('unified-industrial-cbt-')).map((key) => caches.delete(key)));
+          await Promise.all(
+            keys.filter((key) => key.startsWith('unified-industrial-cbt-')).map((key) => caches.delete(key))
+          );
         }
         status.textContent = '복구 완료. 최신 화면을 여는 중…';
         const requestedReturn = new URLSearchParams(location.search).get('return');
