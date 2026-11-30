@@ -3,7 +3,40 @@
   changelog.versions = changelog.versions || {};
   changelog.entries = changelog.entries || [];
 
+  const patchDetailRelease = {
+    date: '2026.11.30',
+    title: '패치노트 상세와 버전 이동',
+    summary: '변경 사항을 목록에서 바로 읽고, 버전 번호를 눌러 수정한 파일과 코드를 확인할 수 있습니다.',
+    changes: [
+      '패치노트의 변경 사항을 처음부터 모두 표시합니다.',
+      '버전 상세에 파일별 변경 설명, 확인한 코드 예시와 GitHub 변경 링크를 표시합니다.',
+      '버전 선택과 이전·다음 버전 버튼으로 다른 상세를 바로 열 수 있습니다.',
+    ],
+    source: {
+      commit: '9512bab98901c4407b8a5365c2af78351d036a9f',
+      files: [
+        {
+          path: 'src/react/tools/PatchView.tsx',
+          description: '접힌 세부 변경을 일반 목록으로 바꾸고, 버전 번호에 상세 주소를 연결했습니다.',
+          before: '<summary>세부 변경 {entry.changes.length}건 보기</summary>',
+          after: '<PatchChanges changes={entry.changes} />',
+        },
+        {
+          path: 'src/react/tools/PatchReleaseDetail.tsx',
+          description: '버전 선택, 이전·다음 이동, 파일별 변경 설명과 코드 예시를 표시합니다.',
+        },
+        {
+          path: 'src/react/studyRoutes.ts',
+          description: '버전과 날짜를 포함한 상세 주소를 읽어 새로고침과 브라우저 뒤로 가기를 지원합니다.',
+          after: "const patchReleasePath = '/study/updates/:release';",
+        },
+      ],
+    },
+  };
+
   const entries = [
+    { ...patchDetailRelease, version: '6.8.1', scope: 'industrial' },
+    { ...patchDetailRelease, version: '4.0.2', scope: 'jewelry' },
     {
       version: '6.8',
       scope: 'industrial',
@@ -3423,8 +3456,8 @@
       changelog.entries.unshift(source ? { ...entry, source } : entry);
     }
   });
-  changelog.versions.industrial = '6.8';
-  changelog.versions.jewelry = '4.0.1';
-  changelog.currentVersion = '6.8';
+  changelog.versions.industrial = '6.8.1';
+  changelog.versions.jewelry = '4.0.2';
+  changelog.currentVersion = '6.8.1';
   window.CBT_CHANGELOG = changelog;
 })();
