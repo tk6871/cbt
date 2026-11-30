@@ -182,6 +182,17 @@ export type LegacyStore = {
   };
 };
 
+export type PatchSource = {
+  base?: string;
+  commit: string;
+  files: Array<{
+    path: string;
+    description: string;
+    before?: string;
+    after?: string;
+  }>;
+};
+
 declare global {
   interface Window {
     CBT_DATA_HVAC?: Catalog;
@@ -228,6 +239,7 @@ declare global {
         summary?: string;
         tags?: string[];
         changes?: string[];
+        source?: PatchSource;
       }>;
     };
   }

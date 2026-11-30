@@ -1,9 +1,10 @@
 import type { PatchViewModel } from '../../cbt/studyController';
-import { clsx as normalizeClass } from 'clsx';
 import { problemImage } from '../../cbt/problemImages';
+import { PatchReleaseDetail, PatchReleaseLink, PatchChanges, patchReleaseKey } from './PatchReleaseDetail';
 
 export function renderPatchView(m: PatchViewModel) {
   const {
+    activePatchRelease,
     androidApkUrl,
     checkForUpdate,
     currentVersion,
@@ -15,6 +16,18 @@ export function renderPatchView(m: PatchViewModel) {
     spaceName,
     updateChecking,
   } = m;
+
+  const openRelease = (release?: string) => openView('updates', { patchRelease: release });
+
+  if (activePatchRelease) {
+    return (
+      <PatchReleaseDetail
+        release={activePatchRelease}
+        entries={patchEntries}
+        onOpenRelease={openRelease}
+      />
+    );
+  }
 
   return (
     <>
@@ -28,7 +41,15 @@ export function renderPatchView(m: PatchViewModel) {
           <p>새 기능과 수정 내용을 버전별로 확인할 수 있습니다.</p>
         </div>
         <div className="patch-version-actions">
-          <strong>v{currentVersion}</strong>
+          <strong>
+            {patchEntries[0] ? (
+              <PatchReleaseLink release={patchReleaseKey(patchEntries[0])} onOpenRelease={openRelease}>
+                v{currentVersion}
+              </PatchReleaseLink>
+            ) : (
+              `v${currentVersion}`
+            )}
+          </strong>
           {savedLearningSession ? (
             <button type="button" onClick={resumeSavedLearning} className="resume-after-update">
               ▶ 저장한 문제 이어서 풀기
@@ -82,20 +103,13 @@ export function renderPatchView(m: PatchViewModel) {
       ) : null}
       <div className="patch-timeline">
         {patchEntries.map((entry, index) => {
-          const changes = (
-            <ul>
-              {entry.changes.map((change) => (
-                <li key={change}>{change}</li>
-              ))}
-            </ul>
-          );
+          const release = patchReleaseKey(entry);
           return (
-            <article
-              key={`${entry.version}-${entry.date}-${entry.title}`}
-              className={normalizeClass([{ latest: index === 0 }])}
-            >
+            <article key={release} className={index === 0 ? 'latest' : undefined}>
               <div className="patch-version">
-                <span>v{entry.version}</span>
+                <PatchReleaseLink release={release} onOpenRelease={openRelease}>
+                  v{entry.version}
+                </PatchReleaseLink>
                 <small>{entry.date}</small>
               </div>
               <div>
@@ -109,14 +123,7 @@ export function renderPatchView(m: PatchViewModel) {
                     <span key={tag}>{tag}</span>
                   ))}
                 </div>
-                {entry.changes.length > 4 ? (
-                  <details>
-                    <summary>세부 변경 {entry.changes.length}건 보기</summary>
-                    {changes}
-                  </details>
-                ) : (
-                  changes
-                )}
+                <PatchChanges changes={entry.changes} />
               </div>
             </article>
           );

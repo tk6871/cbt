@@ -41,7 +41,7 @@ import '../react/materials.css';
 import { type PinnedSolution, type ToolName } from '../react/workspaceTypes';
 import type { StudyHomeProps } from '../react/studyModels';
 import { allowMobileModel, setMobileModel } from '../react/modelPreference';
-import { isStudyView, studyHref, viewFromHash, type StudyView } from '../react/studyRoutes';
+import { isStudyView, studyHref, studyRouteFromHash, type StudyView } from '../react/studyRoutes';
 
 import { animate, stagger } from 'motion';
 import { visibleMotionTargets } from './viewMotion';
@@ -547,6 +547,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   );
   document.documentElement.dataset.fontFamily = fontFamilyPreference.value;
   const view = ref<ViewName>('home');
+  const activePatchRelease = ref<string>();
   const textbookPagesOpen = ref(false);
   const choosingTextbook = ref(false);
   const textbookReaderOpen = ref(false);
@@ -4079,11 +4080,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     } catch {
       openUpdatesAfterRefresh = false;
     }
-    const restoredView = openUpdatesAfterRefresh
-      ? 'updates'
-      : (viewFromHash(location.hash) ?? current?.view ?? 'home');
+    const route = studyRouteFromHash(location.hash);
+    const restoredView = openUpdatesAfterRefresh ? 'updates' : (route?.view ?? current?.view ?? 'home');
     const initialView = restoredView === 'beta' && !experimentalFeaturesEnabled.value ? 'home' : restoredView;
     view.value = initialView;
+    activePatchRelease.value = openUpdatesAfterRefresh ? undefined : route?.patchRelease;
     choosingTextbook.value = !!current?.choosingTextbook && !current.textbookRoom;
     if (
       initialView === 'rounds' &&
@@ -4099,10 +4100,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       textbookReaderOpen.value = true;
       void loadTextbookPages();
     }
-    history.replaceState(viewHistoryState(initialView), '', studyHref(initialView));
+    history.replaceState(viewHistoryState(initialView), '', studyHref(initialView, activePatchRelease.value));
   }
 
-  function openView(next: ViewName, options: { fromHistory?: boolean; replace?: boolean } = {}): void {
+  function openView(
+    next: ViewName,
+    options: { fromHistory?: boolean; replace?: boolean; patchRelease?: string } = {}
+  ): void {
     if (next === 'beta' && !experimentalFeaturesEnabled.value) {
       settingsOpen.value = true;
       showToast('설정에서 실험 기능 전체를 켜면 베타 학습 도구를 비교할 수 있습니다.');
@@ -4110,6 +4114,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     if (next !== 'rounds') textbookReaderOpen.value = false;
     const previousView = view.value;
+    const patchRelease = next === 'updates' ? options.patchRelease : undefined;
     if (next === 'settings' && previousView !== 'settings') settingsReturnView.value = previousView;
     settingsOpen.value = false;
     if (next !== view.value) {
@@ -4120,18 +4125,19 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     if (!options.fromHistory) {
       const current = ownHistoryState();
-      if (!current || current.view !== next || current.sessionId) {
+      if (!current || current.view !== next || current.sessionId || activePatchRelease.value !== patchRelease) {
         const method = options.replace ? 'replaceState' : 'pushState';
-        history[method](viewHistoryState(next), '', studyHref(next));
+        history[method](viewHistoryState(next), '', studyHref(next, patchRelease));
       }
     }
     view.value = next;
+    activePatchRelease.value = patchRelease;
     mobileMenuOpen.value = false;
     window.CBTAnalytics?.trackNavigation?.(`next-${next}`);
-    if (next === 'updates') void checkForUpdate(false);
+    if (next === 'updates' && !patchRelease) void checkForUpdate(false);
     void nextTick(() => {
       window.scrollTo({
-        top: dynamicUiEnabled.value ? viewScrollPositions.get(next) || 0 : 0,
+        top: dynamicUiEnabled.value && !patchRelease ? viewScrollPositions.get(next) || 0 : 0,
         behavior: 'auto',
       });
       if (!motionAllowed.value || next === previousView) {
@@ -4188,10 +4194,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
 
   function handleBrowserHistory(event: PopStateEvent): void {
     if (handleStudyOverlayHistory(event)) return;
-    const link = viewFromHash(location.hash);
+    const route = studyRouteFromHash(location.hash);
     const target =
       ownHistoryState(event.state) ??
-      (link ? ({ cbtSpace: historyScope, view: link } as CbtHistoryState) : null);
+      (route ? { cbtSpace: historyScope, view: route.view } : null);
     if (!target) return;
     if (!ownHistoryState(event.state)) history.replaceState(target, '', location.href);
     choosingTextbook.value = !!target.choosingTextbook && !target.textbookRoom;
@@ -4248,6 +4254,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     openView(target.view === 'beta' && !experimentalFeaturesEnabled.value ? 'home' : target.view, {
       fromHistory: true,
+      patchRelease: route?.patchRelease,
     });
     if (sessionReturnState?.view === target.view) {
       restoreSessionReturnPosition(sessionReturnState);
@@ -7128,6 +7135,7 @@ ${savedExplanation}
   });
 
   const patchViewModel = proxyRefs({
+    activePatchRelease,
     androidApkUrl,
     checkForUpdate,
     currentVersion,

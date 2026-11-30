@@ -6148,6 +6148,10 @@ img {
 .patch-version-actions strong {
   font-size: 2.3rem;
 }
+.patch-version-actions strong a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
 .patch-version-actions button {
   min-height: 38px;
   padding: 0 13px;
@@ -6222,14 +6226,17 @@ img {
   animation: latest-shimmer 5.4s ease-in-out infinite;
   pointer-events: none;
 }
-.patch-version span,
+.patch-version a,
 .patch-version small {
   display: block;
 }
-.patch-version span {
+.patch-version a {
+  width: fit-content;
   color: var(--primary);
   font-size: 1rem;
   font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .patch-version small {
   margin-top: 5px;
@@ -6279,6 +6286,105 @@ img {
   line-height: 1.75;
 }
 
+/* 버전 상세에서 같은 탐색 스타일을 목록과 앞뒤 버전 링크에 적용한다. */
+.patch-release {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  width: min(100%, 960px);
+  margin-inline: auto;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.patch-release-nav,
+.patch-release-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.patch-release nav a,
+.patch-release select {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+}
+.patch-release nav a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+.patch-release-nav label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.patch-release select {
+  min-width: 0;
+  max-width: min(420px, 56vw);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.patch-release-header,
+.patch-release-panel {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.patch-release h1,
+.patch-release h2,
+.patch-release h3,
+.patch-release h4 {
+  margin: 0;
+}
+.patch-release h1 {
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+}
+.patch-release h2 {
+  font-size: 1.1rem;
+}
+.patch-release p,
+.patch-release ul {
+  margin: 6px 0 0;
+}
+.patch-release ul {
+  padding-inline-start: 1.4em;
+}
+.patch-release li + li {
+  margin-top: 5px;
+}
+.patch-release-panel a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+.patch-code-file {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.patch-code-file h3 {
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+}
+.patch-code-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.patch-code-comparison pre {
+  margin: 4px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .settings-backdrop {
   position: fixed;
   z-index: 140;

@@ -3295,10 +3295,132 @@
     }
   ];
 
+  // 링크와 코드 예시는 공개 저장소에서 확인한 커밋을 기준으로 기록한다.
+  const sourceByRelease = {
+    'industrial:6.8:2026.11.30': {
+      base: '5bbc4dd7939179252e7cfc4b9269475ec45808fa',
+      commit: 'f5ddb378d65bbc7122bd77d80694fc3a4aacb7ed',
+      files: [
+        {
+          path: 'src/react/glass.css',
+          description: '설치된 맑은 고딕을 우선 사용하고, 빠진 글자는 Noto Sans KR에서 가져옵니다.',
+          before: '--app-font-family:"CBT UI Sans","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;',
+          after: "'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Nanum Gothic', system-ui, sans-serif;",
+        },
+        {
+          path: 'src/cbt/cbt-session.css',
+          description: '공통 풀이 버튼 높이와 안내 글자 크기를 공통 변수로 지정했습니다.',
+          after: '--solve-caption-size: 0.6875rem;',
+        },
+        {
+          path: 'src/cbt/cbt-solve-layouts.css',
+          description: '진행 표시와 해설 다시 보기의 안내에 공통 글자 크기 변수를 적용했습니다.',
+          after: 'font-size: var(--solve-caption-size);',
+        },
+      ],
+    },
+    'industrial:6.7.9:2026.11.30': {
+      commit: '5bbc4dd7939179252e7cfc4b9269475ec45808fa',
+      files: [
+        {
+          path: 'src/cbt/hansolRecovery.ts',
+          description: '검수한 자료를 읽어 교재 쪽별 객관식과 풀이 예제로 연결했습니다.',
+          after: 'export async function fetchHansolRecovery(): Promise<HansolRecovery> {',
+        },
+        {
+          path: 'src/cbt/textbookRoutes.ts',
+          description: '본문 인쇄 번호로 만든 ID도 한솔 교재 경로에서 열도록 연결했습니다.',
+        },
+      ],
+    },
+    'industrial:6.7.8:2026.11.29': {
+      commit: 'e3a8059cd81b35baa7fc9eb9cf207dcb5452c463',
+      files: [
+        {
+          path: 'src/react/session/usePrintedStudy.ts',
+          description: '풀이 화면에서 전사 자료와 함께 검수 해설 목록을 읽습니다.',
+          after: "solutions?: PrintedStudyData['solutions'];",
+        },
+        {
+          path: 'src/react/session/QuestionCardView.tsx',
+          description: '연결된 해설이 있으면 학습모드에서 답을 확인한 뒤 표시합니다.',
+        },
+      ],
+    },
+    'industrial:6.7.7:2026.11.29': {
+      commit: '3fa1d727ea6bbe95be10ae147eac6de4dc691c5d',
+      files: [
+        {
+          path: 'src/cbt/examDisplayText.ts',
+          description: '회차 제목과 해설에 공통 표시 규칙을 적용하는 함수를 추가했습니다.',
+          after: 'export function pastExamTitle(title: string): string {',
+        },
+      ],
+    },
+    'industrial:6.7.6:2026.11.27': {
+      commit: '7c04d2f7997759ef568f694a077d27af636ede8a',
+      files: [
+        {
+          path: 'src/cbt/fetchJson.ts',
+          description: '문제 자료 요청과 JSON 읽기에 제한 시간을 적용했습니다.',
+          after: 'const timer = window.setTimeout(() => controller.abort(), timeout);',
+        },
+        {
+          path: 'src/react/WrittenFinalSession.tsx',
+          description: '한 문제씩 주관식 답안을 작성하고 예시 답을 확인하는 화면을 추가했습니다.',
+        },
+      ],
+    },
+    'industrial:6.7.5:2026.11.27': {
+      commit: '81d9caa7b932ac6ce060507601bccd6f443f222b',
+      files: [
+        {
+          path: 'src/react/session/QuestionCard.tsx',
+          description: '원문 전사와 학습 보충 해설을 이어서 표시하도록 해설 본문을 구성했습니다.',
+          after: "const printedSolution = displayMode !== 'image' || print?.deferredOriginal ? printedSolutionHtml(print) : undefined;",
+        },
+      ],
+    },
+    'industrial:6.7.4:2026.11.26': {
+      commit: 'c6305ac3a927763a2129a9f1ec9e238a618f6506',
+      files: [
+        {
+          path: 'src/react/session/usePrintedStudy.ts',
+          description: '전사 자료를 불러오는 공통 코드를 추가하고, 같은 자료를 동시에 여러 번 요청하지 않도록 했습니다.',
+          after: 'if (snapshot() || loading || Date.now() < retryAfter) return;',
+        },
+      ],
+    },
+    'industrial:6.7.3:2026.11.25': {
+      commit: '14e44f74ba4f168ac15cc93c63611614809d63d4',
+      files: [
+        {
+          path: 'src/react/session/explanationScrollAnchor.ts',
+          description: '해설이 접히기 직전에 보이는 문항과 스크롤 위치를 기록해 화면을 보정합니다.',
+        },
+      ],
+    },
+    'jewelry:4.0.1:2026.09.10': {
+      commit: 'e6297160a7a2b33b1e224dc3c8766e31cf96ab5b',
+      files: [
+        {
+          path: 'src/cbt/cloudSync.ts',
+          description: '같은 계정의 기기별 학습 기록에 차이가 있으면 복구 사본을 남기고, 동기화 단계별 상태를 표시합니다.',
+          after: "export async function getLearningRecoveryCopies(): Promise<SyncRecovery[]> {",
+        },
+        {
+          path: 'src/cbt/explanationSource.ts',
+          description: '해설을 읽을 때 교재 해설과 학습 보충 해설을 구분해 표시하는 함수를 추가했습니다.',
+        },
+      ],
+    },
+  };
+
   entries.reverse().forEach((entry) => {
     // Display versions can be reused; keep historical releases by date.
     if (!changelog.entries.some((item) => item.version === entry.version && item.scope === entry.scope && item.date === entry.date)) {
-      changelog.entries.unshift(entry);
+      const source = entry.source || sourceByRelease[`${entry.scope}:${entry.version}:${entry.date}`];
+      changelog.entries.unshift(source ? { ...entry, source } : entry);
     }
   });
   changelog.versions.industrial = '6.8';

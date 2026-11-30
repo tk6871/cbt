@@ -55,3 +55,9 @@ jobs:
           CBT_TEST_CHROMIUM: 'bundled'
           CBT_TEST_SITE: '_site'
         run: pnpm exec playwright test tools/mobile-startup.spec.ts --project iphone-14-pro --grep '드문 한글'
+
+      - name: Check release details and navigation
+        env:
+          CBT_TEST_CHROMIUM: 'bundled'
+          CBT_TEST_SITE: '_site'
+        run: pnpm exec playwright test tools/published-learning-links.spec.ts --project desktop --project iphone-14-pro --grep '패치노트'
