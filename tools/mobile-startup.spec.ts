@@ -146,7 +146,7 @@ test('회차 주소에서 느린 문제은행을 기다리는 동안 재시도�
   await expect(page.locator('#round-card-hvac-20160306')).toBeVisible();
 });
 
-test('모바일 기본 글꼴로 일반 글자와 드문 한글을 함께 그린다', async ({page}, info) => {
+test('모바일 기본 글꼴은 맑은 고딕을 우선하고 드문 한글도 표시한다', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone-14-pro');
   const fontRequests: string[] = [];
   page.on('request', request => {
@@ -154,11 +154,7 @@ test('모바일 기본 글꼴로 일반 글자와 드문 한글을 함께 그린
   });
   await page.goto('./');
   await expect(page.getByRole('button',{name:'교재에서 풀기',exact:true})).toBeVisible();
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  expect(fontRequests.some(path => path.includes('NotoSansKR-UI'))).toBe(true);
-  expect(fontRequests.some(path => path.includes('CBT-UI-Variable'))).toBe(false);
-  expect(fontRequests.some(path => path.includes('CBTStudySans-Regular'))).toBe(false);
-  expect(fontRequests.some(path => path.includes('NanumGothic-Regular'))).toBe(false);
+  await expect(page.locator('body')).toHaveCSS('font-family', /^["']?Malgun Gothic["']?,/);
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
@@ -178,7 +174,14 @@ test('모바일 기본 글꼴로 일반 글자와 드문 한글을 함께 그린
     const {nodeId} = await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#font-probe-'+id});
     await expect.poll(async () => {
       const {fonts} = await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
-      return fonts.filter(font => font.glyphCount > 0).map(font => font.isCustomFont && /^Noto Sans KR/.test(font.familyName));
-    }).toEqual([true]);
+      const used = fonts.filter((font) => font.glyphCount > 0);
+      return used.length > 0 && used.every(({ familyName, isCustomFont }) =>
+        isCustomFont ? /^Noto Sans KR/.test(familyName) : /^(Malgun Gothic|맑은 고딕)$/.test(familyName)
+      );
+    }).toBe(true);
   }
+  if (process.platform === 'linux') {
+    expect(fontRequests.some((path) => path.includes('NotoSansKR-UI'))).toBe(true);
+  }
+  expect(fontRequests.some((path) => /CBT-UI-Variable|CBTStudySans-Regular|NanumGothic-Regular/.test(path))).toBe(false);
 });

@@ -80,7 +80,7 @@ test('교재 단원 색인으로 실제 수록 쪽을 연다', async ({ page }) 
 test('시안의 기본 서체와 회차 배치가 적용되고 이전 글꼴 선택은 유지된다', async ({ page }) => {
   await page.goto('./#/study/rounds');
   const heading = page.locator('.rounds-heading h1');
-  await expect(heading).toHaveCSS('font-family', /Noto Sans KR/);
+  await expect(heading).toHaveCSS('font-family', /^["']?Malgun Gothic["']?,/);
   await heading.evaluate(async (el) => {
     await document.fonts.load('700 20px "Noto Sans KR"', el.textContent || '기출');
   });

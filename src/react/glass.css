@@ -6,8 +6,9 @@
 }
 :root[data-font-family='clear-sans'],
 :root[data-glass]:not([data-font-family]) {
+  /* 기기에 설치된 맑은 고딕을 우선 사용하고, 빠진 글자는 웹 글꼴에서 가져온다. */
   --app-font-family:
-    'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, sans-serif;
+    'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Nanum Gothic', system-ui, sans-serif;
 }
 :root[data-glass]:not([data-font-family]) body {
   font-family: var(--app-font-family);

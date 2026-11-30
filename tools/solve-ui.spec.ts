@@ -40,7 +40,8 @@ async function visibleButtonStyles(buttons: Locator, family: string, height: num
   for (const style of styles) {
     expect(style.height).toBe(height);
     expect(style.width).toBeGreaterThanOrEqual(height);
-    expect(style.fontFamily).toContain(family);
+    const primaryFont = style.fontFamily.split(',')[0].replace(/["']/g, '');
+    expect(primaryFont).toBe(family);
     expect(style.fontSize).toBe('13px');
     expect(style.fontWeight).toBe('600');
     expect(style.lineHeight).toBe('15.6px');
@@ -56,6 +57,7 @@ async function expectNoOverflow(page: Page) {
 const cardTools = '.question-utilities > button:visible';
 const topTools = ':is(.session-leading, .session-tools) > button:not(.timer-button):visible';
 const buttonHeight = (project: string) => (project === 'desktop' ? 32 : 44);
+const defaultFont = 'Malgun Gothic';
 
 test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타일과 작은 버튼을 사용한다', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 2048, height: 996 });
@@ -69,14 +71,14 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
 
   const height = buttonHeight(info.project.name);
   await expect(first.locator(cardTools)).toHaveCount(5);
-  await visibleButtonStyles(first.locator(cardTools), 'Noto Sans KR', height, true);
-  await visibleButtonStyles(page.locator(topTools), 'Noto Sans KR', height);
-  await visibleButtonStyles(page.locator('.pager > button:visible'), 'Noto Sans KR', height);
+  await visibleButtonStyles(first.locator(cardTools), defaultFont, height, true);
+  await visibleButtonStyles(page.locator(topTools), defaultFont, height);
+  await visibleButtonStyles(page.locator('.pager > button:visible'), defaultFont, height);
   await expect(page.locator('.session-status-strip small').first()).toHaveCSS('font-size', '11px');
 
   await first.locator('.choice-button').nth(2).click();
   await expect(first.locator('.explanation-box')).toBeVisible();
-  await visibleButtonStyles(first.locator('.explanation-title button:visible'), 'Noto Sans KR', height);
+  await visibleButtonStyles(first.locator('.explanation-title button:visible'), defaultFont, height);
   const reading = await first
     .locator('.question-text, .choice-grid:not(.choice-layout-probe) .choice-copy, .explanation-copy')
     .evaluateAll((nodes) =>
@@ -127,7 +129,7 @@ test('산업안전 시험에서 문항 도구와 OMR을 함께 연다', async ({
   const first = page.locator('#session-question-1');
   const height = buttonHeight(info.project.name);
   await expect(first.locator(cardTools)).toHaveCount(4);
-  await visibleButtonStyles(first.locator(cardTools), 'Noto Sans KR', height, true);
+  await visibleButtonStyles(first.locator(cardTools), defaultFont, height, true);
   const sheet = page.locator('.omr-sheet');
   if (!(await sheet.isVisible())) {
     await page.getByRole('button', { name: 'OMR 열기', exact: true }).click();
@@ -151,5 +153,5 @@ test('교재 풀이의 저장·AI 질문·신고도 같은 글꼴과 버튼 크�
   });
   const buttons = card.locator('.book-question-tools > button:visible');
   await expect(buttons).toHaveCount(3);
-  await visibleButtonStyles(buttons, 'Noto Sans KR', buttonHeight(info.project.name), true);
+  await visibleButtonStyles(buttons, defaultFont, buttonHeight(info.project.name), true);
 });
