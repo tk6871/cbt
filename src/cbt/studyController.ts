@@ -4688,8 +4688,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       roundId: items.every((item) => item.round.id === items[0]?.round.id) ? items[0]?.round.id : undefined,
       anchor: options.anchor,
     };
-    experienceTransitionPhase.value = 'home-leaving';
-    if (animateEntry) await waitForMotion(300);
+    if (animateEntry) {
+      experienceTransitionPhase.value = 'home-leaving';
+      await waitForMotion(300);
+    }
     const requestedSize = Number(options.pageSize);
     const pageSize = pageSizeOptions.includes(requestedSize) ? requestedSize : preferredPageSize.value;
     previousPageSize = pageSize > 1 ? pageSize : 6;
@@ -4748,15 +4750,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     history[method](viewHistoryState(view.value, session.value.id), '', location.href);
     examSheetOpen.value = false;
     document.body.classList.add('session-active');
-    experienceTransitionPhase.value = 'session-entering';
+    if (animateEntry) experienceTransitionPhase.value = 'session-entering';
     restartTimer();
-    window.scrollTo({ top: 0 });
     window.CBTAnalytics?.trackNavigation?.(`next-${mode}`);
     void nextTick(() => {
-      if (typeof options.scrollY === 'number' && Number.isFinite(options.scrollY)) {
-        const top = options.scrollY;
-        window.requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }));
-      }
+      // 문항이 자리 잡은 뒤에 새 풀이의 시작점이나 저장된 위치로 이동한다.
+      const { scrollY } = options;
+      const top = typeof scrollY === 'number' && Number.isFinite(scrollY) ? scrollY : 0;
+      window.scrollTo({ top, behavior: 'instant' });
       if (!animateEntry) return;
       animate(
         '.session-topbar',

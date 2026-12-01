@@ -5,6 +5,10 @@
   min-height: 100vh;
   background: var(--bg);
 }
+/* 문항 전환의 가로 이동이 화면 전체의 스크롤 폭을 늘리지 않게 한다. */
+.question-area {
+  overflow-x: clip;
+}
 /* 교재 카드와 공통 풀이 도구가 사용자가 설정한 글꼴과 버튼 높이를 공유한다. */
 .session-shell,
 .book-question-card {

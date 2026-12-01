@@ -2,9 +2,10 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+test.use({ serviceWorkers: 'block' });
 
 test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/functions/v1/cbt-analytics', (route) => route.abort());
   await page.addLocatorHandler(page.locator('.pwa-error-notice'), (notice) =>
     notice.getByRole('button', { name: '나중에', exact: true }).click()
@@ -80,8 +81,11 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
 
   await expect(page.locator('.question-columns .question-card')).toHaveCount(6);
   const second = page.locator('#session-question-2');
+  const correctChoice = first.locator('.choice-button').nth(2);
+  // 모바일에서는 답을 누르기 전에 보기가 화면에 들어온 상태에서 위치를 잰다.
+  await correctChoice.scrollIntoViewIfNeeded();
   const previous = await second.boundingBox();
-  await first.locator('.choice-button').nth(2).click();
+  await correctChoice.click();
   const panel = page.locator('.study-glass-panel[data-tool=explanation]');
   await expect(panel).toBeVisible();
   if (info.project.name === 'desktop') {
@@ -120,6 +124,7 @@ test('공조 고밀도 풀이 도구와 이동 버튼에 선택한 D2Coding을 �
   await launchRound(page, 'hvac', 'hvac-20160306', '학습모드');
   const height = buttonHeight(info.project.name);
   await expect(page.locator('.session-shell')).toHaveClass(/layout-comcbt/);
+  await page.evaluate(() => document.fonts.ready);
   await visibleButtonStyles(page.locator('#session-question-1').locator(cardTools), 'D2Coding', height, true);
   await visibleButtonStyles(page.locator('.compact-session-pager > button:visible'), 'D2Coding', height);
   await expectNoOverflow(page);
