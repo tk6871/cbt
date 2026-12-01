@@ -1,6 +1,7 @@
 /* 문제 사진의 전사 자료를 찾아 텍스트 표시와 원본 대조에 제공한다. */
 
 import { problemImage } from './problemImages';
+import { bankMediaPath } from './bankMedia';
 import confirmed from '../../data/image-text/confirmed.json' with { type: 'json' };
 import readerVariants from '../../data/image-text/book-reader-variants.json' with { type: 'json' };
 import families from '../../data/image-text/families.json' with { type: 'json' };
@@ -31,6 +32,8 @@ const entries = new Map<string, Record<string, ImageTranscription>>();
 const pendingFamilies = new Set<string>();
 export function imageSourceKey(value?: string | null): string {
   if (!value) return '';
+  const hosted = bankMediaPath(value);
+  if (hosted) return hosted;
   if (/^https?:\/\//i.test(value)) {
     let url: URL;
     try {

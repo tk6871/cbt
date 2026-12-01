@@ -1,6 +1,7 @@
 /* 문항·해설 이미지의 배포 경로를 해석한다. */
 
 import packed from '../../data/problem-image-index.json' with { type: 'json' };
+import { bankMediaUrl, isBankMediaPath } from './bankMedia';
 
 // Required app chunk: resolve preserved bank URLs before images are rendered.
 const packedDirs = new Map(packed.map(([dir, names, hashes]) => [dir!, [names!, hashes!] as const]));
@@ -51,6 +52,12 @@ export function problemImage(source: string | undefined | null): string | undefi
   if (native && document.documentElement.dataset.bundledAssets === 'true') {
     const local = source.startsWith(published) ? '' : prefix;
     const result = local + (target || path) + suffix;
+    memo.set(source, result);
+    return result;
+  }
+  const hostedPath = target || key;
+  if (!(native && bundled) && isBankMediaPath(hostedPath)) {
+    const result = bankMediaUrl(hostedPath) + suffix;
     memo.set(source, result);
     return result;
   }

@@ -55,6 +55,8 @@
     changes: [
       '문제는 기본 6개를 표시하며 1·2·4·6·8·10개 중 고른 개수를 다음에도 사용합니다.',
       '넓은 화면의 문항 옆과 작은 화면의 하단에서 해설을 읽습니다. 미리보기에도 수식과 분수를 표시합니다.',
+      '정답 뒤 열린 해설 창만 20초 뒤 닫힙니다. 문제 아래에 여백이 남지 않으며, 펼치거나 고정하면 계속 볼 수 있습니다.',
+      '해설 사진에 연결된 기존 검수 전사를 표시합니다. 필요한 선도와 배관도는 원본에서 따로 잘라 연결했습니다.',
       '메모, 계산기, 신고, 문항 이동 등의 창을 정리했습니다. 넓은 화면에서 옮긴 도구 창의 위치를 기억합니다.',
       '저장하고 나간 뒤 앞으로 가기로 답과 보고 있던 위치를 복원합니다.',
       '들어가기와 문항 묶음 이동에 모션을 적용했습니다. 설정에서 고해상도 가독성과 자동 해설을 조절할 수 있습니다.',
@@ -63,7 +65,7 @@
     ],
     source: {
       base: '29799780884351f01760f5ea5ff4ec9532785cd4',
-      commit: '79a4ae04aab173a0e107092c95911f1ea2645121',
+      commit: 'd4e7492d251a6ba5604cf0308ca75febac637cf0',
       files: [
         {
           path: 'src/cbt/studyController.ts',
@@ -74,6 +76,11 @@
           path: 'src/react/session/QuestionExplanation.tsx',
           description: '공통 해설 창에서 본문과 미리보기에 같은 전사 마크업을 사용합니다.',
           after: '<PrintedExplanation html={m.printedSolution} />',
+        },
+        {
+          path: 'src/react/StudyWorkspace.tsx',
+          description: '자동 닫힘을 해설 창 상태로 처리하여 문항 높이와 스크롤 위치를 유지합니다.',
+          after: 'const explanationPreviewDuration = 20_000;',
         },
         {
           path: 'src/cbt/textbookPracticeFilters.ts',
@@ -4139,8 +4146,235 @@
     },
   };
 
-  // These older versions link to the public commit that first recorded the release.
+  // 이전 버전은 Git에서 확인한 소스와 당시 기록을 연결한다.
   const gitArchive = {
+    'industrial:6.5:2026.11.20': {
+      commit: '97fbe03f8219ba1a059291f66341e71dccb89f8e',
+      files: [
+        {
+          path: 'src/cbt/pluginExperiences.ts',
+          description: '교재와 기말에서 동일 원문을 사용하는 3D 해설을 찾는 조건을 추가했습니다.',
+        },
+      ],
+    },
+    'industrial:6.4.1:2026.11.19': {
+      commit: '89b0009430e9b5f4d4ab33e1075304a8ee9b61e2',
+      files: [
+        {
+          path: 'src/cbt/textbookPages.ts',
+          description: '교재 모의고사 문항을 인쇄 정오표의 조건에 연결했습니다.',
+        },
+      ],
+    },
+    'industrial:6.4:2026.11.19': {
+      commit: '58cd9be534b86ec931c0a58af369fce18b1f6159',
+      files: [
+        {
+          path: 'src/react/FinalExams.tsx',
+          description: '기말고사 진입을 별도 화면에서 열도록 회차와 문제 범위를 정리했습니다.',
+        },
+      ],
+    },
+    'industrial:6.3.1:2026.11.19': {
+      commit: 'b57e7dbd286295a6911ea78e9ce7277b35cfa26a',
+      files: [
+        {
+          path: 'data/safety.js',
+          description: '2003년 3월 산업안전 보충해설을 검토해 문제은행 수록 내용을 바꿨습니다.',
+        },
+      ],
+    },
+    'industrial:6.3:2026.11.19': {
+      commit: '03caf79f0d163a47ac03fe699f51851b8e040d48',
+      files: [
+        {
+          path: 'src/cbt/main.ts',
+          description: '기존 저장 기록을 사용하면서 React 풀이를 실행하도록 앱의 진입 코드를 변경했습니다.',
+        },
+      ],
+    },
+    'industrial:6.2.8:2026.11.19': {
+      commit: 'efd8a6159311a807c6feec6e7e6728026b22ed35',
+      files: [
+        {
+          path: 'data/maintenance.js',
+          description: '2007년 8월과 2008년 3월의 설비보전 보충해설을 원문과 대조했습니다.',
+        },
+      ],
+    },
+    'industrial:6.2.7:2026.11.19': {
+      commit: 'e6141ecac2b2ebe95eb4220186cc4dcca2366fcb',
+      files: [
+        {
+          path: 'data/hvac-hansol.js',
+          description: '공조 교재의 마지막 네 회차에서 계산식과 보충해설을 교정했습니다.',
+        },
+      ],
+    },
+    'industrial:6.2.6:2026.11.19': {
+      commit: '311612617ebef243274d2349bf7ee8496651b8ad',
+      files: [
+        {
+          path: 'data/hvac.js',
+          description: '공조 복원 2025년 3회부터 2026년 2회까지 마찰손실과 블록선도 해설을 보완했습니다.',
+        },
+      ],
+    },
+    'industrial:6.2.5:2026.11.19': {
+      commit: 'a54283c44e304ca405f5897ebd9f6c5326de34ad',
+      files: [
+        {
+          path: 'data/hvac.js',
+          description: '2018년부터 2020년까지 공조 필기의 제어도와 정답 근거를 다시 확인했습니다.',
+        },
+      ],
+    },
+    'industrial:6.2.4:2026.11.19': {
+      commit: '67365b0f04c8f1a4e9a2fbb24fcc46a7ff6ba5a5',
+      files: [
+        {
+          path: 'data/safety-engineer.js',
+          description: '산업안전기사 2019년 4월의 빈 학습 해설 65개를 채웠습니다.',
+        },
+      ],
+    },
+    'industrial:6.2:2026.11.13': {
+      commit: 'af1483ecd77694e966b41eab2c7c70a1e0644400',
+      files: [
+        {
+          path: 'src/cbt/StudyLounge.vue',
+          description: '학습 라운지가 추가된 실제 코드입니다. 패치노트의 날짜는 기존 기록을 따릅니다.',
+        },
+      ],
+    },
+    'industrial:3.7.1:2026.08.24': {
+      commit: '5934277522236693f838c5461371f89e7954204a',
+      files: [
+        {
+          path: 'src/cbt/QuestionCard.vue',
+          description: '해설 타이머를 만들고 수동 조작 후에는 자동 닫힘을 해제했습니다.',
+          after: "const explanationAutoCloseSeconds = ref(0);\nlet explanationAutoCloseTimer: number | undefined;",
+        },
+      ],
+    },
+    'jewelry:3.7.1:2026.08.24': {
+      commit: '5934277522236693f838c5461371f89e7954204a',
+      files: [
+        {
+          path: 'src/cbt/QuestionCard.vue',
+          description: '공통 문항 카드에 자동 닫힘을 멈추고 다시 읽을 수 있는 동작을 추가했습니다.',
+          after: "const explanationAutoCloseSeconds = ref(0);\nlet explanationAutoCloseTimer: number | undefined;",
+        },
+      ],
+    },
+    'industrial:2.4.2:2026.08.01': {
+      commit: '146b90fcd9568391e2b4f4d968341913d94c189b',
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          description: '공통 앱에서 패치노트와 문제 이미지 화질 비교를 열도록 연결했습니다.',
+        },
+      ],
+    },
+    'jewelry:2.4.2:2026.08.01': {
+      commit: '146b90fcd9568391e2b4f4d968341913d94c189b',
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          description: '보석관에서도 같은 패치노트와 이미지 화질 비교 화면을 열 수 있게 했습니다.',
+        },
+      ],
+    },
+    'industrial:2.4.1:2026.08.01': {
+      commit: '84af26a42a5bf0989abc9e8655c2923262fbfb1e',
+      files: [
+        {
+          path: 'data/safety.js',
+          description: '공조·산업안전·설비보전에서 선명도를 개선한 문제 사진을 참조합니다.',
+        },
+      ],
+    },
+    'jewelry:2.4.1:2026.08.01': {
+      commit: '4a28838dc2af46eb2e6ec4e72c7eb2ce0a796407',
+      files: [
+        {
+          path: 'data/jewelry.js',
+          description: '보석관의 수식과 도표가 있는 문제의 이미지 연결을 바꿨습니다.',
+        },
+      ],
+    },
+    'jewelry:2.3.9:2026.08.01': {
+      commit: 'bb71409eada43b1e1aa5e0e2fda2fef23939fd2a',
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          description: '풀이 중 지정한 문제 번호로 이동하는 입력을 추가했습니다.',
+        },
+      ],
+    },
+    'jewelry:2.3.8:2026.07.30': {
+      commit: '571f245f07deb4e626957591eae1bf301df040dd',
+      files: [
+        {
+          path: 'src/cbt/storage.ts',
+          description: '학습을 전체 초기화할 때 이어 풀기 기록도 지우도록 저장 처리를 수정했습니다.',
+        },
+      ],
+    },
+    'industrial:2.2:2026.07.29': {
+      commit: '5b2f61bcfc31fb16ec37b9d8b6792bcc58e35fe6',
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          description: '화면 이동 애니메이션과 종목 전환에 공통 앱 레이아웃을 적용했습니다.',
+        },
+      ],
+    },
+    'jewelry:2.2:2026.07.29': {
+      commit: '5b2f61bcfc31fb16ec37b9d8b6792bcc58e35fe6',
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          description: '보석관 진입과 다른 종목 이동 시 화면이 바뀌는 동작을 연결했습니다.',
+        },
+      ],
+    },
+    'industrial:2.0:2026.07.29': {
+      commit: '7a33c49922cd81e320991a037587f3bf0afdd13f',
+      files: [
+        {
+          path: 'src/cbt/main.ts',
+          description: '산업기사 CBT를 Vue 앱으로 시작하도록 진입점을 변경했습니다.',
+        },
+      ],
+    },
+    'jewelry:2.0:2026.07.29': {
+      commit: '7a33c49922cd81e320991a037587f3bf0afdd13f',
+      files: [
+        {
+          path: 'src/cbt/main.ts',
+          description: '같은 Vue 앱에서 보석·귀금속 학습관을 독립 모드로 열게 했습니다.',
+        },
+      ],
+    },
+    'industrial:1.5:2026.07.24': {
+      commit: '8ded69abb96a38f3d3b85dd212fc56bc1f960ab6',
+      files: [
+        {
+          path: 'app.js',
+          description: '전 회차의 반복 출제와 오답 데이터를 맞춤 훈련과 복습에 연결했습니다.',
+        },
+      ],
+    },
+    'industrial:1.2:2026.07.19': {
+      commit: '4939721d71a21b9f2d3e15d53ce4b7542c2578c0',
+      files: [
+        {
+          path: 'data/hvac.js',
+          description: '복원문제를 과목별로 정리하고 원문 사진을 사용하는 회차를 연결했습니다.',
+        },
+      ],
+    },
     'industrial:1.0:2026.07.18': {
       commit: '71a750c7f4c4a3ac5187e55a273212073a5317e5',
       archive: true,

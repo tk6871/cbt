@@ -2,6 +2,7 @@
 
 import { coolingOriginalId } from './coolingRecordId';
 import { problemImage } from './problemImages';
+import { bankMediaPath } from './bankMedia';
 import type { LearningSolution, Question, QuestionItem } from './types';
 
 export type PrintedStudyQuestion = NonNullable<Question['reviewedPrint']>;
@@ -25,9 +26,9 @@ declare global {
 }
 
 function pathKey(source?: string | null) {
-  return problemImage(source)
-    ?.replace(/^https:\/\/tk6871\.github\.io\/cbt\/|^\.\//, '')
-    .split(/[?#]/)[0];
+  const path = problemImage(source);
+  if (!path) return;
+  return bankMediaPath(path) || path.replace(/^https:\/\/tk6871\.github\.io\/cbt\/|^\.\//, '').split(/[?#]/)[0];
 }
 export function assetReading(source?: string | null) {
   const normalized = pathKey(source);
@@ -126,7 +127,7 @@ export function printedExplanationFromPhotos(item: QuestionItem) {
   if (!photos?.length) return;
   const readings = photos.map((source) => {
     const reading = assetReading(source);
-    if (reading && reading.solutionAnswer === item.question.answer) return reading.solutionHtml;
+    if (reading && reading.solutionAnswer === item.question.answer) return reading.solutionHtml || reading.html;
   });
   if (readings.every((value) => Boolean(value))) return readings.join('');
   const data = window.CBT_PRINTED_STUDY;

@@ -3,6 +3,7 @@
 /// <reference lib="webworker" />
 
 declare const __CBT_BUILD_VERSION__: string;
+import { bankMediaPath } from './cbt/bankMedia';
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `unified-industrial-cbt-v${__CBT_BUILD_VERSION__}`;
@@ -108,6 +109,17 @@ worker.addEventListener('fetch', (event) => {
       const cached = await caches.match(request);
       if (cached) return cached;
       try {
+        if (bankMediaPath(request.url)) {
+          const response = await fetch(request.url, { mode: 'cors', credentials: 'omit' });
+          if (!response.ok) return Response.error();
+          // 일반 img의 no-cors 요청에는 CORS 응답 대신 읽어 온 WebP 본문을 제공한다.
+          const image = new Response(response.body, { headers: { 'Content-Type': 'image/webp' } });
+          const cachedImage = image.clone();
+          event.waitUntil(
+            caches.open(CACHE).then((cache) => cache.put(request, cachedImage)).catch(() => {})
+          );
+          return image;
+        }
         const response = await fetch(request);
         if (response.ok && sameOrigin) void (await caches.open(CACHE)).put(request, response.clone());
         return response;

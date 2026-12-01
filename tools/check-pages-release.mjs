@@ -3,6 +3,7 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { readGitFileList } from './git-file-list.mjs';
+import { readBankMediaManifest } from './bundle-bank-media.mjs';
 
 const entryFiles = new Set([
   'index.html',
@@ -55,6 +56,8 @@ if (missing.length) {
 if (bytes > maxBytes) {
   throw new Error(`Pages 산출물이 ${maxBytes.toLocaleString('en-US')}바이트 예산을 초과했습니다: ${bytes}`);
 }
+const { manifest } = await readBankMediaManifest(resolve(import.meta.dirname, '..'));
+console.log(`별도 호스팅 문항 이미지 ${manifest.files.length.toLocaleString('en-US')}개 검증 목록 확인`);
 console.log(
   `Pages 운영 파일 ${present.size.toLocaleString('en-US')}개 · ${(bytes / 1_000_000).toFixed(1)} MB`
 );

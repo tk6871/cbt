@@ -3,6 +3,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, relative, resolve } from 'node:path';
 import { readGitFileList } from './git-file-list.mjs';
+import { bundleBankMedia } from './bundle-bank-media.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const trackedFiles = await readGitFileList({ cwd: root });
@@ -48,6 +49,7 @@ await Promise.all(
 );
 if (bundled) {
   await cp(resolve(root, 'assets'), resolve(output, 'assets'), { recursive: true, filter: bundleFilter });
+  await bundleBankMedia(root, output);
 } else {
   await mkdir(resolve(output, 'assets'), { recursive: true });
   await mkdir(resolve(output, 'assets/study'), { recursive: true });
