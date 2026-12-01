@@ -367,8 +367,7 @@
   font-size: 14px;
 }
 .model-slot button,
-.model-slot summary,
-.explanation-title button.explanation-auto-close {
+.model-slot summary {
   min-height: 44px;
   padding: 6px 12px;
   color: var(--primary);

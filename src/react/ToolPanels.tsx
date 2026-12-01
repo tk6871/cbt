@@ -2,7 +2,7 @@
 
 import './study-workspace.css';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Minus, Pin, X } from 'lucide-react';
+import { Minus, Pin, TimerOff, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
@@ -145,6 +145,8 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
 
   const active = tools.find((tool) => tool.id === selected) || tools.at(-1);
   const activeExplanation = active?.kind === 'explanation' && explanation;
+  const stopAutoClose =
+    explanation?.autoCloseAt === undefined ? undefined : workspace?.stopExplanationAutoClose;
   useEffect(() => {
     if (!active) return;
     function closeActive(event: KeyboardEvent) {
@@ -182,6 +184,16 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                 <header>
                   <strong>{active.title}</strong>
                   {active.chip && <small>{active.chip}</small>}
+                  {activeExplanation && stopAutoClose && (
+                    <button
+                      type="button"
+                      title="자동 닫힘 멈추기"
+                      aria-label="자동 닫힘 멈추기"
+                      onClick={stopAutoClose}
+                    >
+                      <TimerOff size={14} />
+                    </button>
+                  )}
                   {activeExplanation && (
                     <button
                       type="button"
@@ -196,7 +208,10 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                     type="button"
                     aria-label={folded ? '펼치기' : '접기'}
                     aria-expanded={!folded}
-                    onClick={() => fold(!folded)}
+                    onClick={() => {
+                      if (activeExplanation) stopAutoClose?.();
+                      fold(!folded);
+                    }}
                   >
                     {folded ? '+' : <Minus size={15} />}
                   </button>
@@ -204,7 +219,13 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                     <X size={15} />
                   </button>
                 </header>
-                <div className="study-glass-body" hidden={folded}>
+                <div
+                  className="study-glass-body"
+                  hidden={folded}
+                  onFocusCapture={activeExplanation ? stopAutoClose : undefined}
+                  onPointerDown={activeExplanation ? stopAutoClose : undefined}
+                  onScrollCapture={activeExplanation ? stopAutoClose : undefined}
+                >
                   {tools.length > 1 && (
                     <div className="study-glass-tabs" aria-label="풀이 도구">
                       {tools.map((tool) => (
@@ -257,6 +278,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                   ) : undefined
                 }
                 onPin={tool.kind === 'explanation' ? workspace?.pin : undefined}
+                onStopAutoClose={tool.kind === 'explanation' ? stopAutoClose : undefined}
               >
                 {tool.content}
               </StudyPanel>

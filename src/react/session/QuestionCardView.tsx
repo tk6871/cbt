@@ -609,7 +609,7 @@ export function renderQuestionCardView(
         {mode === 'learn' && (
           <button
             type="button"
-            onClick={() => workspace?.show(questionExplanation(m), true)}
+            onClick={() => workspace?.show(questionExplanation(m), 'manual')}
             disabled={!correctSelected}
             aria-hidden={!correctSelected || undefined}
             className="compact-explanation-trigger"

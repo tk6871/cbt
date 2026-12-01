@@ -274,7 +274,7 @@ export function DirectQuestion({
           </div>
         ),
       },
-      manual
+      manual ? 'manual' : undefined
     );
   }
 

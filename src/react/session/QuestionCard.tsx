@@ -111,7 +111,7 @@ function hasReadableChoice(choice: QuestionItem['question']['choices'][number], 
 
 const emptyHotspots: NonNullable<QuestionItem['question']['answerHotspots']> = [];
 
-// A different question gets its own draft, countdown, speech and image overrides.
+// 문항이 바뀌면 신고 입력, 음성 읽기, 이미지 전환 상태를 새로 시작한다.
 export default function QuestionCard(props: QuestionCardProps) {
   return <QuestionCardBody key={props.item.id} {...props} />;
 }
@@ -129,7 +129,7 @@ function QuestionCardBody(props: QuestionCardProps) {
       card.correctSelected &&
       readStudyPreference('automatic-explanation', true)
     ) {
-      workspace?.show(questionExplanation(card));
+      workspace?.show(questionExplanation(card), 'temporary');
     }
   }, [props.selected, props.mode, card.correctSelected]);
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValue, useReducedMotion } from 'motion/react';
-import { MonitorUp, Pin, X, Minus } from 'lucide-react';
+import { MonitorUp, Pin, TimerOff, X, Minus } from 'lucide-react';
 
 type Point = { x: number; y: number };
 
@@ -34,6 +34,7 @@ export function StudyPanel({
   anchor,
   pinned,
   onPin,
+  onStopAutoClose,
   order,
   children,
   compact,
@@ -45,6 +46,7 @@ export function StudyPanel({
   anchor?: string;
   pinned?: boolean;
   onPin?: () => void;
+  onStopAutoClose?: () => void;
   order: number;
   children: ReactNode;
   compact?: ReactNode;
@@ -241,6 +243,16 @@ export function StudyPanel({
       >
         <strong>{title}</strong>
         {chip && <small>{chip}</small>}
+        {onStopAutoClose && (
+          <button
+            type="button"
+            title="자동 닫힘 멈추기"
+            aria-label="자동 닫힘 멈추기"
+            onClick={onStopAutoClose}
+          >
+            <TimerOff size={15} />
+          </button>
+        )}
         {onPin && (
           <button
             type="button"
@@ -256,7 +268,10 @@ export function StudyPanel({
           type="button"
           aria-label={folded ? '펼치기' : '접기'}
           aria-expanded={!folded}
-          onClick={() => fold(!folded)}
+          onClick={() => {
+            onStopAutoClose?.();
+            fold(!folded);
+          }}
         >
           {folded ? <MonitorUp size={15} /> : <Minus size={15} />}
         </button>
@@ -264,7 +279,13 @@ export function StudyPanel({
           <X size={15} />
         </button>
       </header>
-      <div className="study-glass-body" hidden={folded}>
+      <div
+        className="study-glass-body"
+        hidden={folded}
+        onFocusCapture={onStopAutoClose}
+        onPointerDown={onStopAutoClose}
+        onScrollCapture={onStopAutoClose}
+      >
         {dock === 'bottom' && compact ? compact : children}
       </div>
     </motion.section>

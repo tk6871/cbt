@@ -14,14 +14,17 @@ export type FloatingEntry = {
   preview?: ReactNode;
 };
 
-type OpenExplanation = FloatingEntry & { pinned: boolean; expanded: boolean };
+type ExplanationPresentation = 'manual' | 'temporary';
+type OpenExplanation = FloatingEntry & { pinned: boolean; expanded: boolean; autoCloseAt?: number };
+const explanationPreviewDuration = 20_000;
 
 type Workspace = {
   explanation: OpenExplanation | null;
   tools: FloatingEntry[];
-  show: (entry: FloatingEntry, manual?: boolean) => void;
+  show: (entry: FloatingEntry, presentation?: ExplanationPresentation) => void;
   close: (id: string) => void;
   refreshExplanation: (entry: FloatingEntry) => void;
+  stopExplanationAutoClose: () => void;
   pin: () => void;
   expand: () => void;
   clear: () => void;
@@ -44,16 +47,33 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
     setTools([]);
   }, [sessionKey]);
 
+  const autoCloseAt = explanation?.autoCloseAt;
+  const explanationId = explanation?.id;
+  useEffect(() => {
+    if (autoCloseAt === undefined) return;
+    // 해설 창만 닫는다. 문항 높이나 스크롤을 보정할 필요가 없다.
+    const timeout = window.setTimeout(() => {
+      setExplanation((current) => {
+        return current?.id === explanationId && current?.autoCloseAt === autoCloseAt ? null : current;
+      });
+    }, Math.max(0, autoCloseAt - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [explanationId, autoCloseAt]);
+
   const actions = useMemo(
     () => ({
-      show(entry: FloatingEntry, manual = false) {
+      show(entry: FloatingEntry, presentation?: ExplanationPresentation) {
         if (entry.tool === 'explanation') {
+          const manual = presentation === 'manual';
+          const autoCloseAt =
+            presentation === 'temporary' ? Date.now() + explanationPreviewDuration : undefined;
           setExplanation((current) => {
             if (current?.pinned && !manual) return current;
             return {
               ...entry,
               pinned: current?.id === entry.id && current.pinned,
               expanded: manual,
+              autoCloseAt,
             };
           });
           return;
@@ -65,15 +85,22 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
           current?.id === entry.id ? { ...current, content: entry.content, preview: entry.preview } : current
         );
       },
+      stopExplanationAutoClose() {
+        setExplanation((current) => {
+          return current?.autoCloseAt === undefined ? current : { ...current, autoCloseAt: undefined };
+        });
+      },
       close(id: string) {
         setExplanation((current) => (current?.id === id ? null : current));
         setTools((current) => current.filter((tool) => tool.id !== id));
       },
       pin() {
-        setExplanation((current) => current && { ...current, pinned: !current.pinned, expanded: true });
+        setExplanation(
+          (current) => current && { ...current, pinned: !current.pinned, expanded: true, autoCloseAt: undefined }
+        );
       },
       expand() {
-        setExplanation((current) => current && { ...current, expanded: !current.expanded });
+        setExplanation((current) => current && { ...current, expanded: !current.expanded, autoCloseAt: undefined });
       },
       dismissUnpinned() {
         setExplanation((current) => (current?.pinned ? current : null));

@@ -1180,13 +1180,6 @@
   color: var(--green);
   font-size: 0.65rem;
 }
-.explanation-auto-close {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.52rem;
-  font-weight: 750;
-  white-space: nowrap;
-}
 .explanation-close-button {
   min-height: 30px;
   margin-left: auto;
@@ -1197,9 +1190,6 @@
   background: var(--surface);
   font-size: 0.52rem;
   font-weight: 850;
-}
-.explanation-auto-close + .explanation-close-button {
-  margin-left: 0;
 }
 .explanation-extra-actions {
   margin-top: 7px;

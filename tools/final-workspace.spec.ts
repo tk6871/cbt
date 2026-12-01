@@ -236,19 +236,24 @@ test('Safari 방식의 핀치와 회전은 확대 그림에서만 적용된다',
   await expect(page.locator('#session-question-1')).toBeVisible();
 });
 
-test('해설이 자동으로 접혀도 보고 있던 다음 문제의 화면 위치를 유지한다', async ({ page }) => {
+// 이미지와 글꼴이 이미 정착된 뒤, 창만 닫힐 때의 문항 배치를 비교한다.
+async function openEnergyExplanation(page: Page, focus: boolean) {
   await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('cbt-explanation-display-v1', 'text');
+  });
+  await page.route('**/functions/v1/cbt-analytics', (route) => route.abort());
   await page.goto('./?safe=1#/study/school-energy');
   await page.locator('.final-range').first().getByRole('button', { name: '학습모드', exact: true }).click();
-  await page.addStyleTag({ content: 'html { overflow-anchor: none; scroll-behavior: auto !important; }' });
-  const first = page.locator('#session-question-1');
-  const below = first.locator('..').locator('.question-card').nth(1);
-  await first.getByRole('button', { name: '이미지에서 2번 선택', exact: true }).click();
-  const explanation = first.locator('.explanation-box');
-  await expect(explanation).toBeVisible();
-  await below.evaluate((el) => {
-    window.scrollBy({ top: el.getBoundingClientRect().top - 160, behavior: 'instant' });
-  });
+  const card = page.locator('#session-question-1');
+  if (focus) {
+    await card.getByRole('button', { name: '1번 한 문제로 크게 보기', exact: true }).click();
+    await expect(page.locator('.question-columns .question-card')).toHaveCount(1);
+  }
+  const choices = card.locator('.choice-button:visible');
+  await expect(card.locator('.question-text:visible')).toContainText('모리엘');
+  await expect(choices).toHaveCount(4);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.allSettled(
@@ -258,67 +263,68 @@ test('해설이 자동으로 접혀도 보고 있던 다음 문제의 화면 위
       })
     );
   });
-  await page.clock.runFor(18_000);
-  await expect(explanation).toBeVisible();
-  const measure = await below.evaluate((el) => ({ top: el.getBoundingClientRect().top, y: window.scrollY }));
-  expect(measure.top).toBeGreaterThanOrEqual(0);
-  await page.clock.runFor(2_500);
-  await expect(explanation).toHaveCount(0);
-  await expect(first.locator('.inline-explanation-slot')).not.toHaveAttribute(
-    'data-explanation-space-held',
-    'true'
-  );
-  await expect(first.getByRole('button', { name: /해설 다시 보기/ })).toBeVisible({ timeout: 1500 });
-  const later = await below.evaluate((el) => ({ top: el.getBoundingClientRect().top, y: window.scrollY }));
-  expect(Math.abs(later.top - measure.top)).toBeLessThanOrEqual(2);
-  expect(later.y).toBeLessThan(measure.y);
+  await choices.nth(1).click();
+  const pane = page.getByRole('region', { name: '해설', exact: true });
+  await expect(pane).toBeVisible();
+  await expect(pane).toHaveCSS('position', 'fixed');
+  await expect(pane.getByRole('button', { name: '자동 닫힘 멈추기' })).toBeVisible();
+  return { card, pane };
+}
+
+function readStudyGeometry(page: Page) {
+  return page.evaluate(() => ({
+    y: window.scrollY,
+    scrollHeight: document.scrollingElement!.scrollHeight,
+    cards: [...document.querySelectorAll('.question-columns .question-card')].map((card) => {
+      const rect = card.getBoundingClientRect();
+      return { top: rect.top, height: rect.height };
+    }),
+  }));
+}
+
+test('플로팅 해설이 자동으로 닫혀도 스크롤과 각 카드의 높이가 그대로다', async ({ page }, info) => {
+  const wide = info.project.name === 'desktop';
+  if (wide) await page.setViewportSize({ width: 2560, height: 1080 });
+  const { card, pane } = await openEnergyExplanation(page, false);
+  if (wide) await expect(pane).toHaveAttribute('data-placement', /^(left|right)$/);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  const before = await readStudyGeometry(page);
+  expect(before.cards.length).toBeGreaterThan(1);
+  await page.clock.fastForward(18_000);
+  await expect(pane).toBeVisible();
+  await page.clock.fastForward(2_500);
+  await expect(pane).toHaveCount(0);
+  expect(await readStudyGeometry(page)).toEqual(before);
+  await card.getByRole('button', { name: /해설 보기/ }).click();
+  await expect(pane.locator('.explanation-box')).toBeVisible();
+  await page.clock.fastForward(21_000);
+  await expect(pane).toBeVisible();
 });
 
-test('한 문제 보기는 페이지 끝에서도 해설이 닫힐 때 위치를 지키고 위로 이동하면 공간을 비운다', async ({
-  page,
-}) => {
-  await page.clock.install();
-  await page.goto('./?safe=1#/study/school-energy');
-  await page.locator('.final-range').first().getByRole('button', { name: '학습모드', exact: true }).click();
-  const first = page.locator('#session-question-1');
-  await first.getByRole('button', { name: '1번 한 문제로 크게 보기', exact: true }).click();
-  await expect(page.locator('.question-columns .question-card')).toHaveCount(1);
-  await first.getByRole('button', { name: '이미지에서 2번 선택', exact: true }).click();
-  const box = first.locator('.explanation-box'),
-    slot = first.locator('.inline-explanation-slot');
-  await expect(box).toBeVisible();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.allSettled(
-      [...document.querySelectorAll<HTMLImageElement>('.question-columns img')].map((img) => {
-        img.loading = 'eager';
-        return img.decode();
-      })
-    );
+test('집중 보기에서 끝까지 스크롤해도 자동 닫힘이 공간과 위치를 바꾸지 않는다', async ({ page }) => {
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: viewport.width, height: Math.min(viewport.height, 430) });
+  const { pane } = await openEnergyExplanation(page, true);
+  await page.evaluate(() => {
+    const bottom = document.scrollingElement!.scrollHeight;
+    window.scrollTo({ top: bottom, behavior: 'instant' });
   });
-  await page.clock.runFor(18_000);
-  const read = () =>
-    first.evaluate((el) => ({
-      y: window.scrollY,
-      limit: document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight,
-      questionTop: el.getBoundingClientRect().top,
-    }));
-  await page.evaluate(() =>
-    window.scrollTo({ top: document.scrollingElement!.scrollHeight, behavior: 'instant' })
-  );
-  const before = await read();
+  const before = await readStudyGeometry(page);
   expect(before.y).toBeGreaterThan(0);
-  expect(before.y).toBe(before.limit);
-  await page.clock.runFor(2_500);
-  await expect(box).toHaveCount(0);
-  await expect(slot).toHaveAttribute('data-explanation-space-held', 'true');
-  await expect(first.getByRole('button', { name: /해설 다시 보기/ })).toBeAttached();
-  const after = await read();
-  expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(2);
-  expect(Math.abs(after.questionTop - before.questionTop)).toBeLessThanOrEqual(2);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.clock.runFor(50);
-  await expect(slot).not.toHaveAttribute('data-explanation-space-held', 'true');
-  expect((await read()).limit).toBeLessThan(before.limit);
-  expect((await read()).y).toBe(0);
+  await page.clock.fastForward(20_500);
+  await expect(pane).toHaveCount(0);
+  expect(await readStudyGeometry(page)).toEqual(before);
 });
+
+for (const action of ['해설 고정', '자동 닫힘 멈추기', '펼치기']) {
+  test(`플로팅 해설에서 자동으로 닫히지 않게 한다 · ${action}`, async ({ page }) => {
+    const { card, pane } = await openEnergyExplanation(page, false);
+    await pane.getByRole('button', { name: action, exact: true }).click();
+    await expect(pane.getByRole('button', { name: '자동 닫힘 멈추기' })).toHaveCount(0);
+    await page.clock.fastForward(21_000);
+    await expect(pane).toBeVisible();
+    await pane.getByRole('button', { name: '해설 닫기' }).click();
+    await expect(pane).toHaveCount(0);
+    await expect(card.getByRole('button', { name: /해설 보기/ })).toBeVisible();
+  });
+}
