@@ -1,5 +1,6 @@
 /* 패치노트 목록과 현재 버전을 표시하고 상세 화면으로 이동한다. */
 
+import { useState } from 'react';
 import type { PatchViewModel } from '../../cbt/studyController';
 import { problemImage } from '../../cbt/problemImages';
 import { PatchReleaseDetail, PatchReleaseLink, PatchChanges, patchReleaseKey } from './PatchReleaseDetail';
@@ -99,11 +100,54 @@ export function renderPatchView(m: PatchViewModel) {
           </a>
         </section>
       ) : null}
+      <PatchTimeline entries={patchEntries} openRelease={openRelease} />
+    </>
+  );
+}
+
+function PatchTimeline({
+  entries,
+  openRelease,
+}: {
+  entries: PatchViewModel['patchEntries'];
+  openRelease: (release?: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = entries.filter((entry) => {
+    const searchable = [
+      entry.version,
+      'v' + entry.version,
+      entry.date,
+      entry.title,
+      entry.summary,
+      ...(entry.tags ?? []),
+      ...(entry.changes ?? []),
+      ...(entry.source?.files ?? []).flatMap(({ path, description }) => [path, description]),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
+  return (
+    <>
+      <label className="patch-search">
+        <span>패치노트 검색</span>
+        <input
+          type="search"
+          value={query}
+          placeholder="버전, 변경 내용, 파일명"
+          onChange={(event) => setQuery(event.currentTarget.value)}
+        />
+      </label>
+      {terms.length > 0 && (
+        <p role="status">{shown.length ? `${shown.length}개 버전` : '검색 결과가 없습니다.'}</p>
+      )}
       <div className="patch-timeline">
-        {patchEntries.map((entry, index) => {
+        {shown.map((entry) => {
           const release = patchReleaseKey(entry);
           return (
-            <article key={release} className={index === 0 ? 'latest' : undefined}>
+            <article key={release} className={entry === entries[0] ? 'latest' : undefined}>
               <div className="patch-version">
                 <PatchReleaseLink release={release} onOpenRelease={openRelease}>
                   v{entry.version}
@@ -113,7 +157,7 @@ export function renderPatchView(m: PatchViewModel) {
               <div>
                 <header>
                   <h2>{entry.title}</h2>
-                  {index === 0 ? <b>최신</b> : null}
+                  {entry === entries[0] ? <b>최신</b> : null}
                 </header>
                 <p>{entry.summary}</p>
                 <div className="patch-tags">

@@ -2,6 +2,7 @@
 
 import type { QuestionItem } from './types';
 import { energyFamily, energyKey, energyLabel } from './energyFinal';
+import { printedQuestion } from './printedStudy';
 import { coolingAppendixRound } from './textbookRoundInfo';
 
 export type BookPracticeFilters = { duplicates: boolean; similar: boolean; calculations: boolean };
@@ -12,6 +13,8 @@ export const emptyBookPracticeFilters: BookPracticeFilters = {
 };
 const plain = (s = '') =>
   s
+    // Exclude hidden TeX source from wording comparisons.
+    .replace(/<annotation\b[^>]*>[\s\S]*?<\/annotation>/gi, ' ')
     .normalize('NFKC')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
@@ -24,6 +27,17 @@ const tidy = (s = '') =>
     .replace(/[?？。]+$/, '');
 function wording(i: QuestionItem) {
   const q = i.question;
+  const print = typeof window !== 'undefined' ? printedQuestion(i) : q.reviewedPrint;
+  if (print && !print.partial && print.stemHtml.trim()) {
+    return {
+      stem: plain(print.stemHtml),
+      choices: print.choices.map((choice) => tidy(choice.html)),
+      formulaChoices: print.choices.filter((choice) => hasFormula(choice.html)).length,
+      visual: Boolean(
+        print.visual || print.figures?.length || print.choiceFigures?.some((images) => images.length)
+      ),
+    };
+  }
   // OCR may contain the full question and options in one block.
   const raw = (q.bookCorrection ? q.text : q.bookFilterText || q.ocrText || q.text || q.html) || '';
   const parts = raw.split(/([①②③④])/);
@@ -31,22 +45,37 @@ function wording(i: QuestionItem) {
   const printed = Array<string>(4).fill('');
   for (let k = 1; k < parts.length; k += 2) printed['①②③④'.indexOf(parts[k])] = parts[k + 1] || '';
   const choices = printed.every((c) => c.trim()) ? printed : q.choices.map((c) => c.text || c.html || '');
-  return { stem, choices: choices.map(tidy) };
+  return {
+    stem,
+    choices: choices.map(tidy),
+    formulaChoices: choices.filter(hasFormula).length,
+    visual: Boolean(q.images?.length || q.choices.some((choice) => choice.images?.length)),
+  };
+}
+
+function hasFormula(markup: string) {
+  if (/<(?:math|mfrac)\b|class=["'][^"']*\bkatex\b|\\(?:d?frac|sqrt|times|div)\b/i.test(markup)) return true;
+  const text = plain(markup);
+  return (
+    /[\p{L}\d)]\s*[=×÷*/^]\s*[(+\-\p{L}\d]/u.test(text) &&
+    !/^[+-]?[\d.,]+\s*(?:kJ|kcal|kg|m³)\s*\/\s*(?:kg|m³|h|s)(?:[·⋅].*)?$/i.test(text)
+  );
 }
 
 export function isTextbookCalculation(i: QuestionItem) {
   const q = i.question,
-    { stem: raw, choices } = wording(i);
+    { stem: raw, choices, formulaChoices } = wording(i);
   const stem = raw
     .replace(/얼\s*마/g, '얼마')
     .replace(/계\s*산/g, '계산')
     .replace(/일\s*때/g, '일 때');
   if (q.midtermCalculation) return true;
-  if (
-    /구하는\s*(?:공식|식|방법)|계산\s*(?:공식|식|방법)|(?:공식|계산식)\s*(?:으로|은|중)/.test(stem) &&
-    !/(?:얼마|얼마나|계산하면)/.test(stem)
-  )
-    return false;
+  const asksForFormula =
+    /(?:구하(?:는|기\s*위한)|계산하(?:는|기\s*위한)|산출하(?:는|기\s*위한))\s*(?:공식|계산식|식)(?!품|사)|(?:공식|계산식|관계식|상태방정식|표현식)\s*(?:으로|은|는|중|을)|(어느|어떤)\s*식/.test(
+      stem
+    );
+  if (asksForFormula) return true;
+  if (formulaChoices >= 2 && /식|관계|비례|표현|옳|맞|값|얼마|구하/.test(stem)) return true;
   const data =
     /\d\s*(?:℃|°C|K\b|kW|kJ|kcal|Wh|MPa|kPa|Pa\b|kg|g\b|ton|t\b|L\b|mm|cm|m[²³23]?\b|h\b|s\b|초|분|시간|%|rpm|회전)/i.test(
       stem
@@ -67,6 +96,9 @@ export function isTextbookCalculation(i: QuestionItem) {
   if (numerical && goal && (data || inputCount >= 2)) return true;
   if (data && goal && inputCount >= 2 && /일 때|인 경우|이라면|이면|가정|얼마|계산/.test(stem)) return true;
   if (/계산하면|계산한\s*값|계산하시오/.test(stem) && inputCount > 0) return true;
+  if (numerical && inputCount > 0 && /얼마|환산|구하|몇\s*배/.test(stem) && !/기준|법령|규정/.test(stem)) {
+    return true;
+  }
   // Image/OCR questions can have a short stem but a reviewed numeric derivation.
   return numerical && goal && inputCount > 0 && /\d\s*[×÷=]\s*[-+]?\d/.test(plain(q.explanation));
 }
@@ -100,13 +132,13 @@ function rank(i: QuestionItem) {
 }
 function facts(i: QuestionItem) {
   const q = i.question,
-    { stem: raw, choices } = wording(i),
+    { stem: raw, choices, visual: hasFigures } = wording(i),
     stem = tidy(raw).replace(/^다음중/, '');
   const answer = choices[q.answer - 1];
   const visual =
-    /그림|도표|그래프|선도|다음표|다음식|교재.*쪽.*번/.test(stem) ||
-    q.images?.length ||
-    q.choices.some((c) => c.images?.length);
+    /(?:다음|아래|오른쪽|왼쪽)(?:의)?(?:그림|도표|그래프|선도|표|식)|그림과같|그림에서|교재.*쪽.*번/.test(
+      stem
+    ) || hasFigures;
   if (
     !answer ||
     new Set(choices.filter((c) => c && !/^[1-4]번$/.test(c))).size < 4 ||
@@ -121,9 +153,15 @@ function facts(i: QuestionItem) {
     stem.match(
       /kwh|kw|kcal|kj|wh|mpa|kpa|kg|mm|cm|℃|°c|%|m[23³²]|입구|출구|이상|이하|이전|이후|상승|하강|증가|감소|초과|미만|틀린|아닌|않은|없는|않는/g
     ) || [];
-  const nearKey = JSON.stringify([choiceKey, nums, flags]);
+  const nearKey = JSON.stringify([answer, nums, flags]);
   const grams = new Set(Array.from({ length: stem.length - 2 }, (_, j) => stem.slice(j, j + 3)));
-  return { exact: JSON.stringify([stem, choiceKey]), nearKey, grams, calculation: isTextbookCalculation(i) };
+  return {
+    exact: JSON.stringify([stem, choiceKey]),
+    nearKey,
+    choices,
+    grams,
+    calculation: isTextbookCalculation(i),
+  };
 }
 
 export function filterBookPractice(items: QuestionItem[], f: BookPracticeFilters, decorate = true) {
@@ -131,7 +169,7 @@ export function filterBookPractice(items: QuestionItem[], f: BookPracticeFilters
   if (!f.duplicates && !f.similar) return filtered;
   const winners = new Map<string, QuestionItem>();
   const occurrences = new Map<string, Set<string>>();
-  const near = new Map<string, Array<{ i: QuestionItem; grams: Set<string> }>>();
+  const near = new Map<string, Array<{ i: QuestionItem; grams: Set<string>; choices: string[] }>>();
   const skipped = new Set<string>();
   const append = (kept: QuestionItem, other: QuestionItem) => {
     skipped.add(other.id);
@@ -144,9 +182,12 @@ export function filterBookPractice(items: QuestionItem[], f: BookPracticeFilters
     const data = facts(i),
       energy = i.round.id.startsWith('textbook-energy-');
     const family = energy && !i.question.bookCorrection ? energyFamily(i.sourceQuestionId) : undefined;
-    const keys = [family && 'verified:' + family[0], data && 'exact:' + data.exact].filter(
-      (x): x is string => !!x
-    );
+    const source = !i.question.bookCorrection && i.sourceQuestionId;
+    const keys = [
+      source && 'source:' + source,
+      family && 'verified:' + family[0],
+      data && 'exact:' + data.exact,
+    ].filter((x): x is string => !!x);
     const exact = keys.map((k) => winners.get(k)).find(Boolean);
     if (exact) {
       append(exact, i);
@@ -156,6 +197,7 @@ export function filterBookPractice(items: QuestionItem[], f: BookPracticeFilters
     if (f.similar && data && !data.calculation) {
       const peers = near.get(data.nearKey) || [];
       const similar = peers.find((p) => {
+        if (data.choices.filter((choice) => p.choices.includes(choice)).length < 3) return false;
         if (Math.min(data.grams.size, p.grams.size) < 0.78 * Math.max(data.grams.size, p.grams.size))
           return false;
         let shared = 0;
@@ -167,7 +209,7 @@ export function filterBookPractice(items: QuestionItem[], f: BookPracticeFilters
         for (const k of keys) winners.set(k, similar.i);
         continue;
       }
-      peers.push({ i, grams: data.grams });
+      peers.push({ i, grams: data.grams, choices: data.choices });
       near.set(data.nearKey, peers);
     }
     for (const k of keys) winners.set(k, i);

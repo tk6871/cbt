@@ -1,110 +1,268 @@
-/* 계산기와 학습 보조 도구를 공통 패널로 연결한다. */
+/* PC 창과 모바일 하단 도구 탭을 같은 학습 도구의 상태로 표시한다. */
 
+import './study-workspace.css';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Minus, Pin, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
-import { useEffect, useState } from 'react';
 import { StudyPanel } from './StudyPanel';
-import type { ToolName } from './workspaceTypes';
+import { useStudyWorkspace } from './StudyWorkspace';
+
 function Memo({ scope }: { scope: string }) {
   const key = 'cbt-workspace-notes/' + scope;
   const [memo, setMemo] = useState(() => localStorage.getItem(key) || '');
   return (
     <textarea
       aria-label="풀이 메모"
-      placeholder="공식이나 헷갈린 보기를 적어두세요."
+      placeholder="메모"
       value={memo}
-      onChange={(e) => {
-        setMemo(e.target.value);
-        localStorage.setItem(key, e.target.value);
+      onChange={(event) => {
+        setMemo(event.target.value);
+        localStorage.setItem(key, event.target.value);
       }}
     />
   );
 }
-export function ToolPanels({ calculator, notes, scope, solution, close }: PanelProps) {
-  const [mobile, setMobile] = useState(() => matchMedia('(max-width:820px)').matches);
-  const [selected, select] = useState<ToolName>('explanation');
+
+type Panel = {
+  id: string;
+  kind: string;
+  title: string;
+  chip?: string;
+  anchor?: string;
+  content: ReactNode;
+  close: () => void;
+};
+
+type ToolPanelProps = Omit<PanelProps, 'solution'> & {
+  ai: { content: ReactNode; close: () => void } | null;
+};
+
+export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelProps) {
+  const workspace = useStudyWorkspace();
+  const reduced = useReducedMotion();
+  const motionEnabled =
+    !reduced &&
+    document.documentElement.dataset.dynamicUi === 'on' &&
+    document.documentElement.dataset.uiMotion === 'full';
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 820px)').matches);
+  const [selected, select] = useState('');
   const [folded, fold] = useState(false);
+  const explanation = workspace?.explanation;
+  const latestTool = workspace?.tools.at(-1)?.id;
+
   useEffect(() => {
-    const mq = matchMedia('(max-width:820px)');
-    const change = () => setMobile(mq.matches);
-    mq.addEventListener('change', change);
-    return () => mq.removeEventListener('change', change);
+    const media = matchMedia('(max-width: 820px)');
+    const change = () => setMobile(media.matches);
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
   }, []);
+
+  useEffect(() => {
+    if (explanation) {
+      select('explanation');
+      fold(false);
+    }
+  }, [explanation?.id]);
+
+  useEffect(() => {
+    if (latestTool) {
+      select(latestTool);
+      fold(false);
+    }
+  }, [latestTool]);
+
   useEffect(() => {
     if (calculator) {
       select('calculator');
       fold(false);
     }
   }, [calculator]);
+
   useEffect(() => {
     if (notes) {
       select('notes');
       fold(false);
     }
   }, [notes]);
+
   useEffect(() => {
-    if (solution) {
-      select('explanation');
+    if (ai) {
+      select('ai');
       fold(false);
     }
-  }, [solution?.id]);
-  const tools: { name: ToolName; label: string; content: React.ReactNode }[] = [];
-  if (calculator)
+  }, [Boolean(ai)]);
+
+  const tools: Panel[] = [];
+  if (explanation && workspace) {
     tools.push({
-      name: 'calculator',
-      label: '공학용 계산기',
+      id: 'explanation',
+      kind: 'explanation',
+      title: '해설',
+      chip: `${explanation.number}번`,
+      anchor: explanation.anchor,
+      content: explanation.content,
+      close: () => workspace.close(explanation.id),
+    });
+  }
+  if (calculator) {
+    tools.push({
+      id: 'calculator',
+      kind: 'calculator',
+      title: '계산기',
       content: (
         <iframe src={'calculator.html?native=1&space=' + encodeURIComponent(scope)} title="공학용 계산기" />
       ),
+      close: () => close('calculator'),
     });
-  if (notes) tools.push({ name: 'notes', label: '풀이 메모', content: <Memo key={scope} scope={scope} /> });
-  if (solution)
+  }
+  if (notes) {
     tools.push({
-      name: 'explanation',
-      label: solution.number + '번 고정 해설',
-      content: (
-        <>
-          <small>{solution.round}</small>
-          <p>{solution.text}</p>
-          {solution.images.map((src) => (
-            <img key={src} src={src} alt="원문 해설" />
-          ))}
-        </>
-      ),
+      id: 'notes',
+      kind: 'notes',
+      title: '풀이 메모',
+      content: <Memo key={scope} scope={scope} />,
+      close: () => close('notes'),
     });
-  const active = tools.find((t) => t.name === selected) ?? tools[0];
-  if (mobile && active)
-    return (
-      <section className={'mobile-tool-drawer' + (folded ? ' folded' : '')} aria-label="풀이 도구">
-        <header>
-          {tools.map((t) => (
-            <button
-              key={t.name}
-              aria-pressed={!folded && active.name === t.name}
-              onClick={() => {
-                select(t.name);
-                fold(false);
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-          <button onClick={() => fold(!folded)}>{folded ? '펼치기' : '접기'}</button>
-          <button onClick={() => close(active.name)}>닫기</button>
-        </header>
-        {tools.map((t) => (
-          <div className="study-float-body" key={t.name} hidden={folded || active.name !== t.name}>
-            {t.content}
-          </div>
-        ))}
-      </section>
+  }
+  if (ai) {
+    tools.push({ id: 'ai', kind: 'ai', title: 'AI 질문', ...ai });
+  }
+  if (workspace) {
+    tools.push(
+      ...workspace.tools.map((entry) => ({
+        id: entry.id,
+        kind: entry.tool,
+        title: entry.title,
+        chip: entry.number ? `${entry.number}번` : undefined,
+        anchor: entry.anchor,
+        content: entry.content,
+        close: () => workspace.close(entry.id),
+      }))
     );
-  return (
-    <>
-      {tools.map((t) => (
-        <StudyPanel key={t.name} name={t.name} title={t.label} close={() => close(t.name)}>
-          {t.content}
-        </StudyPanel>
-      ))}
-    </>
+  }
+
+  const active = tools.find((tool) => tool.id === selected) || tools.at(-1);
+  const activeExplanation = active?.kind === 'explanation' && explanation;
+  useEffect(() => {
+    if (!active) return;
+    function closeActive(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      active?.close();
+    }
+    window.addEventListener('keydown', closeActive, true);
+    return () => window.removeEventListener('keydown', closeActive, true);
+  }, [active]);
+
+  return createPortal(
+    <div data-react-view="study-tools">
+      <AnimatePresence initial={false}>
+        {mobile
+          ? active && (
+              <motion.section
+                key="mobile-tools"
+                className="study-glass-panel"
+                data-placement="bottom"
+                data-tool={active.kind}
+                aria-label={active.title}
+                initial={!motionEnabled ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={!motionEnabled ? undefined : { opacity: 0, y: 10 }}
+                transition={{ duration: 0.18 }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    active.close();
+                  }
+                }}
+              >
+                <header>
+                  <strong>{active.title}</strong>
+                  {active.chip && <small>{active.chip}</small>}
+                  {activeExplanation && (
+                    <button
+                      type="button"
+                      aria-label={activeExplanation.pinned ? '해설 고정 해제' : '해설 고정'}
+                      aria-pressed={activeExplanation.pinned}
+                      onClick={workspace?.pin}
+                    >
+                      <Pin size={14} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={folded ? '펼치기' : '접기'}
+                    aria-expanded={!folded}
+                    onClick={() => fold(!folded)}
+                  >
+                    {folded ? '+' : <Minus size={15} />}
+                  </button>
+                  <button type="button" aria-label={active.title + ' 닫기'} onClick={active.close}>
+                    <X size={15} />
+                  </button>
+                </header>
+                <div className="study-glass-body" hidden={folded}>
+                  {tools.length > 1 && (
+                    <div className="study-glass-tabs" aria-label="풀이 도구">
+                      {tools.map((tool) => (
+                        <button
+                          type="button"
+                          key={tool.id}
+                          aria-pressed={active.id === tool.id}
+                          onClick={() => select(tool.id)}
+                        >
+                          {tool.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {activeExplanation && !activeExplanation.expanded ? (
+                    <>
+                      {activeExplanation.preview && (
+                        <div className="study-glass-preview">{activeExplanation.preview}</div>
+                      )}
+                      <button type="button" onClick={workspace?.expand}>
+                        펼치기
+                      </button>
+                    </>
+                  ) : (
+                    active.content
+                  )}
+                </div>
+              </motion.section>
+            )
+          : tools.map((tool, order) => (
+              <StudyPanel
+                key={tool.kind === 'explanation' ? explanation?.id : tool.id}
+                name={tool.kind}
+                title={tool.title}
+                chip={tool.chip}
+                anchor={tool.anchor}
+                order={order}
+                close={tool.close}
+                pinned={tool.kind === 'explanation' ? explanation?.pinned : undefined}
+                compact={
+                  tool.kind === 'explanation' && explanation && !explanation.expanded ? (
+                    <>
+                      {explanation.preview && (
+                        <div className="study-glass-preview">{explanation.preview}</div>
+                      )}
+                      <button type="button" onClick={workspace?.expand}>
+                        펼치기
+                      </button>
+                    </>
+                  ) : undefined
+                }
+                onPin={tool.kind === 'explanation' ? workspace?.pin : undefined}
+              >
+                {tool.content}
+              </StudyPanel>
+            ))}
+      </AnimatePresence>
+    </div>,
+    document.body
   );
 }

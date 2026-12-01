@@ -4,37 +4,31 @@ import { assetReading } from '../../cbt/printedStudy';
 import { removeExamProvider } from '../../cbt/examDisplayText';
 import { SourceImageStage } from '../reader/SourceImageStage';
 import { questionSubject, subjectLabel } from '../../cbt/printedSubject';
-import { ExplanationReadingTools } from './ExplanationReadingTools';
 import { Check, Flag, Pin, Sparkles, Star } from 'lucide-react';
 import { clsx as normalizeClass } from 'clsx';
-import { lazy, Suspense } from 'react';
 import { problemImage, problemImageHtml } from '../../cbt/problemImages';
-import ExplanationFigures from './ExplanationFigures';
-import ModelSlot from '../ModelSlot';
 import { createPortal } from 'react-dom';
 import { AnswerChoices } from '../AnswerChoices';
 import { PrintedChoices } from '../reader/PrintedChoices';
 import type { QuestionCardViewModel } from './QuestionCard';
-import { StudyImageButton, StudyImageDialog } from '../StudyImageDialog';
-
-const MathFormula = lazy(() => import('../practical/MathFormula'));
+import { questionExplanation } from './QuestionExplanation';
+import { QuestionIssuePanel } from './QuestionIssuePanel';
+import type { useStudyWorkspace } from '../StudyWorkspace';
+import { retryPrintedStudy } from './usePrintedStudy';
+import { StudyImage, StudyImageButton, StudyImageDialog } from '../StudyImageDialog';
 
 // 풀이·교재 카드의 화면을 그린다. 표시할 원문과 사용자 동작은 QuestionCard에서 준비한다.
-export function renderQuestionCardView(m: QuestionCardViewModel) {
+export function renderQuestionCardView(
+  m: QuestionCardViewModel,
+  workspace: ReturnType<typeof useStudyWorkspace>
+) {
   const {
     active,
-    additionalExplanationSections,
     answerLayout,
-    beginnerCalculationAvailable,
-    beginnerCalculationOpen,
     bookmarked,
     calculateAnswerHighlights,
-    calculationGuide,
-    calculationNumberOrigins,
     canReadQuestion,
     circles,
-    closeCompactExplanation,
-    closeInlineExplanation,
     combatDenseChoices,
     combatUltraShortChoices,
     compactSolveLayout,
@@ -46,9 +40,6 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
     displayedChoices,
     displayedQuestionMarkup,
     experimentalFeatures,
-    explanationAutoCloseSeconds,
-    explanationDismissed,
-    explanationOpen,
     fieldReportQuestion,
     hansolQuestion,
     hasReadableChoices,
@@ -56,26 +47,14 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
     imageAnswerMode,
     imageOptions,
     imageZoomOpen,
-    inlineCompactExplanation,
-    issueReportDetails,
-    issueReportError,
-    issueReportOpen,
-    issueReportSending,
     issueReportSubmitted,
-    issueReportTypes,
-    issueTypeOptions,
     item,
-    keepExplanation,
     kept,
     mistakeReason,
     mode,
-    modelLesson,
-    pinSolution,
     presentation,
-    primaryExplanationText,
     primaryImage,
     reactChoices,
-    reopenExplanation,
     restoredImageClass,
     restoredQuestion,
     selected,
@@ -88,10 +67,8 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
     sourceImageOverride,
     sourceTranscription,
     speechSpeaking,
-    stopExplanationAutoClose,
     studyNote,
     subjectStart,
-    toggleIssueType,
     toggleQuestionSpeech,
     transcribedQuestion,
     transcriptionPending,
@@ -101,40 +78,39 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
   } = m;
   const { printAvailable, printText, sourcePhoto } = m;
   const questionPage = removeExamProvider(item.question.sourcePage);
-  const keyDifference =
-    m.print?.printedAnswer && m.print.printedAnswer !== item.question.answer ? (
-      <p className="printed-key-note">
-        인쇄 정답 {circles[m.print.printedAnswer - 1]} · 앱 채점 {circles[item.question.answer - 1]}
-      </p>
-    ) : null;
-  const { supplement } = m;
-  const learningSolution = supplement && (
-    <section className="printed-study">
-      <strong>{supplement.label}</strong>
-      <div dangerouslySetInnerHTML={{ __html: problemImageHtml(supplement.html) }} />
-    </section>
+  const pageLabel = questionPage.match(/\d+(?:-\d+)?쪽/)?.[0];
+  const showingText = Boolean(printText || transcribedQuestion || (m.hasPartReading && m.showAssetReadings));
+  const canSwitch = Boolean(
+    (m.hasPartReading || printAvailable || sourceTranscription?.question) && (sourcePhoto || m.hasPartReading)
   );
+  const switchSource = canSwitch && (
+    <button type="button" onClick={() => m.setSourceImageOverride(!sourceImageOverride)}>
+      {showingText ? '이미지로 보기' : '텍스트로 보기'}
+    </button>
+  );
+  const reportOpen = workspace?.tools.some((entry) => entry.id === 'report:' + item.id);
+  function openReport() {
+    workspace?.show({
+      id: 'report:' + item.id,
+      tool: 'report',
+      title: '이상 신고',
+      number: displayNumber || item.question.number,
+      anchor: m.anchorId,
+      content: (
+        <QuestionIssuePanel submit={sendIssueReport} onSent={() => workspace.close('report:' + item.id)} />
+      ),
+    });
+  }
   const focusStudy = m.readingSize === 1 && mode === 'learn' && !!m.onReadingFocus;
   const veiled = focusStudy && m.veil;
   const firstChoiceTop = imageOptions.length
     ? Math.min(...imageOptions.map((hit) => parseFloat(String(hit.style.top))))
     : NaN;
   const canVeil = !primaryImage || Number.isFinite(firstChoiceTop);
-  const readingTools = () => (
-    <ExplanationReadingTools
-      choices={m.displayedChoices.map((html, i) =>
-        item.question.choices[i]?.images?.length || /<(?:img|svg|math|sup|sub)\b/i.test(html)
-          ? ''
-          : m.readableText(html)
-      )}
-      answer={item.question.answer}
-      onInteract={stopExplanationAutoClose}
-    />
-  );
   return (
     <>
       <article
-        id={m.id}
+        id={m.anchorId}
         data-react-view="question-card"
         data-deferred-original={printText?.deferredOriginal || undefined}
         onPointerDown={() => {
@@ -155,15 +131,6 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
           },
         ])}
       >
-        {presentation !== 'book' && item.round.kind === 'textbook-pages' && (
-          <small className="printed-subject">{questionPage || item.round.title}</small>
-        )}
-        {item.round.id === 'school-final-forklift' && (
-          <small className="printed-subject">{questionPage || '수업 범위 기반 · 자체 예상문제'}</small>
-        )}
-        {item.round.id === 'school-final-metal' && questionPage && (
-          <small className="printed-subject">{questionPage}</small>
-        )}
         {subjectStart && presentation !== 'book' ? (
           <div className="subject-divider" role="heading" aria-level={2}>
             <span>{questionSubject(item).ordinal ? questionSubject(item).ordinal + '과목' : '과목'}</span>
@@ -204,8 +171,6 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 CBT 복원문제
                 {primaryImage ? ' · 원문 이미지' : ''}
               </span>
-            ) : hansolQuestion ? (
-              <span className="source-chip hansol-source-chip">한솔아카데미 원문</span>
             ) : null}
             {item.question.targetMapping ? (
               <span className="source-chip target-source-chip">
@@ -234,6 +199,8 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
               </details>
             ) : null}
             <span className="question-utilities">
+              {pageLabel && <small className="question-source-page">{pageLabel}</small>}
+              {switchSource}
               {mode === 'learn' ? (
                 <button
                   type="button"
@@ -248,16 +215,16 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                   </span>
                 </button>
               ) : null}
-              {m.onReadingFocus && (m.readingSize === 4 || m.readingSize === 1) && (
+              {m.onReadingFocus && m.readingSize && (
                 <button
                   type="button"
                   className="reading-focus"
                   aria-label={
-                    m.readingSize === 4 ? `${displayNumber}번 한 문제로 크게 보기` : '네 문제로 돌아가기'
+                    m.readingSize === 1 ? '문제 목록으로 돌아가기' : `${displayNumber}번 한 문제로 크게 보기`
                   }
                   onClick={m.onReadingFocus}
                 >
-                  {m.readingSize === 4 ? '집중 보기' : '네 문제로'}
+                  {m.readingSize === 1 ? '목록 보기' : '집중 보기'}
                 </button>
               )}
               <button
@@ -275,7 +242,8 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
               </button>
               <button
                 type="button"
-                aria-label={kept ? '현재 문제 킵 해제' : '현재 문제를 나중에 다시 보기'}
+                aria-label={kept ? '킵 해제' : '킵'}
+                data-tooltip={kept ? '킵 해제' : '킵'}
                 aria-pressed={kept}
                 onClick={() => {
                   m.onToggleKeep?.();
@@ -283,19 +251,18 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 className={normalizeClass(['keep-button', { active: kept }])}
               >
                 <span className="utility-face">
-                  <Pin size={15} fill={kept ? 'currentColor' : 'none'} aria-hidden="true" />킵
+                  <Pin size={15} fill={kept ? 'currentColor' : 'none'} aria-hidden="true" />
                 </span>
               </button>
               <button
                 type="button"
-                aria-expanded={issueReportOpen}
+                aria-expanded={reportOpen}
                 aria-label={issueReportSubmitted ? '이상 신고 접수됨' : '이상 신고'}
-                onClick={() => {
-                  m.setIssueReportOpen(!issueReportOpen);
-                }}
+                data-tooltip={issueReportSubmitted ? '접수됨' : '이상 신고'}
+                onClick={openReport}
                 className={normalizeClass([
                   'question-issue-button',
-                  { active: issueReportOpen, submitted: issueReportSubmitted },
+                  { active: reportOpen, submitted: issueReportSubmitted },
                 ])}
               >
                 <span className="utility-face">
@@ -304,82 +271,10 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                   ) : (
                     <Flag size={15} aria-hidden="true" />
                   )}
-                  <span>
-                    {issueReportSubmitted ? (
-                      '접수됨'
-                    ) : (
-                      <>
-                        <span className="utility-long-label">이상 </span>신고
-                      </>
-                    )}
-                  </span>
                 </span>
               </button>
             </span>
           </header>
-        ) : null}
-        {issueReportOpen ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendIssueReport();
-            }}
-            className="question-issue-form"
-          >
-            <header>
-              <div>
-                <strong>이 문제에서 이상한 점을 알려주세요</strong>
-                <span>여러 항목을 함께 고를 수 있습니다.</span>
-              </div>
-              <button
-                type="button"
-                aria-label="신고창 닫기"
-                onClick={() => {
-                  m.setIssueReportOpen(false);
-                }}
-              >
-                ×
-              </button>
-            </header>
-            <div aria-label="문제 유형" className="question-issue-types">
-              {issueTypeOptions.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={issueReportTypes.includes(option.value)}
-                  onClick={() => {
-                    toggleIssueType(option.value);
-                  }}
-                  className={normalizeClass([{ active: issueReportTypes.includes(option.value) }])}
-                >
-                  <span>{issueReportTypes.includes(option.value) ? '✓' : '○'}</span>
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <label>
-              <span>무엇이 문제인가요?</span>
-              <textarea
-                value={issueReportDetails}
-                onChange={(event) => {
-                  m.setIssueReportDetails(event.currentTarget.value);
-                }}
-                rows={3}
-                maxLength={1500}
-                placeholder="예: 문제에 필요한 그림이 보이지 않습니다."
-              />
-            </label>
-            {issueReportError ? <p className="question-issue-error">{issueReportError}</p> : null}
-            <footer>
-              <small>
-                {issueReportDetails.length}
-                /1500자 · 관리자 확인용으로만 저장됩니다.
-              </small>
-              <button type="submit" disabled={issueReportSending}>
-                {issueReportSending ? '저장 중…' : '이상 문제 저장'}
-              </button>
-            </footer>
-          </form>
         ) : null}
         {(item.id === 'hvac-hansol-2024-2:39' || item.id.endsWith('::hvac-hansol-2024-2:39')) && (
           <p className="reader-page-note" aria-label="문제 조건 정정">
@@ -413,39 +308,24 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
             </div>
           </details>
         )}
-        {m.hasPartReading || printAvailable || sourceTranscription?.question ? (
-          <div className="question-transcription-control">
-            <small>
-              {printText || transcribedQuestion || (m.hasPartReading && m.showAssetReadings)
-                ? printText || m.hasPartReading || sourceTranscription?.status === 'reviewed'
-                  ? removeExamProvider(printText?.sourceLabel) ||
-                    (printText?.partial ? '원문 부분 판독' : '원문 대조 텍스트')
-                  : 'OCR 임시 텍스트 · 오타 가능'
-                : '원문 이미지'}
-            </small>
-            <button
-              hidden={!sourcePhoto && !m.hasPartReading}
-              type="button"
-              onClick={() => {
-                m.setSourceImageOverride(!sourceImageOverride);
-              }}
-            >
-              {printText || transcribedQuestion || (m.hasPartReading && m.showAssetReadings)
-                ? '이미지로 보기'
-                : '텍스트로 보기'}
-            </button>
-          </div>
-        ) : null}
+        {(printText?.partial || (transcribedQuestion && sourceTranscription?.status !== 'reviewed')) && (
+          <small className="question-partial-reading">부분 판독</small>
+        )}
         <div className={normalizeClass(['question-content', { 'source-image-content': primaryImage }])}>
           {focusStudy && m.ruler && (
             <i className="focus-reading-rule" aria-hidden="true" style={{ top: m.rulerAt + '%' }} />
           )}
-          {transcriptionPending ? (
+          {m.printedStudyFailed && sourcePhoto && !printAvailable && (
+            <button className="study-image-retry" type="button" onClick={() => void retryPrintedStudy()}>
+              텍스트 다시 불러오기
+            </button>
+          )}
+          {transcriptionPending && !m.printedStudyFailed ? (
             <p role="status">텍스트 확인 중…</p>
           ) : primaryImage && sourcePhoto ? (
             <div className="source-image-frame">
               <SourceImageStage onChoose={(n) => m.onChoose?.(n)}>
-                <img
+                <StudyImage
                   ref={m.sourceImageRef}
                   src={problemImage(sourcePhoto)}
                   width={printAvailable ? undefined : item.question.sourceImageSize?.[0]}
@@ -497,6 +377,7 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 )}
               </SourceImageStage>
               <div className="source-image-actions">
+                {pageLabel && <small className="source-image-page">{pageLabel}</small>}
                 {verifiedHotspots.length && selected ? (
                   <small className="source-image-selected-answer">
                     <strong>{circles[selected - 1] || selected}번 선택됨</strong>
@@ -528,7 +409,9 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                 <strong className="compact-question-number">{displayNumber || item.question.number}.</strong>
                 <div
                   className="question-text"
-                  dangerouslySetInnerHTML={{ __html: problemImageHtml(displayedQuestionMarkup) }}
+                  dangerouslySetInnerHTML={{
+                    __html: problemImageHtml(displayedQuestionMarkup),
+                  }}
                 />
               </div>
               {(printText
@@ -539,7 +422,9 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                   <div
                     key={index}
                     className="printed-study"
-                    dangerouslySetInnerHTML={{ __html: problemImageHtml(assetReading(image)!.html!) }}
+                    dangerouslySetInnerHTML={{
+                      __html: problemImageHtml(assetReading(image)!.html!),
+                    }}
                   />
                 ) : (
                   <StudyImageButton
@@ -583,7 +468,11 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
                       {reactChoices[index]?.marker || circles[index] || index + 1}
                     </span>
                     <span className="choice-copy">
-                      <span dangerouslySetInnerHTML={{ __html: problemImageHtml(displayedChoices[index]) }} />
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: problemImageHtml(displayedChoices[index]),
+                        }}
+                      />
                     </span>
                   </div>
                 ))}
@@ -717,180 +606,22 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
             </div>
           </details>
         ) : null}
-        {mode === 'learn' && correctSelected ? (
-          <div className="inline-explanation-slot" ref={m.explanationSlotRef}>
-            {explanationDismissed || (compactSolveLayout && !inlineCompactExplanation) ? (
-              <button type="button" onClick={reopenExplanation} className="compact-explanation-trigger">
-                <span>
-                  {'정답 '}
-                  {item.question.answer}번
-                </span>
-                <strong>해설 다시 보기</strong>
-                <small>열기</small>
-              </button>
-            ) : null}
-            {!explanationDismissed && (!compactSolveLayout || inlineCompactExplanation) ? (
-              <div
-                className={normalizeClass([
-                  'explanation-box',
-                  { 'comcbt-inline-explanation': inlineCompactExplanation },
-                ])}
-              >
-                <div className="explanation-title">
-                  <span>
-                    {'정답 '}
-                    {item.question.answer}번
-                  </span>
-                  <strong>정답 해설</strong>
-                  {pinSolution && presentation !== 'book' ? (
-                    <button
-                      type="button"
-                      className="explanation-pin-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        keepExplanation();
-                      }}
-                    >
-                      해설 고정
-                    </button>
-                  ) : null}
-                  {explanationAutoCloseSeconds ? (
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        stopExplanationAutoClose();
-                      }}
-                      className="explanation-auto-close"
-                    >
-                      {'자동 닫힘 멈추기 · '}
-                      {explanationAutoCloseSeconds}초
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-label="해설 닫기"
-                    onClick={closeInlineExplanation}
-                    className="explanation-close-button"
-                  >
-                    닫기 ×
-                  </button>
-                </div>
-                {keyDifference}
-                {m.printedSolution !== undefined ? (
-                  <div
-                    className="printed-study"
-                    dangerouslySetInnerHTML={{ __html: problemImageHtml(m.printedSolution) }}
-                  />
-                ) : primaryExplanationText ? (
-                  <p className="explanation-copy beginner-primary-explanation">
-                    <strong>{m.print ? '학습 해설' : '풀이'}</strong>
-                    {primaryExplanationText}
-                  </p>
-                ) : !supplement && !item.question.explanationImages?.length ? (
-                  <p className="explanation-copy">이 문제에는 상세 해설이 아직 등록되지 않았습니다.</p>
-                ) : null}
-                {m.printedSolution === undefined && item.question.explanationFormula && (
-                  <Suspense fallback={null}>
-                    <MathFormula {...item.question.explanationFormula} />
-                  </Suspense>
-                )}
-                {learningSolution}
-                {readingTools()}
-                <ExplanationFigures
-                  {...{
-                    images:
-                      m.printedSolution !== undefined
-                        ? m.print?.solutionImage
-                          ? [m.print.solutionImage]
-                          : m.print?.solutionPages || []
-                        : m.finalBook && item.question.bookCorrection
-                          ? undefined
-                          : item.question.explanationImages,
-                    folded: m.printedSolution !== undefined || item.question.originalExplanationImagesFolded,
-                    originalOnly: m.printedSolution !== undefined,
-                    imageClass: restoredImageClass,
-                    onInteract: stopExplanationAutoClose,
-                  }}
-                />
-                {modelLesson ? (
-                  <ModelSlot
-                    key={item.id}
-                    {...{ kind: modelLesson, active: active, onInteract: stopExplanationAutoClose }}
-                  />
-                ) : null}
-                <div className="explanation-extra-actions">
-                  {beginnerCalculationAvailable ? (
-                    <button
-                      type="button"
-                      aria-expanded={beginnerCalculationOpen}
-                      onClick={() => {
-                        stopExplanationAutoClose();
-                        m.setBeginnerCalculationOpen(!beginnerCalculationOpen);
-                      }}
-                      className="explanation-extra-toggle"
-                    >
-                      <span>∑</span>
-                      <strong>쉽게 풀어보기</strong>
-                      <b>{beginnerCalculationOpen ? '−' : '＋'}</b>
-                    </button>
-                  ) : null}
-                </div>
-                {beginnerCalculationOpen && beginnerCalculationAvailable ? (
-                  <div className="calculation-explanation beginner-calculation-explanation">
-                    <div>
-                      <span>공식</span>
-                      <p>
-                        <strong>{calculationGuide.formula}</strong>
-                      </p>
-                    </div>
-                    {calculationNumberOrigins.length ? (
-                      <div>
-                        <span>숫자 출처</span>
-                        <p>
-                          {calculationNumberOrigins.map((origin) => (
-                            <span key={origin} className="number-origin-line">
-                              {origin}
-                            </span>
-                          ))}
-                        </p>
-                      </div>
-                    ) : null}
-                    {calculationGuide.substitution ? (
-                      <div>
-                        <span>계산 순서</span>
-                        <p>{calculationGuide.substitution}</p>
-                      </div>
-                    ) : null}
-                    {calculationGuide.unitTip ? (
-                      <div>
-                        <span>단위 확인</span>
-                        <p>{calculationGuide.unitTip}</p>
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-                {additionalExplanationSections.map((section, index) => (
-                  <details
-                    key={`${section.source}-${index}`}
-                    onClick={stopExplanationAutoClose}
-                    className="source-explanation-details"
-                  >
-                    <summary>
-                      <span>추가 해설</span>
-                      {section.label && <strong>{section.label}</strong>}
-                      <b>열기</b>
-                    </summary>
-
-                    <p>{section.text}</p>
-                  </details>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+        {mode === 'learn' && (
+          <button
+            type="button"
+            onClick={() => workspace?.show(questionExplanation(m), true)}
+            disabled={!correctSelected}
+            aria-hidden={!correctSelected || undefined}
+            className="compact-explanation-trigger"
+          >
+            <span>정답 {item.question.answer}번</span>
+            <strong>해설 보기</strong>
+          </button>
+        )}
         {presentation === 'book' ? (
           <div className="book-question-tools">
+            {pageLabel && <small className="question-source-page">{pageLabel}</small>}
+            {switchSource}
             <button
               type="button"
               aria-label={bookmarked ? '북마크 제거' : '북마크 추가'}
@@ -917,23 +648,13 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
             </button>
             <button
               type="button"
-              aria-expanded={issueReportOpen}
+              aria-expanded={reportOpen}
               aria-label={issueReportSubmitted ? '이상 신고 접수됨' : '이상 신고'}
-              onClick={() => {
-                m.setIssueReportOpen(!issueReportOpen);
-              }}
+              data-tooltip={issueReportSubmitted ? '접수됨' : '이상 신고'}
+              onClick={openReport}
             >
               <span className="utility-face">
                 <Flag size={15} aria-hidden="true" />
-                <span>
-                  {issueReportSubmitted ? (
-                    '접수됨'
-                  ) : (
-                    <>
-                      <span className="utility-long-label">이상 </span>신고
-                    </>
-                  )}
-                </span>
               </span>
             </button>
           </div>
@@ -942,198 +663,10 @@ export function renderQuestionCardView(m: QuestionCardViewModel) {
           {' '}
           {createPortal(
             <>
-              {explanationOpen &&
-              compactSolveLayout &&
-              !inlineCompactExplanation &&
-              mode === 'learn' &&
-              correctSelected ? (
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={`${item.question.number}번 해설`}
-                  onClick={(event) => {
-                    if (event.target === event.currentTarget) closeCompactExplanation();
-                  }}
-                  className={normalizeClass([
-                    'compact-explanation-backdrop',
-                    { 'combat-explanation': solveLayout === 'combat' },
-                  ])}
-                >
-                  <section className="compact-explanation-panel">
-                    <header>
-                      <div>
-                        <span>
-                          {solveLayout === 'combat'
-                            ? 'MISSION DEBRIEF'
-                            : `${item.subject} · ${displayNumber || item.question.number}번`}
-                        </span>
-                        <strong>정답 해설</strong>
-                      </div>
-                      <button type="button" aria-label="해설 닫기" onClick={closeCompactExplanation}>
-                        ×
-                      </button>
-                    </header>
-                    <div className="compact-explanation-scroll">
-                      <div className="explanation-title">
-                        <span>
-                          {'정답 '}
-                          {item.question.answer}번
-                        </span>
-                        <strong>핵심부터 차근차근 확인하세요</strong>
-                        {pinSolution && presentation !== 'book' ? (
-                          <button
-                            type="button"
-                            className="explanation-pin-button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              keepExplanation();
-                            }}
-                          >
-                            해설 고정
-                          </button>
-                        ) : null}
-                        {explanationAutoCloseSeconds ? (
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              stopExplanationAutoClose();
-                            }}
-                            className="explanation-auto-close"
-                          >
-                            {'자동 닫힘 멈추기 · '}
-                            {explanationAutoCloseSeconds}초
-                          </button>
-                        ) : null}
-                      </div>
-                      {keyDifference}
-                      {m.printedSolution !== undefined ? (
-                        <div
-                          className="printed-study"
-                          dangerouslySetInnerHTML={{ __html: problemImageHtml(m.printedSolution) }}
-                        />
-                      ) : primaryExplanationText ? (
-                        <p className="explanation-copy beginner-primary-explanation">
-                          <strong>{m.print ? '학습 해설' : '풀이'}</strong>
-                          {primaryExplanationText}
-                        </p>
-                      ) : !supplement && !item.question.explanationImages?.length ? (
-                        <p className="explanation-copy">이 문제에는 상세 해설이 아직 등록되지 않았습니다.</p>
-                      ) : null}
-                      {m.printedSolution === undefined && item.question.explanationFormula && (
-                        <Suspense fallback={null}>
-                          <MathFormula {...item.question.explanationFormula} />
-                        </Suspense>
-                      )}
-                      {learningSolution}
-                      {readingTools()}
-                      <ExplanationFigures
-                        {...{
-                          images:
-                            m.printedSolution !== undefined
-                              ? m.print?.solutionImage
-                                ? [m.print.solutionImage]
-                                : m.print?.solutionPages || []
-                              : m.finalBook && item.question.bookCorrection
-                                ? undefined
-                                : item.question.explanationImages,
-                          folded:
-                            m.printedSolution !== undefined || item.question.originalExplanationImagesFolded,
-                          originalOnly: m.printedSolution !== undefined,
-                          imageClass: restoredImageClass,
-                          onInteract: stopExplanationAutoClose,
-                        }}
-                      />
-                      {modelLesson ? (
-                        <ModelSlot
-                          key={item.id}
-                          {...{
-                            kind: modelLesson,
-                            active: active,
-                            onInteract: stopExplanationAutoClose,
-                          }}
-                        />
-                      ) : null}
-                      <div className="explanation-extra-actions">
-                        {beginnerCalculationAvailable ? (
-                          <button
-                            type="button"
-                            aria-expanded={beginnerCalculationOpen}
-                            onClick={() => {
-                              stopExplanationAutoClose();
-                              m.setBeginnerCalculationOpen(!beginnerCalculationOpen);
-                            }}
-                            className="explanation-extra-toggle"
-                          >
-                            <span>∑</span>
-                            <strong>쉽게 풀어보기</strong>
-                            <b>{beginnerCalculationOpen ? '−' : '＋'}</b>
-                          </button>
-                        ) : null}
-                      </div>
-                      {beginnerCalculationOpen && beginnerCalculationAvailable ? (
-                        <div className="calculation-explanation beginner-calculation-explanation">
-                          <div>
-                            <span>공식</span>
-                            <p>
-                              <strong>{calculationGuide.formula}</strong>
-                            </p>
-                          </div>
-                          {calculationNumberOrigins.length ? (
-                            <div>
-                              <span>숫자 출처</span>
-                              <p>
-                                {calculationNumberOrigins.map((origin) => (
-                                  <span key={origin} className="number-origin-line">
-                                    {origin}
-                                  </span>
-                                ))}
-                              </p>
-                            </div>
-                          ) : null}
-                          {calculationGuide.substitution ? (
-                            <div>
-                              <span>계산 순서</span>
-                              <p>{calculationGuide.substitution}</p>
-                            </div>
-                          ) : null}
-                          {calculationGuide.unitTip ? (
-                            <div>
-                              <span>단위 확인</span>
-                              <p>{calculationGuide.unitTip}</p>
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
-                      {additionalExplanationSections.map((section, index) => (
-                        <details
-                          key={`${section.source}-${index}`}
-                          onClick={stopExplanationAutoClose}
-                          className="source-explanation-details"
-                        >
-                          <summary>
-                            <span>추가 해설</span>
-                            {section.label && <strong>{section.label}</strong>}
-                            <b>열기</b>
-                          </summary>
-
-                          <p>{section.text}</p>
-                        </details>
-                      ))}
-                    </div>
-                    <footer>
-                      <span>다른 문제는 밀리지 않습니다.</span>
-                      <button type="button" onClick={closeCompactExplanation}>
-                        문제로 돌아가기
-                      </button>
-                    </footer>
-                  </section>
-                </div>
-              ) : null}
               {imageZoomOpen && sourcePhoto && (
                 <StudyImageDialog
                   src={problemImage(sourcePhoto)!}
-                  alt={`${item.question.number}번 문제 원문 확대`}
+                  alt={`${pageLabel ? pageLabel + ' · ' : ''}${item.question.number}번 문제 원문`}
                   sourceClass={normalizeClass([
                     restoredImageClass,
                     { 'hansol-source-image': hansolQuestion },

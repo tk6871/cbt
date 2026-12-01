@@ -227,7 +227,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
                 name,
                 label: subjectLabel(questionSubject(list[0])),
                 total: list.length,
-                minutes: roundExamMinutes({ ...round, questions: list.map((i) => i.question) }),
+                minutes: roundExamMinutes({
+                  ...round,
+                  questions: list.map((i) => i.question),
+                }),
                 answered: list.filter((i) => saved?.answers[i.id] || roundLearningChoice(round, i.id)).length,
               },
             ];
@@ -395,6 +398,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     kept: string[];
     page: number;
     pageSize: number;
+    activeItemId?: string;
+    scrollY?: number;
     startedAt: number;
     remainingSeconds?: number;
     calculationMode?: boolean;
@@ -477,30 +482,82 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const referenceRounds = loadReferenceRounds();
   const qualificationMeta: Record<string, { icon: string; className: string; description: string }> = {
     hvac: { icon: '❄', className: 'blue', description: '공조·냉동·설치운영' },
-    'hvac-hansol': { icon: 'H', className: 'hansol-blue', description: '한솔 원문 · 별도 회차 학습' },
-    safety: { icon: '⛑', className: 'orange', description: '안전관리·위험방지' },
+    'hvac-hansol': {
+      icon: 'H',
+      className: 'hansol-blue',
+      description: '한솔 원문 · 별도 회차 학습',
+    },
+    safety: {
+      icon: '⛑',
+      className: 'orange',
+      description: '안전관리·위험방지',
+    },
     energy: { icon: '♨', className: 'green', description: '열·연소·설비관리' },
-    'energy-midterm': { icon: '♨', className: 'green', description: '중간고사20주제 · 전용 오답·점수' },
-    maintenance: { icon: '⚙', className: 'violet', description: '자동화·진단·기계정비' },
+    'energy-midterm': {
+      icon: '♨',
+      className: 'green',
+      description: '중간고사20주제 · 전용 오답·점수',
+    },
+    maintenance: {
+      icon: '⚙',
+      className: 'violet',
+      description: '자동화·진단·기계정비',
+    },
     'maintenance-engineer': {
       icon: '⚙',
       className: 'violet',
       description: '기사 기출 · 진단·관리·보전·공유압',
     },
-    'electric-craftsman': { icon: '⚡', className: 'blue', description: '전기이론·기기·설비' },
-    'gas-craftsman': { icon: '◉', className: 'green', description: '가스안전·장치·일반' },
-    'hazardous-craftsman': { icon: '◆', className: 'orange', description: '화재예방·위험물 취급' },
+    'electric-craftsman': {
+      icon: '⚡',
+      className: 'blue',
+      description: '전기이론·기기·설비',
+    },
+    'gas-craftsman': {
+      icon: '◉',
+      className: 'green',
+      description: '가스안전·장치·일반',
+    },
+    'hazardous-craftsman': {
+      icon: '◆',
+      className: 'orange',
+      description: '화재예방·위험물 취급',
+    },
     'information-engineer': {
       icon: 'IT',
       className: 'violet',
       description: '설계·개발·DB·프로그래밍·시스템',
     },
-    'forklift-craftsman': { icon: '▣', className: 'orange', description: '주행·적재·운반·하역·안전관리' },
-    'gem-appraiser': { icon: '◇', className: 'jewel-red', description: '보석학·감별·다이아몬드' },
-    'gem-appraiser-target': { icon: '✦', className: 'jewel-target', description: '큐넷 4과목 통합 모의시험' },
-    'precious-industrial': { icon: '◆', className: 'jewel-gold', description: '장신구·귀금속 가공' },
-    'precious-craftsman': { icon: '◈', className: 'jewel-teal', description: '재료·가공·작업안전' },
-    'precious-master': { icon: '✦', className: 'jewel-purple', description: '귀금속가공 종합' },
+    'forklift-craftsman': {
+      icon: '▣',
+      className: 'orange',
+      description: '주행·적재·운반·하역·안전관리',
+    },
+    'gem-appraiser': {
+      icon: '◇',
+      className: 'jewel-red',
+      description: '보석학·감별·다이아몬드',
+    },
+    'gem-appraiser-target': {
+      icon: '✦',
+      className: 'jewel-target',
+      description: '큐넷 4과목 통합 모의시험',
+    },
+    'precious-industrial': {
+      icon: '◆',
+      className: 'jewel-gold',
+      description: '장신구·귀금속 가공',
+    },
+    'precious-craftsman': {
+      icon: '◈',
+      className: 'jewel-teal',
+      description: '재료·가공·작업안전',
+    },
+    'precious-master': {
+      icon: '✦',
+      className: 'jewel-purple',
+      description: '귀금속가공 종합',
+    },
     [SCHOOL_EXAM_CATALOG_KEY]: {
       icon: '✎',
       className: 'school-navy',
@@ -510,8 +567,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
 
   const studyResourceKeys = new Set(['hvac-hansol', 'energy-midterm', SCHOOL_EXAM_CATALOG_KEY]);
   const qualificationGroups = [
-    { label: '자격증 기출', items: catalogs.filter((catalog) => !studyResourceKeys.has(catalog.key)) },
-    { label: '교재 기출', items: catalogs.filter((catalog) => catalog.key === 'hvac-hansol') },
+    {
+      label: '자격증 기출',
+      items: catalogs.filter((catalog) => !studyResourceKeys.has(catalog.key)),
+    },
+    {
+      label: '교재 기출',
+      items: catalogs.filter((catalog) => catalog.key === 'hvac-hansol'),
+    },
   ].filter((group) => group.items.length);
 
   const qualificationStorageKey = `modern-cbt-qualification-${spaceScope}`;
@@ -736,6 +799,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   let nativeBackHandle: PluginListenerHandle | null = null;
   let suspendedSession: SessionState | null = null;
   let suspendedSessionReturn: SessionReturnState | null = null;
+  let suspendedPosition: { item: string; scrollY: number } | null = null;
+  let restoringSessionCursor = false;
+  let approvedSessionBack = false;
+  let resolveLeaveRequest: ((leave: boolean) => void) | null = null;
+  const leaveConfirmation = ref<StudyMode | null>(null);
+  const localSaveState = ref<'saving' | 'saved' | 'error'>('saved');
   let unbindSessionSwipes: (() => void) | undefined;
   let suspendedExamResult: ExamResult | null = null;
   let omrManualScrollUntil = 0;
@@ -870,7 +939,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const energyCalculationReviewItems = computed(() =>
     selectedKey.value === 'energy-midterm'
       ? visibleRounds.value.flatMap((round) =>
-          roundToItems({ ...round, questions: round.questions.filter((q) => q.midtermCalculation) })
+          roundToItems({
+            ...round,
+            questions: round.questions.filter((q) => q.midtermCalculation),
+          })
         )
       : []
   );
@@ -1072,7 +1144,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (!confirm('랜덤 출제 순환을 다시 시작할까요? 중간고사 오답·점수·이어풀기 기록은 그대로 유지됩니다.'))
       return;
     studyStore.progress ||= {};
-    studyStore.progress[coolingDrawKey] = { ids: [], resetAt: Date.now(), savedAt: Date.now() };
+    studyStore.progress[coolingDrawKey] = {
+      ids: [],
+      resetAt: Date.now(),
+      savedAt: Date.now(),
+    };
   }
   function resumeCoolingArchived(id: string): void {
     const saved = coolingArchive.value.find((item) => item.id === id);
@@ -1224,13 +1300,20 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     recentExamRecords.value.forEach((record) => {
       if (record.roundId !== selectedWrongRoundId.value) return;
       record.wrongAnswers?.forEach((wrong) => {
-        if (!details.has(wrong.id)) details.set(wrong.id, { selected: wrong.selected, answer: wrong.answer });
+        if (!details.has(wrong.id))
+          details.set(wrong.id, {
+            selected: wrong.selected,
+            answer: wrong.answer,
+          });
       });
     });
     wrongItems.value.forEach((item) => {
       const attempt = studyStore.attempts[item.id];
       if (!details.has(item.id) && attempt && !attempt.lastCorrect) {
-        details.set(item.id, { selected: attempt.lastChoice, answer: item.question.answer });
+        details.set(item.id, {
+          selected: attempt.lastChoice,
+          answer: item.question.answer,
+        });
       }
     });
     return details;
@@ -1639,7 +1722,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         counts[prompt.group] += 1;
         return counts;
       },
-      { public: 0, restored: 0, foundation: 0, drill: 0, supplement: 0, photos: 0 }
+      {
+        public: 0,
+        restored: 0,
+        foundation: 0,
+        drill: 0,
+        supplement: 0,
+        photos: 0,
+      }
     )
   );
   const practicalProvidedGroups = new Set<PracticalPrompt['group']>(['public', 'supplement', 'photos']);
@@ -2003,7 +2093,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function updatePracticalDraft(id: string, event: Event): void {
     const draft = (event.target as HTMLTextAreaElement).value;
     practicalDrafts[id] = draft;
-    practicalProgress[id] = { ...practicalProgress[id], draft, deleted: false, updatedAt: Date.now() };
+    practicalProgress[id] = {
+      ...practicalProgress[id],
+      draft,
+      deleted: false,
+      updatedAt: Date.now(),
+    };
     practicalProgress[id].assessment = {
       ...practicalProgress[id].assessment,
       firstStartedAt: practicalProgress[id].assessment?.firstStartedAt || Date.now(),
@@ -2314,9 +2409,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     practicalPage.value = Math.min(practicalPageCount.value, Math.max(1, nextPage));
     practicalNavigatorOpen.value = false;
     void nextTick(() =>
-      document
-        .querySelector('.practical-question-grid')
-        ?.scrollIntoView({ behavior: motionAllowed.value ? 'smooth' : 'instant', block: 'start' })
+      document.querySelector('.practical-question-grid')?.scrollIntoView({
+        behavior: motionAllowed.value ? 'smooth' : 'instant',
+        block: 'start',
+      })
     );
   }
 
@@ -2379,7 +2475,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       practicalProgress[prompt.id] = {
         assessment:
           previous?.attempts || previous?.answerHistory?.length
-            ? { attempts: previous.attempts, answerHistory: previous.answerHistory }
+            ? {
+                attempts: previous.attempts,
+                answerHistory: previous.answerHistory,
+              }
             : undefined,
         deleted: false,
         updatedAt: now,
@@ -2681,9 +2780,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const sessionProgress = computed(() =>
     session.value?.items.length ? Math.round((answeredCount.value / session.value.items.length) * 100) : 0
   );
-  const preferredPageSize = computed(() =>
-    resolvedDisplayMode !== 'mobile' && solveLayoutMode.value === 'comcbt' ? 6 : 4
-  );
+  const pageSizeOptions = [1, 2, 4, 6, 8, 10];
+  const savedPageSize = readStudyPreference('study-page-size', 6);
+  const preferredPageSize = ref(pageSizeOptions.includes(savedPageSize) ? savedPageSize : 6);
+  let previousPageSize = 6;
   const sessionQuestionMax = computed(() => session.value?.items.length || 0);
   const formattedTime = computed(() => {
     const total = Math.max(0, session.value?.remainingSeconds || 0);
@@ -2709,7 +2809,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const totalSeconds = examDurationSeconds(session.value.items.length);
     const elapsedSeconds = Math.max(0, totalSeconds - session.value.remainingSeconds);
     if (answeredCount.value < 2 || elapsedSeconds < 20) {
-      return { ready: false, label: '2문제부터 계산', detail: '답안 속도 측정 중', tone: 'measuring' };
+      return {
+        ready: false,
+        label: '2문제부터 계산',
+        detail: '답안 속도 측정 중',
+        tone: 'measuring',
+      };
     }
     const secondsPerQuestion = elapsedSeconds / answeredCount.value;
     const neededSeconds = Math.round(secondsPerQuestion * unansweredCount.value);
@@ -2730,7 +2835,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       const attempts = items.filter((item) => studyStore.attempts[item.id]);
       const correct = attempts.filter((item) => studyStore.attempts[item.id]?.lastCorrect).length;
       const accuracy = attempts.length ? Math.round((correct / attempts.length) * 100) : 0;
-      return { subject, total: items.length, answered: attempts.length, correct, accuracy };
+      return {
+        subject,
+        total: items.length,
+        answered: attempts.length,
+        correct,
+        accuracy,
+      };
     });
   });
   const masteryRows = computed<MasteryRow[]>(() =>
@@ -2815,7 +2926,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   );
   const betaModeSummaries = computed(() =>
     (['learn', 'exam'] as StudyMode[]).map((mode) => {
-      const rows = selectedItems.value.map((item) => ({ item, meta: betaModeMeta(item.id, mode) }));
+      const rows = selectedItems.value.map((item) => ({
+        item,
+        meta: betaModeMeta(item.id, mode),
+      }));
       const weak = selectedItems.value.filter((item) => {
         const meta = betaModeMeta(item.id, mode);
         const history = betaModeHistory(item.id, mode);
@@ -2922,7 +3036,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const calculationRounds = computed(() => {
     const rows = new Map<
       string,
-      { id: string; label: string; year: number; count: number; wrongCount: number }
+      {
+        id: string;
+        label: string;
+        year: number;
+        count: number;
+        wrongCount: number;
+      }
     >();
     calculationRows.value.forEach((item) => {
       const existing = rows.get(item.round.id);
@@ -3054,7 +3174,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const day = 86_400_000;
     const attempted = masteryRows.value.filter((item) => item.attempted);
     return [
-      { label: '지금 복습', count: attempted.filter((item) => item.dueAt <= now).length, tone: 'now' },
+      {
+        label: '지금 복습',
+        count: attempted.filter((item) => item.dueAt <= now).length,
+        tone: 'now',
+      },
       {
         label: '24시간 이내',
         count: attempted.filter((item) => item.dueAt > now && item.dueAt <= now + day).length,
@@ -3171,7 +3295,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         animate(
           targets,
           visualStyle.value === 'simpsons'
-            ? { opacity: [0, 1], y: [30, 0], rotate: [-1.2, 0], scale: [0.96, 1] }
+            ? {
+                opacity: [0, 1],
+                y: [30, 0],
+                rotate: [-1.2, 0],
+                scale: [0.96, 1],
+              }
             : { opacity: [0, 1], y: [20, 0], scale: [0.985, 1] },
           {
             duration: visualStyle.value === 'simpsons' ? 0.58 : 0.46,
@@ -3402,7 +3531,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       // page. Observe after actual scrolling so this transient layout cannot load HVAC.
       const observeRange = () => observer.observe(button);
       if (window.scrollY > 0) observeRange();
-      else window.addEventListener('scroll', observeRange, { once: true, passive: true });
+      else
+        window.addEventListener('scroll', observeRange, {
+          once: true,
+          passive: true,
+        });
       onCleanup(() => {
         observer.disconnect();
         window.removeEventListener('scroll', observeRange);
@@ -3440,7 +3573,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         );
       });
     }
-    if (subject === 'energy') items = selectFinalItems(items, subject, { expected: false, exclude: false });
+    if (subject === 'energy')
+      items = selectFinalItems(items, subject, {
+        expected: false,
+        exclude: false,
+      });
     return items.sort(
       (a, b) =>
         printedPage(a).localeCompare(printedPage(b), 'ko', { numeric: true }) ||
@@ -3507,7 +3644,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
             items.map((item) => [item.id, finalChoice(item)] as const).filter(([, choice]) => choice)
           )
         : {};
-    await beginSession(mode, title, items, answers, { qualificationKey: SCHOOL_EXAM_CATALOG_KEY, anchor });
+    await beginSession(mode, title, items, answers, {
+      qualificationKey: SCHOOL_EXAM_CATALOG_KEY,
+      anchor,
+    });
     if (options.expected && session.value?.title === title)
       storeDraw(subject, [...new Set([...drawn, ...items.map((i) => i.id)])]);
   }
@@ -3923,7 +4063,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function betaModeHistory(
     id: string,
     mode: StudyMode
-  ): { attempts: number; wrong: number; wrongRate: number; latestWrong: boolean } {
+  ): {
+    attempts: number;
+    wrong: number;
+    wrongRate: number;
+    latestWrong: boolean;
+  } {
     const rows = recentExamRecords.value
       .filter((record) => (record.mode || 'exam') === mode && record.itemIds?.includes(id))
       .sort((a, b) => b.finishedAt - a.finishedAt);
@@ -3951,7 +4096,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const currentMode = betaModeMeta(id, mode);
     const nextMode: BetaModeMeta = { ...currentMode, ...patch, at: Date.now() };
     const hasModeValue = Boolean(nextMode.confidence || nextMode.reason || nextMode.correct !== undefined);
-    const modes = { ...(previous.modes || {}), [mode]: hasModeValue ? nextMode : undefined };
+    const modes = {
+      ...(previous.modes || {}),
+      [mode]: hasModeValue ? nextMode : undefined,
+    };
     const next: BetaQuestionMeta = { ...previous, modes, at: Date.now() };
     if (!next.confidence && !next.reason && !next.note?.trim() && !modes.learn && !modes.exam)
       delete studyStore.notes[key];
@@ -4068,14 +4216,17 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       view: next,
       ...(sessionId ? { sessionId } : {}),
       ...(next === 'rounds' && textbookPagesOpen.value
-        ? { textbookCollection: true, ...(choosingTextbook.value ? { choosingTextbook: true } : {}) }
+        ? {
+            textbookCollection: true,
+            ...(choosingTextbook.value ? { choosingTextbook: true } : {}),
+          }
         : {}),
       ...(next === 'rounds' && textbookReaderOpen.value ? { textbookRoom: true } : {}),
     };
   }
 
   // 새로고침할 때 URL의 화면과 브라우저 이력에 저장된 교재 열림 상태를 함께 복원한다.
-  function initializeNavigationHistory(): void {
+  function initializeNavigationHistory(): string | undefined {
     const current = ownHistoryState();
     let openUpdatesAfterRefresh = false;
     try {
@@ -4104,12 +4255,20 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       textbookReaderOpen.value = true;
       void loadTextbookPages();
     }
-    history.replaceState(viewHistoryState(initialView), '', studyHref(initialView, activePatchRelease.value));
+    const resumeId = !openUpdatesAfterRefresh && current?.view === initialView ? current.sessionId : undefined;
+    history.replaceState(
+      viewHistoryState(initialView, resumeId), '', studyHref(initialView, activePatchRelease.value)
+    );
+    return resumeId;
   }
 
   function openView(
     next: ViewName,
-    options: { fromHistory?: boolean; replace?: boolean; patchRelease?: string } = {}
+    options: {
+      fromHistory?: boolean;
+      replace?: boolean;
+      patchRelease?: string;
+    } = {}
   ): void {
     if (next === 'beta' && !experimentalFeaturesEnabled.value) {
       settingsOpen.value = true;
@@ -4177,20 +4336,30 @@ export function createStudyController(initialCatalogs: Catalog[]) {
               )
             : null);
         if (roundCard)
-          roundCard.scrollIntoView({ block: 'center', behavior: motionAllowed.value ? 'smooth' : 'auto' });
+          roundCard.scrollIntoView({
+            block: 'center',
+            behavior: motionAllowed.value ? 'smooth' : 'auto',
+          });
         else window.scrollTo({ top: state.scrollY, behavior: 'auto' });
       })
     );
   }
 
   function deactivateSession(preserveForForward = false): void {
-    if (learningSessionSaveHandle) saveActiveLearningSession();
+    saveActiveLearningSession();
     if (preserveForForward) {
-      suspendedSession = session.value;
+      const active = session.value;
+      // A deepsignal proxy cannot be observed a second time on Forward.
+      suspendedSession = active ? { ...active, answers: { ...active.answers }, kept: [...active.kept] } : null;
+      suspendedPosition = {
+        item: activeSessionItemId.value,
+        scrollY: window.scrollY,
+      };
       suspendedSessionReturn = sessionReturnState;
       suspendedExamResult = examResult.value;
     } else {
       suspendedSession = null;
+      suspendedPosition = null;
       suspendedSessionReturn = null;
       suspendedExamResult = null;
     }
@@ -4207,6 +4376,20 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const target =
       ownHistoryState(event.state) ?? (route ? { cbtSpace: historyScope, view: route.view } : null);
     if (!target) return;
+
+    // 브라우저 뒤로 가기는 먼저 주소를 바꾼다. 원래 항목에 돌아온 뒤 확인을 받아야 앞으로 기록이 남는다.
+    if (restoringSessionCursor && target.sessionId === session.value?.id) {
+      restoringSessionCursor = false;
+      void leaveSession();
+      return;
+    }
+    if (session.value && !session.value.finished && !target.sessionId && !approvedSessionBack) {
+      restoringSessionCursor = true;
+      history.forward();
+      return;
+    }
+    approvedSessionBack = false;
+
     if (!ownHistoryState(event.state)) history.replaceState(target, '', location.href);
     choosingTextbook.value = !!target.choosingTextbook && !target.textbookRoom;
     textbookReaderOpen.value = target.view === 'rounds' && !!target.textbookRoom;
@@ -4238,12 +4421,27 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         session.value = suspendedSession;
         sessionReturnState = suspendedSessionReturn;
         examResult.value = suspendedExamResult;
+        const position = suspendedPosition;
+        if (position) activeSessionItemId.value = position.item;
+        suspendedPosition = null;
         suspendedSession = null;
         suspendedSessionReturn = null;
         suspendedExamResult = null;
         document.body.classList.add('session-active');
         restartTimer();
-        window.scrollTo({ top: 0 });
+        void nextTick(() =>
+          window.requestAnimationFrame(() => {
+            window.scrollTo({
+              top: position?.scrollY || 0,
+              behavior: 'instant',
+            });
+          })
+        );
+        return;
+      }
+      const savedId = savedLearningSession.value?.id;
+      if (!session.value && savedId === target.sessionId) {
+        void restoreSavedLearning(undefined, undefined, true);
         return;
       }
       history.replaceState(viewHistoryState(target.view), '', location.href);
@@ -4279,7 +4477,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   }
 
   function setupSearchWorker(): void {
-    searchWorker = new Worker(new URL('./search.worker.ts', import.meta.url), { type: 'module' });
+    searchWorker = new Worker(new URL('./search.worker.ts', import.meta.url), {
+      type: 'module',
+    });
     searchWorker.addEventListener('message', (event: MessageEvent) => {
       const message = event.data as {
         type: 'ready' | 'results';
@@ -4406,12 +4606,19 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       kept: [...active.kept],
       page: active.page,
       pageSize: active.pageSize,
+      activeItemId: activeSessionItemId.value,
+      scrollY: window.scrollY,
       startedAt: active.startedAt,
       remainingSeconds: active.remainingSeconds,
       calculationMode: active.calculationMode,
       savedAt: Date.now(),
     };
-    localStorage.setItem(learningSessionStorageKey, JSON.stringify(saved));
+    try {
+      localStorage.setItem(learningSessionStorageKey, JSON.stringify(saved));
+      localSaveState.value = 'saved';
+    } catch {
+      localSaveState.value = 'error';
+    }
     studyStore.progress ||= {};
     studyStore.progress[learningSessionProgressKey] = saved;
     savedLearningSession.value = saved;
@@ -4420,6 +4627,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
 
   function scheduleLearningSessionSave(): void {
     window.clearTimeout(learningSessionSaveHandle);
+    localSaveState.value = 'saving';
     learningSessionSaveHandle = window.setTimeout(saveActiveLearningSession, 180);
   }
 
@@ -4453,10 +4661,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       calculationMode?: boolean;
       page?: number;
       pageSize?: number;
+      activeItemId?: string;
+      scrollY?: number;
       startedAt?: number;
       remainingSeconds?: number;
       kept?: string[];
       resume?: boolean;
+      restoreHistoryEntry?: boolean;
       anchor?: string;
     } = {}
   ): Promise<void> {
@@ -4474,7 +4685,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     };
     experienceTransitionPhase.value = 'home-leaving';
     if (animateEntry) await waitForMotion(300);
-    const pageSize = Math.max(1, Number(options.pageSize) || preferredPageSize.value);
+    const requestedSize = Number(options.pageSize);
+    const pageSize = pageSizeOptions.includes(requestedSize) ? requestedSize : preferredPageSize.value;
+    previousPageSize = pageSize > 1 ? pageSize : 6;
     const firstUnanswered =
       mode === 'learn' ? items.findIndex((item) => initialAnswers[item.id] == null) : -1;
     if (!options.resume) clearSavedLearningSession();
@@ -4517,12 +4730,17 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         ? Math.min(items.length - 1, Math.max(0, session.value.page * pageSize))
         : Math.max(0, firstUnanswered);
     explicitSessionItemId = '';
-    activeSessionItemId.value = items[initialIndex]?.id || items[0]?.id || '';
+    activeSessionItemId.value =
+      items.find((item) => item.id === options.activeItemId)?.id ||
+      items[initialIndex]?.id ||
+      items[0]?.id ||
+      '';
     omrFilter.value = 'all';
     suspendedSession = null;
     suspendedSessionReturn = null;
     suspendedExamResult = null;
-    history.pushState(viewHistoryState(view.value, session.value.id), '', location.href);
+    const method = options.restoreHistoryEntry ? 'replaceState' : 'pushState';
+    history[method](viewHistoryState(view.value, session.value.id), '', location.href);
     examSheetOpen.value = false;
     document.body.classList.add('session-active');
     experienceTransitionPhase.value = 'session-entering';
@@ -4530,6 +4748,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     window.scrollTo({ top: 0 });
     window.CBTAnalytics?.trackNavigation?.(`next-${mode}`);
     void nextTick(() => {
+      if (typeof options.scrollY === 'number' && Number.isFinite(options.scrollY)) {
+        const top = options.scrollY;
+        window.requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }));
+      }
       if (!animateEntry) return;
       animate(
         '.session-topbar',
@@ -4550,14 +4772,18 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     });
     scheduleLearningSessionSave();
     if (animateEntry) await waitForMotion(620);
-    experienceTransitionPhase.value = null;
+    if (experienceTransitionPhase.value === 'session-entering') experienceTransitionPhase.value = null;
   }
 
   function resumeSavedLearning(): Promise<void> {
     return restoreSavedLearning();
   }
 
-  async function restoreSavedLearning(selectedItems?: QuestionItem[], anchor?: string): Promise<void> {
+  async function restoreSavedLearning(
+    selectedItems?: QuestionItem[],
+    anchor?: string,
+    restoreHistoryEntry = false
+  ): Promise<void> {
     let saved = savedLearningSession.value;
     if (!saved) return;
     // Preserve unfinished v5.3 midterm answers when switching to isolated records.
@@ -4591,7 +4817,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (saved.title.startsWith('기말고사 · ')) {
       const name = saved.title.split(' · ')[1];
       const subject = (Object.keys(finalNames) as FinalSubject[]).find((s) => finalNames[s] === name);
-      openView(subject ? `school-${subject}` : 'school');
+      openView(subject ? `school-${subject}` : 'school', { fromHistory: restoreHistoryEntry });
     } else if (saved.itemIds.every(isCoolingRecord)) {
       selectedKey.value = SCHOOL_EXAM_CATALOG_KEY;
       localStorage.setItem(qualificationStorageKey, SCHOOL_EXAM_CATALOG_KEY);
@@ -4605,10 +4831,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       calculationMode: saved.calculationMode,
       page: saved.page,
       pageSize: saved.pageSize,
+      activeItemId: saved.activeItemId,
+      scrollY: saved.scrollY,
       startedAt: saved.startedAt,
       remainingSeconds: saved.remainingSeconds,
       kept: saved.kept,
       resume: true,
+      restoreHistoryEntry,
       qualificationKey: saved.qualificationKey,
       sessionId: saved.id,
     });
@@ -5177,7 +5406,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     explicitSessionItemId = '';
     activeSessionItemId.value = session.value.items[nextPage * session.value.pageSize]?.id || '';
     scheduleLearningSessionSave();
-    window.scrollTo({ top: 0, behavior: motionAllowed.value ? 'smooth' : 'auto' });
+    window.scrollTo({
+      top: 0,
+      behavior: motionAllowed.value ? 'smooth' : 'auto',
+    });
   }
 
   function goToQuestion(index: number): void {
@@ -5185,14 +5417,20 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const targetIndex = Math.max(0, Math.min(session.value.items.length - 1, index));
     goToPage(Math.floor(targetIndex / session.value.pageSize));
     activeSessionItemId.value = session.value.items[targetIndex]?.id || '';
-    window.setTimeout(
-      () => {
-        document
-          .getElementById(`session-question-${targetIndex + 1}`)
-          ?.scrollIntoView({ block: 'start', behavior: motionAllowed.value ? 'smooth' : 'auto' });
-      },
-      motionAllowed.value ? 380 : 0
-    );
+    scheduleLearningSessionSave();
+    requestAnimationFrame(() => {
+      const card = document.getElementById(`session-question-${targetIndex + 1}`);
+      if (!card) return;
+      card.scrollIntoView({
+        block: 'start',
+        behavior: motionAllowed.value ? 'smooth' : 'auto',
+      });
+      if (motionAllowed.value) {
+        card.animate([{ outlineColor: 'var(--primary)' }, { outlineColor: 'transparent' }], {
+          duration: 850,
+        });
+      }
+    });
     if (window.innerWidth < 1100) examSheetOpen.value = false;
   }
 
@@ -5212,7 +5450,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
 
   function setSessionPageSize(size: number, item?: QuestionItem): void {
     const current = session.value;
-    if (!current || ![1, 2, 4, 6].includes(size)) return;
+    if (!current || !pageSizeOptions.includes(size)) return;
+    if (!item) {
+      preferredPageSize.value = size;
+      writeStudyPreference('study-page-size', size);
+    }
+    if (current.pageSize > 1) previousPageSize = current.pageSize;
     const anchor = item?.id ?? activeSessionItem.value?.id;
     const index = Math.max(
       0,
@@ -5230,6 +5473,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         button?.focus({ preventScroll: true });
         button?.closest('article')?.scrollIntoView({ block: 'start', behavior: 'instant' });
       });
+  }
+
+  function toggleSessionQuestionFocus(item: QuestionItem): void {
+    if (!session.value) return;
+    setSessionPageSize(session.value.pageSize === 1 ? previousPageSize : 1, item);
   }
 
   function activateSessionItem(item: QuestionItem): void {
@@ -5505,7 +5753,18 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     activeSessionItemId.value = wrong[0]?.id || '';
     examResult.value = null;
     examSheetOpen.value = false;
-    window.scrollTo({ top: 0, behavior: motionAllowed.value ? 'smooth' : 'auto' });
+    window.scrollTo({
+      top: 0,
+      behavior: motionAllowed.value ? 'smooth' : 'auto',
+    });
+  }
+
+  function reviewKeptQuestions(): void {
+    const current = session.value;
+    if (!current || !examResult.value) return;
+    const items = current.items.filter((item) => current.kept.includes(item.id));
+    if (!items.length) return;
+    void beginSession('learn', current.title + ' · 킵 문제', items);
   }
 
   function sendCurrentSessionOnExit(): void {
@@ -5515,27 +5774,46 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (result) sendSessionResult(result);
   }
 
+  function resolveLeaveConfirmation(leave: boolean): void {
+    const resolve = resolveLeaveRequest;
+    resolveLeaveRequest = null;
+    leaveConfirmation.value = null;
+    resolve?.(leave);
+  }
+
   async function leaveSession(nextView?: ViewName): Promise<void> {
-    if (session.value && !session.value.finished && answeredCount.value > 0) {
-      if (!confirm('현재 풀이를 종료하고 이동할까요?')) return;
+    const active = session.value;
+    if (!active || experienceTransitionPhase.value === 'session-leaving' || resolveLeaveRequest) return;
+    if (!active.finished) {
+      leaveConfirmation.value = active.mode;
+      const leave = await new Promise<boolean>((resolve) => {
+        resolveLeaveRequest = resolve;
+      });
+      if (!leave || session.value !== active) return;
+      saveActiveLearningSession();
+      if (localSaveState.value === 'error') {
+        showToast('답을 이 기기에 저장하지 못했어요.');
+        return;
+      }
+      await persistStudyStoreNow();
     }
-    if (experienceTransitionPhase.value) return;
     sendCurrentSessionOnExit();
     experienceTransitionPhase.value = 'session-leaving';
-    await waitForMotion(300);
+    await waitForMotion(180);
     const current = ownHistoryState();
     if (!nextView && current?.sessionId === session.value?.id) {
+      approvedSessionBack = true;
       history.back();
       return;
     }
     const returnState = sessionReturnState;
-    deactivateSession(false);
+    deactivateSession(true);
     experienceTransitionPhase.value = 'home-entering';
     const returnView = nextView || returnState?.view || view.value;
-    openView(returnView, { replace: Boolean(current?.sessionId) });
+    openView(returnView);
     if (!nextView && returnState?.view === returnView) restoreSessionReturnPosition(returnState);
     sessionReturnState = null;
-    await waitForMotion(520);
+    await waitForMotion(180);
     experienceTransitionPhase.value = null;
   }
 
@@ -5787,7 +6065,9 @@ ${savedExplanation}
     let blob: Blob | null = null;
     try {
       blob = await buildAiQuestionImage();
-      const file = new File([blob], aiPromptImageFilename.value, { type: 'image/png' });
+      const file = new File([blob], aiPromptImageFilename.value, {
+        type: 'image/png',
+      });
       const shareData: ShareData = {
         title: 'CBT AI 해설 질문',
         text: aiPromptText.value,
@@ -6059,7 +6339,10 @@ ${savedExplanation}
     const listRect = omrListRef.value.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     if (targetRect.top >= listRect.top && targetRect.bottom <= listRect.bottom) return;
-    target.scrollIntoView({ block: 'nearest', behavior: motionAllowed.value ? 'smooth' : 'auto' });
+    target.scrollIntoView({
+      block: 'nearest',
+      behavior: motionAllowed.value ? 'smooth' : 'auto',
+    });
   }
 
   function setFontScale(value: number): void {
@@ -6523,7 +6806,9 @@ ${savedExplanation}
 
   function syncNativeStatusBar(): void {
     if (document.documentElement.dataset.nativeApp !== 'true') return;
-    void StatusBar.setStyle({ style: darkActive.value ? Style.Light : Style.Dark });
+    void StatusBar.setStyle({
+      style: darkActive.value ? Style.Light : Style.Dark,
+    });
   }
 
   watch(darkActive, syncNativeStatusBar);
@@ -6617,7 +6902,7 @@ ${savedExplanation}
       });
       syncNativeStatusBar();
     }
-    initializeNavigationHistory();
+    const startupSessionId = initializeNavigationHistory();
     // Resume an existing timed practice even when the home screen opens first.
     if (view.value === 'guide' || practicalSessionActive.value) void requestStudyGuide();
     applyTheme(theme.value);
@@ -6644,6 +6929,9 @@ ${savedExplanation}
     setDefaultYears(selectedCatalog.value.isVirtual ? 0 : 10);
     try {
       await hydrateIndexedDb();
+      if (startupSessionId && savedLearningSession.value?.id === startupSessionId && !session.value) {
+        await restoreSavedLearning(undefined, undefined, true);
+      }
       await refreshExamHistory();
     } catch (error) {
       console.error('학습 기록을 불러오지 못했습니다.', error);
@@ -6656,11 +6944,17 @@ ${savedExplanation}
     animateViewDetails(view.value);
   }
 
+  const highDefinitionReading = ref(readStudyPreference('high-definition-reading', false));
+  const automaticExplanation = ref(readStudyPreference('automatic-explanation', true));
+  document.documentElement.dataset.highDefinitionReading = highDefinitionReading.value ? 'on' : 'off';
+
   const settingsValues = computed<SettingsValues>(() => ({
     glass: glassMaterial.value,
     mobileModel: allowMobileModel.value,
     theme: theme.value,
     fontScale: fontScale.value,
+    highDefinitionReading: highDefinitionReading.value,
+    automaticExplanation: automaticExplanation.value,
     fontFamily: fontFamilyPreference.value,
     visualStyle: visualStyle.value,
     display: displayPreference.value,
@@ -6695,6 +6989,15 @@ ${savedExplanation}
       case 'theme':
         theme.value = change.value;
         applyTheme(change.value);
+        break;
+      case 'highDefinitionReading':
+        highDefinitionReading.value = change.value;
+        writeStudyPreference('high-definition-reading', change.value);
+        document.documentElement.dataset.highDefinitionReading = change.value ? 'on' : 'off';
+        break;
+      case 'automaticExplanation':
+        automaticExplanation.value = change.value;
+        writeStudyPreference('automatic-explanation', change.value);
         break;
       case 'fontScale':
         setFontScale(change.value);
@@ -6856,6 +7159,8 @@ ${savedExplanation}
     keptCount,
     learningJumpNumber,
     leaveSession,
+    localSaveState,
+    syncPhase: computed(() => cloudSyncState.phase),
     markOmrManualScroll,
     omrFilter,
     omrRows,
@@ -6880,6 +7185,8 @@ ${savedExplanation}
     setQuestionMistakeReason,
     setQuestionStudyNote,
     setSessionPageSize,
+    toggleSessionQuestionFocus,
+    pageSizeOptions,
     settingsOpen,
     solveLayoutMode,
     studyStore,
@@ -6895,11 +7202,13 @@ ${savedExplanation}
   });
 
   const gradeViewModel = proxyRefs({
+    keptCount,
     displayedResultScore,
     examResult,
     leaveSession,
     officialRule,
     openResultWrongAnswers,
+    reviewKeptQuestions,
     responsiveImageAttrs,
     restoreOriginalImage,
     session,
@@ -7163,6 +7472,8 @@ ${savedExplanation}
     stop,
     pinSolution,
     model: proxyRefs({
+      leaveConfirmation,
+      resolveLeaveConfirmation,
       SCHOOL_EXAM_CATALOG_KEY,
       activeStudyGuide,
       aiImageBusy,

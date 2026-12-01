@@ -8,6 +8,9 @@ import type { ExamSessionViewModel } from '../../cbt/studyController';
 import { useState } from 'react';
 import { macStudyInput } from '../../cbt/studyGestures';
 import { readStudyPreference, writeStudyPreference } from '../../cbt/studyInputPreferences';
+import { motion } from 'motion/react';
+import { questionEnter, questionStart } from '../StudyMotion';
+import { StudySessionControls } from './StudySessionControls';
 
 function MacQuestionSwipeSetting() {
   const [swipe, setSwipe] = useState(() => readStudyPreference('mac-question-swipe', false));
@@ -78,7 +81,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
     setQuestionConfidence,
     setQuestionMistakeReason,
     setQuestionStudyNote,
-    setSessionPageSize,
+    toggleSessionQuestionFocus,
     settingsOpen,
     solveLayoutMode,
     studyStore,
@@ -217,22 +220,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
               <button type="submit">이동</button>
             </form>
           ) : null}
-          {session.mode === 'learn' ? (
-            <label>
-              {' 문제 표시 '}
-              <select
-                value={session.pageSize}
-                onChange={(event) => {
-                  setSessionPageSize(Number((event.target as HTMLSelectElement).value));
-                }}
-              >
-                <option value={1}>1문제</option>
-                <option value={2}>2문제</option>
-                <option value={4}>4문제</option>
-                <option value={6}>6문제</option>
-              </select>
-            </label>
-          ) : null}
           {session.mode === 'exam' && (
             <button type="button" className="timer-button">
               남은 시간 <strong>{formattedTime}</strong>
@@ -290,157 +277,14 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           </div>
         ) : null}
       </header>
-      {sessionMenuOpen ? (
-        <button
-          type="button"
-          aria-label="풀이 메뉴 닫기"
-          onClick={() => {
-            m.sessionMenuOpen = false;
-          }}
-          className="session-menu-backdrop"
-        />
-      ) : null}
-      <aside
-        aria-label="풀이 메뉴"
-        inert={!sessionMenuOpen}
-        className={normalizeClass(['session-drawer', { open: sessionMenuOpen }])}
-      >
-        <header>
-          <div>
-            <span>CBT</span>
-            <strong>풀이 메뉴</strong>
-          </div>
-          <button
-            type="button"
-            aria-label="닫기"
-            onClick={() => {
-              m.sessionMenuOpen = false;
-            }}
-          >
-            ×
-          </button>
-        </header>
-        <nav>
-          {macStudyInput() && <MacQuestionSwipeSetting />}
-          {session.mode === 'learn' && (
-            <button
-              type="button"
-              onClick={() => {
-                resetLearning();
-                m.sessionMenuOpen = false;
-              }}
-            >
-              <span aria-hidden="true">↺</span>
-              <strong>이 페이지 선택 초기화</strong>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('home');
-            }}
-          >
-            <span>⌂</span>
-            <div>
-              <strong>첫 화면</strong>
-              <small>종목 선택과 학습 설정</small>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('rounds');
-            }}
-          >
-            <span>▤</span>
-            <div>
-              <strong>회차별 문제</strong>
-              <small>전체 기출 회차 선택</small>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('history');
-            }}
-          >
-            <span>◴</span>
-            <div>
-              <strong>학습 내역</strong>
-              <small>이어하기와 지난 점수</small>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('wrong');
-            }}
-          >
-            <span>!</span>
-            <div>
-              <strong>오답노트</strong>
-              <small>틀린 문제 다시 풀기</small>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('coach');
-            }}
-          >
-            <span>✦</span>
-            <div>
-              <strong>합격 엔진</strong>
-              <small>맞춤 복습과 합격 예측</small>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              leaveSession('updates');
-            }}
-          >
-            <span>◷</span>
-            <div>
-              <strong>패치노트</strong>
-              <small>최근 업데이트 확인</small>
-            </div>
-          </button>
-        </nav>
-        <footer>
-          <fieldset>
-            <legend>풀이 도구</legend>
-            <button type="button" onClick={openCalculator}>
-              ▦ 공학용 계산기
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                m.panelNotes = true;
-                m.sessionMenuOpen = false;
-              }}
-            >
-              풀이 메모
-            </button>
-          </fieldset>
-          <fieldset>
-            <legend>화면 설정</legend>
-            <button
-              type="button"
-              onClick={() => {
-                m.settingsOpen = true;
-                m.sessionMenuOpen = false;
-              }}
-            >
-              ⚙ 화면·문제풀이 설정
-            </button>
-            <button type="button" onClick={toggleLightDark}>
-              {darkActive ? '☀ 라이트 모드' : '☾ 다크 모드'}
-            </button>
-          </fieldset>
-        </footer>
-      </aside>
       <main className="session-main">
+        <StudySessionControls model={m} />
+        {macStudyInput() && <MacQuestionSwipeSetting />}
+        {session.mode === 'learn' && (
+          <button type="button" className="session-reset-selection" onClick={resetLearning}>
+            이 페이지 답 초기화
+          </button>
+        )}
         <section className="question-area">
           {selectedKey === 'energy-midterm' || coolingSessionActive ? (
             <details className="midterm-question-map">
@@ -459,7 +303,9 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                       goToQuestion(index);
                     }}
                     className={normalizeClass([
-                      { active: Math.floor(index / session.pageSize) === session.page },
+                      {
+                        active: Math.floor(index / session.pageSize) === session.page,
+                      },
                     ])}
                   >
                     <strong>{index + 1}</strong>
@@ -474,72 +320,80 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           <>
             <div
               key={`${session.page}-${session.pageSize}`}
-              className={normalizeClass([
-                'question-columns',
-                questionTransitionName,
-                { 'reading-one': session.pageSize === 1 },
-              ])}
+              className={normalizeClass(['question-columns', { 'reading-one': session.pageSize === 1 }])}
             >
               {currentItemColumns.map((column, columnIndex) => (
                 <div key={columnIndex} className="question-column">
                   {column.map((item) => (
-                    <QuestionCard
+                    <motion.div
                       key={item.id}
-                      {...{
-                        id: `session-question-${session.items.indexOf(item) + 1}`,
-                        item: item,
-                        mode: session.mode,
-                        selected: session.answers[item.id],
-                        readingSize: session.pageSize,
-                        onReadingFocus: () => setSessionPageSize(session.pageSize === 1 ? 4 : 1, item),
-                        subjectStart: isSubjectStart(item),
-                        subjectNumber: sessionSubjectNumber(item),
-                        displayNumber: session.items.indexOf(item) + 1,
-                        bookmarked: studyStore.bookmarks.includes(item.id),
-                        kept: session.kept.includes(item.id),
-                        calculationMode: session.calculationMode,
-                        imageAnswerMode: answerLayout === 'hotspot' ? 'hotspot' : 'buttons',
-                        answerLayout: answerLayout,
-                        hotspotIndicator: hotspotIndicator,
-                        restoredImageTheme: restoredImageTheme,
-                        solveLayout: solveLayoutMode,
-                        active:
-                          (solveLayoutMode === 'comcbt' ||
-                            sessionTitle.startsWith('기말고사 · ') ||
-                            item.round.kind === 'textbook-pages') &&
-                          activeSessionItem?.id === item.id,
-                        finalBook:
-                          sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
-                        experimentalFeatures: experimentalFeaturesEnabled && questionJudgmentEnabled,
-                        confidence: betaModeMeta(item.id, session.mode).confidence,
-                        mistakeReason: betaModeMeta(item.id, session.mode).reason,
-                        studyNote: betaQuestionMeta(item.id).note,
-                        onChoose: (event: Parameters<typeof chooseAnswer>[1]) => {
-                          chooseAnswer(item, event);
-                        },
-                        onToggleBookmark: () => {
-                          toggleBookmark(item);
-                        },
-                        onToggleKeep: () => {
-                          toggleKeep(item);
-                        },
-                        onAskAi: () => {
-                          prepareAiQuestion(item);
-                        },
-                        onActivate: () => {
-                          activateSessionItem(item);
-                        },
-                        onSetConfidence: (event: Parameters<typeof setQuestionConfidence>[1]) => {
-                          setQuestionConfidence(item, event);
-                        },
-                        onSetMistakeReason: (event: Parameters<typeof setQuestionMistakeReason>[1]) => {
-                          setQuestionMistakeReason(item, event);
-                        },
-                        onUpdateStudyNote: (event: Parameters<typeof setQuestionStudyNote>[1]) => {
-                          setQuestionStudyNote(item, event);
-                        },
-                      }}
-                    />
+                      variants={questionEnter}
+                      initial={
+                        questionTransitionName
+                          ? questionStart(questionTransitionName === 'question-backward' ? -1 : 1)
+                          : false
+                      }
+                      animate={questionTransitionName ? 'ready' : undefined}
+                      custom={session.items.indexOf(item) % session.pageSize}
+                      className="study-question-motion"
+                    >
+                      <QuestionCard
+                        {...{
+                          id: `session-question-${session.items.indexOf(item) + 1}`,
+                          item: item,
+                          mode: session.mode,
+                          selected: session.answers[item.id],
+                          readingSize: session.pageSize,
+                          onReadingFocus: () => toggleSessionQuestionFocus(item),
+                          subjectStart: isSubjectStart(item),
+                          subjectNumber: sessionSubjectNumber(item),
+                          displayNumber: session.items.indexOf(item) + 1,
+                          bookmarked: studyStore.bookmarks.includes(item.id),
+                          kept: session.kept.includes(item.id),
+                          calculationMode: session.calculationMode,
+                          imageAnswerMode: answerLayout === 'hotspot' ? 'hotspot' : 'buttons',
+                          answerLayout: answerLayout,
+                          hotspotIndicator: hotspotIndicator,
+                          restoredImageTheme: restoredImageTheme,
+                          solveLayout: solveLayoutMode,
+                          active:
+                            (solveLayoutMode === 'comcbt' ||
+                              sessionTitle.startsWith('기말고사 · ') ||
+                              item.round.kind === 'textbook-pages') &&
+                            activeSessionItem?.id === item.id,
+                          finalBook:
+                            sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
+                          experimentalFeatures: experimentalFeaturesEnabled && questionJudgmentEnabled,
+                          confidence: betaModeMeta(item.id, session.mode).confidence,
+                          mistakeReason: betaModeMeta(item.id, session.mode).reason,
+                          studyNote: betaQuestionMeta(item.id).note,
+                          onChoose: (event: Parameters<typeof chooseAnswer>[1]) => {
+                            chooseAnswer(item, event);
+                          },
+                          onToggleBookmark: () => {
+                            toggleBookmark(item);
+                          },
+                          onToggleKeep: () => {
+                            toggleKeep(item);
+                          },
+                          onAskAi: () => {
+                            prepareAiQuestion(item);
+                          },
+                          onActivate: () => {
+                            activateSessionItem(item);
+                          },
+                          onSetConfidence: (event: Parameters<typeof setQuestionConfidence>[1]) => {
+                            setQuestionConfidence(item, event);
+                          },
+                          onSetMistakeReason: (event: Parameters<typeof setQuestionMistakeReason>[1]) => {
+                            setQuestionMistakeReason(item, event);
+                          },
+                          onUpdateStudyNote: (event: Parameters<typeof setQuestionStudyNote>[1]) => {
+                            setQuestionStudyNote(item, event);
+                          },
+                        }}
+                      />
+                    </motion.div>
                   ))}
                 </div>
               ))}

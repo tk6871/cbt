@@ -3,9 +3,11 @@
 import { usePrintedStudy } from '../session/usePrintedStudy';
 import { SourceImageStage } from './SourceImageStage';
 import continuations from '../../../data/textbook-continuation-images.json';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useStudyWorkspace } from '../StudyWorkspace';
+import { readStudyPreference } from '../../cbt/studyInputPreferences';
 import katex from 'katex';
-import 'katex/dist/katex.min.css';
+import { PrintedExplanation } from '../session/QuestionExplanation';
 import hitboxes from '../../../data/textbook-direct-hitboxes.json';
 import { textbookDirectAnswer } from '../../cbt/textbookDirectAnswer';
 import { textbookExplanationText } from '../../cbt/textbookExplanationText';
@@ -28,7 +30,11 @@ const indexedBoxes: Record<string, number[][]> = hitboxes;
 const choiceLabels = ['①', '②', '③', '④'];
 function crop(rect: number[], size: number[]) {
   const [x, y, w, h] = rect as [number, number, number, number];
-  return { width: `${(size[0]! / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` };
+  return {
+    width: `${(size[0]! / w) * 100}%`,
+    left: `${(-x / w) * 100}%`,
+    top: `${(-y / h) * 100}%`,
+  };
 }
 type ScanProps = { original: boolean; onFallback: (page: string) => void };
 function Region({
@@ -49,7 +55,11 @@ function Region({
   const size = part.size ?? page?.size ?? [1, 1];
   const upgraded = part.asset && (continuations as Record<string, string>)[part.asset];
   const image = part.asset
-    ? { asset: upgraded || part.asset, fallbackAsset: part.asset, improved: !!upgraded }
+    ? {
+        asset: upgraded || part.asset,
+        fallbackAsset: part.asset,
+        improved: !!upgraded,
+      }
     : page && textbookDirectImage(page);
   const frame = {
     className: 'direct-viewport textbook-explanation-image',
@@ -162,9 +172,10 @@ export function DirectQuestion({
   usePrintedStudy();
   const key = legacyDirectPrefix + source.id;
   const [storageFailed, setStorageFailed] = useState(false);
-  const [solutionOpen, setSolutionOpen] = useState(false),
-    [originalOpen, setOriginalOpen] = useState(false),
-    [fullOpen, setFullOpen] = useState(false);
+  const [requestSolution, setRequestSolution] = useState(0);
+  const [fullOpen, setFullOpen] = useState(false);
+  const workspace = useStudyWorkspace();
+  const anchor = useId();
   const [fallback, setFallback] = useState(false),
     [zoom, setZoom] = useState(false);
   const answer = textbookDirectAnswer(source, page),
@@ -175,13 +186,15 @@ export function DirectQuestion({
   const printed =
     candidate?.choices.length === 4 && (!answer || answer === candidate.answerKey) ? candidate : undefined;
   const visible = printed && !showOriginal ? printed : undefined;
-  const solution = printedSolutionHtml(visible);
-  const text = solutionOpen && showText ? textbookExplanationText(source) : undefined;
+  const solution = printedSolutionHtml(printed);
+  const text = showText ? textbookExplanationText(source) : undefined;
   function choose(n: number) {
     setChoice(chosen === n ? 0 : n);
   }
   function setChoice(next: number) {
-    setSolutionOpen(Boolean(next));
+    if (next && readStudyPreference('automatic-explanation', true)) {
+      setRequestSolution((request) => request + 1);
+    }
     try {
       saveChoice(source.id, next);
       if (next) localStorage.setItem(key, String(next));
@@ -195,13 +208,87 @@ export function DirectQuestion({
     if (partPage === page.page && image.improved) setFallback(true);
   }
   const scans = { source, page, asset, original, onFallback };
+  function openExplanation(manual = false) {
+    workspace?.show(
+      {
+        id: 'explanation:' + source.id,
+        tool: 'explanation',
+        title: '해설',
+        number: source.number,
+        anchor,
+        preview: solution ? (
+          <PrintedExplanation html={solution} />
+        ) : (
+          text?.blocks.find((block) => block.text)?.text
+        ),
+        content: (
+          <div className="explanation-box">
+            {!!answer && (
+              <p className="direct-answer-label">
+                정답 {['①', '②', '③', '④'][answer - 1]} · {answer}번
+              </p>
+            )}
+            {solution || text ? (
+              <>
+                <div className="direct-explanation-text printed-study">
+                  {solution ? (
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: problemImageHtml(solution),
+                      }}
+                    />
+                  ) : (
+                    text?.blocks.map((block, i) =>
+                      block.text ? (
+                        <p key={i}>{block.text}</p>
+                      ) : block.tex ? (
+                        <div
+                          key={i}
+                          className="math-formula"
+                          aria-label={block.label || '교재 수식'}
+                          dangerouslySetInnerHTML={{
+                            __html: katex.renderToString(block.tex, {
+                              displayMode: true,
+                              throwOnError: false,
+                              strict: 'ignore',
+                            }),
+                          }}
+                        />
+                      ) : null
+                    )
+                  )}
+                </div>
+                {printed?.partial && (
+                  <details className="direct-solution-original">
+                    <summary>원본 보기</summary>
+                    <SolutionImages {...scans} />
+                  </details>
+                )}
+              </>
+            ) : (
+              <details className="direct-solution-original">
+                <summary>원본 보기</summary>
+                <SolutionImages {...scans} />
+              </details>
+            )}
+          </div>
+        ),
+      },
+      manual
+    );
+  }
+
+  useEffect(() => {
+    if (requestSolution) openExplanation();
+  }, [requestSolution]);
+
   return (
-    <article className="book-direct-question" data-source-id={source.id} data-react-view="direct-question">
-      <small className="direct-status">
-        교재 원문 · {answer ? '정답표 대조 완료' : '자가확인'}
-        {image.improved && !fallback ? ' · 2배 화질 개선' : ''}
-        {fallback ? ' · 원해상도 대체 표시' : ''}
-      </small>
+    <article
+      id={anchor}
+      className="book-direct-question"
+      data-source-id={source.id}
+      data-react-view="direct-question"
+    >
       {printed && (
         <button type="button" onClick={() => setShowOriginal(!showOriginal)}>
           {showOriginal ? '텍스트로 보기' : '이미지로 보기'}
@@ -214,7 +301,11 @@ export function DirectQuestion({
       )}
       {visible ? (
         <div className="printed-study">
-          <div dangerouslySetInnerHTML={{ __html: problemImageHtml(visible.stemHtml) }} />
+          <div
+            dangerouslySetInnerHTML={{
+              __html: problemImageHtml(visible.stemHtml),
+            }}
+          />
           {visible.figures?.map((src, i) => (
             <img key={i} src={problemImage(src)} alt="문제 그림" />
           ))}
@@ -268,7 +359,11 @@ export function DirectQuestion({
             {visible?.choices[i]?.marker || label}{' '}
             {visible && (
               <span className="choice-copy">
-                <span dangerouslySetInnerHTML={{ __html: problemImageHtml(visible.choices[i]!.html) }} />
+                <span
+                  dangerouslySetInnerHTML={{
+                    __html: problemImageHtml(visible.choices[i]!.html),
+                  }}
+                />
                 {visible.choiceFigures?.[i]?.map((src, k) => (
                   <img key={k} src={problemImage(src)} alt={label + ' 보기 그림'} />
                 ))}
@@ -284,65 +379,11 @@ export function DirectQuestion({
         </p>
       )}
       {storageFailed && <p role="status">현재 기기에 선택을 저장하지 못했습니다.</p>}
-      <details
-        open={solutionOpen}
-        className="direct-solution"
-        onToggle={(e) => setSolutionOpen(e.currentTarget.open)}
-      >
-        <summary>{source.split ? '교재 풀이·정답표 확인' : '교재 정답표 확인'}</summary>
-        {solutionOpen && (
-          <>
-            {!!answer && (
-              <p className="direct-answer-label">
-                정답 {['①', '②', '③', '④'][answer - 1]} · {answer}번
-              </p>
-            )}
-            {solution || text ? (
-              <>
-                <div className="direct-explanation-text printed-study">
-                  <small>원문 대조 텍스트</small>
-                  {solution ? (
-                    <div dangerouslySetInnerHTML={{ __html: problemImageHtml(solution) }} />
-                  ) : (
-                    text?.blocks.map((block, i) =>
-                      block.text ? (
-                        <p key={i}>{block.text}</p>
-                      ) : block.tex ? (
-                        <div
-                          key={i}
-                          className="math-formula"
-                          aria-label={block.label || '교재 수식'}
-                          dangerouslySetInnerHTML={{
-                            __html: katex.renderToString(block.tex, {
-                              displayMode: true,
-                              throwOnError: false,
-                              strict: 'ignore',
-                            }),
-                          }}
-                        />
-                      ) : null
-                    )
-                  )}
-                </div>
-                <details
-                  className="direct-solution-original"
-                  onToggle={(e) => setOriginalOpen(e.currentTarget.open)}
-                >
-                  <summary>원문 풀이·정답표 이미지 보기</summary>
-                  {originalOpen && <SolutionImages {...scans} />}
-                </details>
-              </>
-            ) : (
-              <SolutionImages {...scans} />
-            )}
-            <small>
-              {answer
-                ? '인쇄 정답표를 대조했습니다. 여기서 채점하며 일반 학습·CBT 점수에는 합산하지 않습니다.'
-                : '책에 인쇄된 문제 번호로 확인하세요. 이 원문은 자동채점·점수에 포함하지 않습니다.'}
-            </small>
-          </>
-        )}
-      </details>
+      {!!chosen && (
+        <button type="button" className="compact-explanation-trigger" onClick={() => openExplanation(true)}>
+          해설 보기
+        </button>
+      )}
       <details className="direct-full-page" onToggle={(e) => setFullOpen(e.currentTarget.open)}>
         <summary>원문 쪽 전체 보기 · {source.page}쪽</summary>
         <p>

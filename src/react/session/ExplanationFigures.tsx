@@ -1,5 +1,6 @@
 /* 해설 주변에 연결된 그림과 선도의 표시를 구성한다. */
 
+import { StudyImage } from '../StudyImageDialog';
 import { usePrintedStudy } from './usePrintedStudy';
 import { assetReading } from '../../cbt/printedStudy';
 import { useState } from 'react';
@@ -37,15 +38,11 @@ export function TranscribedFigure({
         <small role="status">텍스트 확인 중…</small>
       ) : text ? (
         <>
-          <small>
-            {text.status === 'reviewed'
-              ? '원문 대조 텍스트'
-              : 'OCR 임시 텍스트 · 글자·수식이 다르면 이미지로 확인'}
-          </small>
+          {text.status !== 'reviewed' && <small>부분 판독</small>}
           <p className="transcription-text">{text.text}</p>
         </>
       ) : (
-        <img
+        <StudyImage
           src={problemImage(source)}
           className={imageClass}
           alt="교재 원문 해설"
@@ -74,7 +71,7 @@ export default function ExplanationFigures({
   const figures = images?.map((source, index) =>
     originalOnly ? (
       <figure className="textbook-explanation-image" key={source + ':' + index}>
-        <img
+        <StudyImage
           src={problemImage(source)}
           alt="인쇄 해설 원본"
           className={imageClass}

@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 // .gitignore. Do not mistake an unreferenced copy for a deployed build artifact.
 const localConflictCopy = (name) => / [2-9]\.[^/]+$/.test(name);
 const read = (path) => readFile(resolve(root, path), 'utf8');
-const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, questionCard] =
+const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, questionExplanation] =
   await Promise.all([
     read('vite.config.ts'),
     read('sw.js'),
@@ -18,7 +18,7 @@ const [viteConfig, worker, workerSource, recovery, index, jewelry, packageJson, 
     read('index.html'),
     read('jewelry.html'),
     read('package.json'),
-    read('src/react/session/QuestionCard.tsx'),
+    read('src/react/session/QuestionExplanation.tsx'),
   ]);
 
 const version = viteConfig.match(/const buildVersion = '(\d+)'/)?.[1];
@@ -79,7 +79,7 @@ if (
 ) {
   throw new Error('검증한 PWA 의존성 버전이 고정되지 않았습니다.');
 }
-if (!questionCard.includes('setBeginnerCalculationOpen(false);')) {
+if (!questionExplanation.includes('[beginnerCalculationOpen, setBeginnerCalculationOpen] = useState(false)')) {
   throw new Error('쉽게 풀어보기의 기본 닫힘 설정이 빠졌습니다.');
 }
 

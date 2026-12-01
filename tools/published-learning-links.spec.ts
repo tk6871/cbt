@@ -18,17 +18,19 @@ test('쪽번호로 연 교재에서 같은 원문의 3D 해설을 펼치고 선�
     .filter({ has: page.getByRole('heading', { name: '교재 81번', exact: true }) });
   const choice = row.locator('.choice-button:visible,button[aria-label^="이미지에서"]:visible').nth(1);
   await choice.click();
-  const button = row.getByRole('button', { name: '3D로 판형 열교환기 보기' });
+  await row.getByRole('button', { name: /해설 보기/ }).click();
+  const panel = page.getByRole('region', { name: '해설', exact: true });
+  const button = panel.getByRole('button', { name: '3D로 판형 열교환기 보기' });
   await expect(button).toBeVisible();
-  await expect(row.locator('canvas')).toHaveCount(0);
+  await expect(panel.locator('canvas')).toHaveCount(0);
   if (info.project.name === 'desktop') {
     await button.click();
-    await expect(row.locator('canvas')).toBeVisible({ timeout: 25000 });
-    const cut = row.getByRole('slider', { name: /단면 위치/ });
+    await expect(panel.locator('canvas')).toBeVisible({ timeout: 25000 });
+    const cut = panel.getByRole('slider', { name: /단면 위치/ });
     await cut.fill('50');
-    await expect(row.locator('.model-section-label output')).toHaveText('50%');
+    await expect(panel.locator('.model-section-label output')).toHaveText('50%');
     await cut.fill('0');
-    await row.getByRole('button', { name: '3D 접기' }).click();
+    await panel.getByRole('button', { name: '3D 접기' }).click();
   } else {
     await expect(button).toBeDisabled();
   }
@@ -81,7 +83,7 @@ test('패치노트 상세에서 코드와 앞뒤 버전을 열고 주소를 복�
   ).toBeLessThanOrEqual(1);
 
   await page.getByRole('link', { name: /이전 버전 v6\.7\.9/ }).click();
-  await expect(page.getByRole('heading', { name: '한솔 공조 교재 447개 추가' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '공조 교재 447개 추가' })).toBeVisible();
   await page.getByRole('link', { name: /다음 버전 v6\.8/ }).click();
   await expect(heading).toBeVisible();
   await page.getByRole('combobox', { name: '버전 선택' }).selectOption('6.7.8-2026-11-29');
@@ -99,7 +101,6 @@ test('패치노트 상세는 같은 번호의 옛 기록과 보석관 기록을 
   await expect(page.getByRole('heading', { name: '필답형 CBT 화면과 답안 작성 보강' })).toBeVisible();
   await page.getByRole('combobox', { name: '버전 선택' }).selectOption('5.1-2026-10-17');
   await expect(page.getByRole('heading', { name: '모바일 복귀 메뉴·그림 확대 조정' })).toBeVisible();
-  await expect(page.getByText('이 버전의 파일별 변경 기록은 아직 연결되지 않았습니다.')).toBeVisible();
   await page.goto('./jewelry.html?safe=1#/study/updates/4.0.1');
   await expect(page.getByRole('heading', { name: '동기화 기록 보호와 해설 출처 안내' })).toBeVisible();
   await expect(page.getByRole('option', { name: /^v6\.8/ })).toHaveCount(0);
@@ -140,7 +141,9 @@ test('기말고사에서도 원문과 같은 압축기 모형을 열고 기말�
   await page.locator('.session-jump-form').getByRole('button', { name: '이동', exact: true }).click();
   const card = page.locator('#session-question-' + number);
   await card.locator('.choice-button:visible,button[aria-label^="이미지에서"]:visible').first().click();
-  await expect(card.getByRole('button', { name: '3D로 왕복동 압축기 행정 보기' })).toBeVisible();
+  await card.getByRole('button', { name: /해설 보기/ }).click();
+  const panel = page.getByRole('region', { name: '해설', exact: true });
+  await expect(panel.getByRole('button', { name: '3D로 왕복동 압축기 행정 보기' })).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(({ key, id }) => JSON.parse(localStorage.getItem(key)!).answers[id], { key, id })

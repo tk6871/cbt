@@ -15,6 +15,8 @@ import { StudyHome } from '../react/StudyHome';
 import TextbookLibrary, { getTextbookReader } from '../react/reader/TextbookLibrary';
 import { RoundList } from '../react/RoundList';
 import { ToolPanels } from '../react/ToolPanels';
+import { StudyEntranceHeader, StudyEntranceContent } from '../react/StudyMotion';
+import { SessionExitDialog } from '../react/session/SessionExitDialog';
 import { SubjectPicker, MaterialSwitch } from '../react/LearningNavigation';
 import { StudyTransition, StudyPortal } from '../react/StudyTransition';
 import type { StudyController } from './studyController';
@@ -124,7 +126,6 @@ export function renderStudy(m: StudyController['model']) {
     panelNotes,
     patchViewModel,
     pendingQualification,
-    pinnedSolution,
     practicalSolving,
     predictionRange,
     preferredPageSize,
@@ -236,6 +237,482 @@ export function renderStudy(m: StudyController['model']) {
     yearFrom,
     yearTo,
   } = m;
+  const inSession = Boolean(session);
+  const menuOpen = inSession ? examSessionViewModel.sessionMenuOpen : mobileMenuOpen;
+  function closeMainMenu() {
+    if (inSession) examSessionViewModel.sessionMenuOpen = false;
+    else m.mobileMenuOpen = false;
+  }
+  function routeFromMenu(target: Parameters<typeof openView>[0]) {
+    closeMainMenu();
+    if (inSession && target === 'settings') {
+      m.settingsOpen = true;
+    } else if (inSession) {
+      void examSessionViewModel.leaveSession(target);
+    } else {
+      openView(target);
+    }
+  }
+  const sharedMenu = (
+    <StudyPortal disabled={!menuOpen}>
+      <>
+        {!practicalSolving ? (
+          <aside
+            key={menuOpen ? 'mobile-open' : 'site-menu'}
+            style={sidebarThemeStyle}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return;
+              event.stopPropagation();
+              closeMainMenu();
+            }}
+            className={normalizeClass([
+              'sidebar',
+              {
+                open: menuOpen,
+                'shared-menu-open': menuOpen,
+                'theme-photo-rail': visualStyle !== 'default',
+              },
+            ])}
+          >
+            {menuOpen ? (
+              <button
+                type={'button'}
+                aria-label={'메뉴 닫기'}
+                onClick={() => {
+                  closeMainMenu();
+                }}
+                className={'mobile-menu-close'}
+              >
+                {'메뉴 닫기 ×'}
+              </button>
+            ) : null}
+            <button
+              type={'button'}
+              onClick={() => {
+                routeFromMenu('home');
+              }}
+              className={'brand'}
+            >
+              <span>
+                {visualStyle === 'sunjae' ? (
+                  <img
+                    key={`sunjae-brand-${sunjaeImageIndex}`}
+                    {...responsiveImageAttrs(currentSunjaeImage, 'auto, (max-width: 820px) 80vw, 640px')}
+                    onError={restoreOriginalImage}
+                    src={problemImage(currentSunjaeImage)}
+                    alt={''}
+                  />
+                ) : visualStyle === 'simpsons' ? (
+                  <img
+                    {...responsiveImageAttrs(simpsonsKingSizeImage, 'auto, (max-width: 820px) 80vw, 640px')}
+                    onError={restoreOriginalImage}
+                    src={problemImage(simpsonsKingSizeImage)}
+                    alt={''}
+                  />
+                ) : (
+                  <Fragment>{isJewelry ? 'GEM' : 'CBT'}</Fragment>
+                )}
+              </span>
+              <div>
+                <strong>{spaceName}</strong>
+                <small>
+                  {visualStyle === 'simpsons'
+                    ? 'SPRINGFIELD STUDY'
+                    : visualStyle === 'sunjae'
+                      ? 'LOVELY RUNNER STUDY'
+                      : isJewelry
+                        ? 'JEWELRY STUDY'
+                        : 'SMART STUDY'}
+                </small>
+              </div>
+            </button>
+            {visualStyle === 'simpsons' ? (
+              <figure className={'theme-sidebar-feature simpsons-sidebar-feature'}>
+                <img
+                  {...responsiveImageAttrs(simpsonsKingSizeImage, 'auto, (max-width: 820px) 80vw, 640px')}
+                  onError={restoreOriginalImage}
+                  src={problemImage(simpsonsKingSizeImage)}
+                  alt={'꽃무늬 옷을 입은 킹 사이즈 호머 심슨'}
+                />
+                <figcaption>
+                  <strong>{'KING-SIZE HOMER'}</strong>
+                  <small>{'공부할 준비부터 하자!'}</small>
+                </figcaption>
+              </figure>
+            ) : visualStyle === 'sunjae' ? (
+              <figure className={'theme-sidebar-feature sunjae-sidebar-feature'}>
+                <StudyTransition name={'sunjae-photo-fade'} stageKey={`sunjae-sidebar-${currentSunjaeImage}`}>
+                  <img
+                    key={`sunjae-sidebar-${currentSunjaeImage}`}
+                    {...responsiveImageAttrs(currentSunjaeImage, 'auto, (max-width: 820px) 80vw, 640px')}
+                    onError={restoreOriginalImage}
+                    src={problemImage(currentSunjaeImage)}
+                    alt={'선재 테마 메뉴의 류선재·변우석 사진'}
+                  />
+                </StudyTransition>
+                <figcaption>
+                  <strong>{'오늘도 나랑 같이 달릴래?'}</strong>
+                  <small>
+                    {sunjaeRotationSeconds
+                      ? `${sunjaeRotationLabel(sunjaeRotationSeconds)}마다 내가 찾아올게`
+                      : '오늘은 이 모습으로 기다릴게'}
+                  </small>
+                </figcaption>
+              </figure>
+            ) : null}
+            <nav>
+              <button
+                onClick={() => {
+                  routeFromMenu('home');
+                }}
+                className={normalizeClass([{ active: view === 'home' }])}
+              >
+                <span data-theme-symbol={'⌂'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(0), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(0))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-grin'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-home-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(0))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-face'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-home'} />
+                  )}
+                </span>
+                {'홈'}
+              </button>
+              <button
+                onClick={() => {
+                  if (session) void routeFromMenu('rounds');
+                  else void openRegularRounds();
+                }}
+                className={normalizeClass([{ active: view === 'rounds' }])}
+              >
+                <span data-theme-symbol={'▤'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(1), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(1))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-cool'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-rounds-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(1), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(1))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-night'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-rounds'} />
+                  )}
+                </span>
+                {'회차별 문제'}
+              </button>
+              {!isJewelry ? (
+                <button
+                  onClick={() => {
+                    routeFromMenu('school');
+                  }}
+                  className={normalizeClass([{ active: view.startsWith('school') }])}
+                >
+                  <span data-theme-symbol={'✎'}>
+                    {visualStyle === 'simpsons' ? (
+                      <img
+                        {...responsiveImageAttrs(simpsonsFunnyImageAt(6), '64px')}
+                        onError={restoreOriginalImage}
+                        src={problemImage(simpsonsFunnyImageAt(6))}
+                        alt={''}
+                        className={'theme-nav-character simpsons-scene-doctor'}
+                      />
+                    ) : (
+                      <i aria-hidden={'true'} className={'study-menu-icon menu-school'} />
+                    )}
+                  </span>
+                  {'기말고사'}
+                </button>
+              ) : null}
+              <button
+                onClick={() => {
+                  routeFromMenu('history');
+                }}
+                className={normalizeClass([{ active: view === 'history' }])}
+              >
+                <span data-theme-symbol={'◴'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(8), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(8))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-exercise'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-history-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(3), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(3))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-face'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-history'} />
+                  )}
+                </span>
+                {'복습·학습 내역'}
+              </button>
+              <button
+                onClick={() => {
+                  routeFromMenu('wrong');
+                }}
+                className={normalizeClass([{ active: view === 'wrong' }])}
+              >
+                <span data-theme-symbol={'!'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(2), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(2))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-phone'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-wrong-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(2), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(2))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-sad'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-wrong'} />
+                  )}
+                </span>
+                {'오답노트 '}
+                {stats.wrong ? <b>{stats.wrong}</b> : null}
+              </button>
+              <button
+                onClick={() => {
+                  routeFromMenu('search');
+                }}
+                className={normalizeClass([{ active: view === 'search' }])}
+              >
+                <span data-theme-symbol={'⌕'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(3), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(3))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-bart'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-search-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(3), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(3))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-face'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-search'} />
+                  )}
+                </span>
+                {'문제 검색'}
+              </button>
+              <button
+                onClick={() => {
+                  routeFromMenu('calculation');
+                }}
+                className={normalizeClass([{ active: view === 'calculation' }])}
+              >
+                <span data-theme-symbol={'∑'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(4), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(4))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-doctor'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-calculation-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(0))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-cherry'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-calculation'} />
+                  )}
+                </span>
+                {'계산문제만 풀기'}
+              </button>
+              {studyGuideAvailable ? (
+                <button
+                  onClick={() => {
+                    routeFromMenu('guide');
+                  }}
+                  className={normalizeClass([{ active: view === 'guide' }])}
+                >
+                  <span data-theme-symbol={'▣'}>
+                    {visualStyle === 'simpsons' ? (
+                      <img
+                        {...responsiveImageAttrs(simpsonsFunnyImageAt(5), '64px')}
+                        onError={restoreOriginalImage}
+                        src={problemImage(simpsonsFunnyImageAt(5))}
+                        alt={''}
+                        className={'theme-nav-character simpsons-scene-hardhat'}
+                      />
+                    ) : visualStyle === 'sunjae' ? (
+                      <img
+                        key={`sunjae-guide-${sunjaeImageIndex}`}
+                        {...responsiveImageAttrs(sunjaePortraitImageAt(1), '64px')}
+                        onError={restoreOriginalImage}
+                        src={problemImage(sunjaePortraitImageAt(1))}
+                        alt={''}
+                        className={'theme-nav-character crop-sunjae-cherry'}
+                      />
+                    ) : (
+                      <i aria-hidden={'true'} className={'study-menu-icon menu-guide'} />
+                    )}
+                  </span>
+                  {'시험 자료실'}
+                </button>
+              ) : null}
+              <button
+                onClick={() => {
+                  routeFromMenu('updates');
+                }}
+                className={normalizeClass([{ active: view === 'updates' }])}
+              >
+                <span data-theme-symbol={'◷'}>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsFunnyImageAt(7), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(7))}
+                      alt={''}
+                      className={'theme-nav-character simpsons-scene-exhausted'}
+                    />
+                  ) : visualStyle === 'sunjae' ? (
+                    <img
+                      key={`sunjae-updates-${sunjaeImageIndex}`}
+                      {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(sunjaePortraitImageAt(0))}
+                      alt={''}
+                      className={'theme-nav-character crop-sunjae-night'}
+                    />
+                  ) : (
+                    <i aria-hidden={'true'} className={'study-menu-icon menu-updates'} />
+                  )}
+                </span>
+                {'패치노트'}
+              </button>
+            </nav>
+            <a href={problemImage(isJewelry ? 'index.html' : 'jewelry.html')} className={'space-portal'}>
+              <span>{isJewelry ? 'CBT' : '◇'}</span>
+              <div>
+                <strong>{isJewelry ? '산업기사 CBT' : '보석관'}</strong>
+                <small>{'독립 학습 페이지로 이동'}</small>
+              </div>
+              <b>{'›'}</b>
+            </a>
+            <div className={'sidebar-foot'}>
+              {session && (
+                <>
+                  <small>풀이 도구</small>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      examSessionViewModel.panelNotes = true;
+                      closeMainMenu();
+                    }}
+                  >
+                    풀이 메모
+                  </button>
+                </>
+              )}
+              <button
+                type={'button'}
+                onClick={() => {
+                  openCalculator();
+                  closeMainMenu();
+                }}
+              >
+                <span>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(
+                        simpsonsFunnyImageAt(4),
+                        'auto, (max-width: 820px) 80vw, 640px'
+                      )}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsFunnyImageAt(4))}
+                      alt={''}
+                    />
+                  ) : (
+                    <Fragment>{'▦'}</Fragment>
+                  )}
+                </span>
+                {'공학용 계산기'}
+              </button>
+              <button
+                type={'button'}
+                onClick={() => {
+                  routeFromMenu('settings');
+                }}
+                className={normalizeClass([{ active: view === 'settings' }])}
+              >
+                <span>
+                  {visualStyle === 'simpsons' ? (
+                    <img
+                      {...responsiveImageAttrs(simpsonsBurnsImage, 'auto, (max-width: 820px) 80vw, 640px')}
+                      onError={restoreOriginalImage}
+                      src={problemImage(simpsonsBurnsImage)}
+                      alt={''}
+                    />
+                  ) : (
+                    <Fragment>{'⚙'}</Fragment>
+                  )}
+                </span>
+                {'전체 설정'}
+              </button>
+            </div>
+          </aside>
+        ) : null}
+        {menuOpen ? (
+          <button
+            aria-label={'메뉴 닫기'}
+            onClick={() => {
+              closeMainMenu();
+            }}
+            className={'mobile-backdrop shared-menu-backdrop'}
+          />
+        ) : null}
+      </>
+    </StudyPortal>
+  );
+
   return (
     <>
       {visualStyle !== 'default' && (
@@ -258,462 +735,10 @@ export function renderStudy(m: StudyController['model']) {
             },
           ])}
         >
-          <StudyPortal disabled={!mobileMenuOpen}>
-            <>
-              {!practicalSolving ? (
-                <aside
-                  key={mobileMenuOpen ? 'mobile-open' : 'site-menu'}
-                  style={sidebarThemeStyle}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Escape') return;
-                    event.stopPropagation();
-                    m.mobileMenuOpen = false;
-                  }}
-                  className={normalizeClass([
-                    'sidebar',
-                    { open: mobileMenuOpen, 'theme-photo-rail': visualStyle !== 'default' },
-                  ])}
-                >
-                  {mobileMenuOpen ? (
-                    <button
-                      type={'button'}
-                      aria-label={'메뉴 닫기'}
-                      onClick={() => {
-                        m.mobileMenuOpen = false;
-                      }}
-                      className={'mobile-menu-close'}
-                    >
-                      {'메뉴 닫기 ×'}
-                    </button>
-                  ) : null}
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      openView('home');
-                    }}
-                    className={'brand'}
-                  >
-                    <span>
-                      {visualStyle === 'sunjae' ? (
-                        <img
-                          key={`sunjae-brand-${sunjaeImageIndex}`}
-                          {...responsiveImageAttrs(
-                            currentSunjaeImage,
-                            'auto, (max-width: 820px) 80vw, 640px'
-                          )}
-                          onError={restoreOriginalImage}
-                          src={problemImage(currentSunjaeImage)}
-                          alt={''}
-                        />
-                      ) : visualStyle === 'simpsons' ? (
-                        <img
-                          {...responsiveImageAttrs(
-                            simpsonsKingSizeImage,
-                            'auto, (max-width: 820px) 80vw, 640px'
-                          )}
-                          onError={restoreOriginalImage}
-                          src={problemImage(simpsonsKingSizeImage)}
-                          alt={''}
-                        />
-                      ) : (
-                        <Fragment>{isJewelry ? 'GEM' : 'CBT'}</Fragment>
-                      )}
-                    </span>
-                    <div>
-                      <strong>{spaceName}</strong>
-                      <small>
-                        {visualStyle === 'simpsons'
-                          ? 'SPRINGFIELD STUDY'
-                          : visualStyle === 'sunjae'
-                            ? 'LOVELY RUNNER STUDY'
-                            : isJewelry
-                              ? 'JEWELRY STUDY'
-                              : 'SMART STUDY'}
-                      </small>
-                    </div>
-                  </button>
-                  {visualStyle === 'simpsons' ? (
-                    <figure className={'theme-sidebar-feature simpsons-sidebar-feature'}>
-                      <img
-                        {...responsiveImageAttrs(
-                          simpsonsKingSizeImage,
-                          'auto, (max-width: 820px) 80vw, 640px'
-                        )}
-                        onError={restoreOriginalImage}
-                        src={problemImage(simpsonsKingSizeImage)}
-                        alt={'꽃무늬 옷을 입은 킹 사이즈 호머 심슨'}
-                      />
-                      <figcaption>
-                        <strong>{'KING-SIZE HOMER'}</strong>
-                        <small>{'공부할 준비부터 하자!'}</small>
-                      </figcaption>
-                    </figure>
-                  ) : visualStyle === 'sunjae' ? (
-                    <figure className={'theme-sidebar-feature sunjae-sidebar-feature'}>
-                      <StudyTransition
-                        name={'sunjae-photo-fade'}
-                        stageKey={`sunjae-sidebar-${currentSunjaeImage}`}
-                      >
-                        <img
-                          key={`sunjae-sidebar-${currentSunjaeImage}`}
-                          {...responsiveImageAttrs(
-                            currentSunjaeImage,
-                            'auto, (max-width: 820px) 80vw, 640px'
-                          )}
-                          onError={restoreOriginalImage}
-                          src={problemImage(currentSunjaeImage)}
-                          alt={'선재 테마 메뉴의 류선재·변우석 사진'}
-                        />
-                      </StudyTransition>
-                      <figcaption>
-                        <strong>{'오늘도 나랑 같이 달릴래?'}</strong>
-                        <small>
-                          {sunjaeRotationSeconds
-                            ? `${sunjaeRotationLabel(sunjaeRotationSeconds)}마다 내가 찾아올게`
-                            : '오늘은 이 모습으로 기다릴게'}
-                        </small>
-                      </figcaption>
-                    </figure>
-                  ) : null}
-                  <nav>
-                    <button
-                      onClick={() => {
-                        openView('home');
-                      }}
-                      className={normalizeClass([{ active: view === 'home' }])}
-                    >
-                      <span data-theme-symbol={'⌂'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(0), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(0))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-grin'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-home-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(0))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-face'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-home'} />
-                        )}
-                      </span>
-                      {'홈'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        void openRegularRounds();
-                      }}
-                      className={normalizeClass([{ active: view === 'rounds' }])}
-                    >
-                      <span data-theme-symbol={'▤'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(1), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(1))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-cool'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-rounds-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(1), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(1))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-night'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-rounds'} />
-                        )}
-                      </span>
-                      {'회차별 문제'}
-                    </button>
-                    {!isJewelry ? (
-                      <button
-                        onClick={() => {
-                          openView('school');
-                        }}
-                        className={normalizeClass([{ active: view.startsWith('school') }])}
-                      >
-                        <span data-theme-symbol={'✎'}>
-                          {visualStyle === 'simpsons' ? (
-                            <img
-                              {...responsiveImageAttrs(simpsonsFunnyImageAt(6), '64px')}
-                              onError={restoreOriginalImage}
-                              src={problemImage(simpsonsFunnyImageAt(6))}
-                              alt={''}
-                              className={'theme-nav-character simpsons-scene-doctor'}
-                            />
-                          ) : (
-                            <i aria-hidden={'true'} className={'study-menu-icon menu-school'} />
-                          )}
-                        </span>
-                        {'기말고사'}
-                      </button>
-                    ) : null}
-                    <button
-                      onClick={() => {
-                        openView('history');
-                      }}
-                      className={normalizeClass([{ active: view === 'history' }])}
-                    >
-                      <span data-theme-symbol={'◴'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(8), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(8))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-exercise'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-history-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(3), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(3))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-face'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-history'} />
-                        )}
-                      </span>
-                      {'복습·학습 내역'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        openView('wrong');
-                      }}
-                      className={normalizeClass([{ active: view === 'wrong' }])}
-                    >
-                      <span data-theme-symbol={'!'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(2), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(2))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-phone'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-wrong-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(2), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(2))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-sad'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-wrong'} />
-                        )}
-                      </span>
-                      {'오답노트 '}
-                      {stats.wrong ? <b>{stats.wrong}</b> : null}
-                    </button>
-                    <button
-                      onClick={() => {
-                        openView('search');
-                      }}
-                      className={normalizeClass([{ active: view === 'search' }])}
-                    >
-                      <span data-theme-symbol={'⌕'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(3), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(3))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-bart'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-search-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(3), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(3))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-face'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-search'} />
-                        )}
-                      </span>
-                      {'문제 검색'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        openView('calculation');
-                      }}
-                      className={normalizeClass([{ active: view === 'calculation' }])}
-                    >
-                      <span data-theme-symbol={'∑'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(4), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(4))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-doctor'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-calculation-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(0))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-cherry'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-calculation'} />
-                        )}
-                      </span>
-                      {'계산문제만 풀기'}
-                    </button>
-                    {studyGuideAvailable ? (
-                      <button
-                        onClick={() => {
-                          openView('guide');
-                        }}
-                        className={normalizeClass([{ active: view === 'guide' }])}
-                      >
-                        <span data-theme-symbol={'▣'}>
-                          {visualStyle === 'simpsons' ? (
-                            <img
-                              {...responsiveImageAttrs(simpsonsFunnyImageAt(5), '64px')}
-                              onError={restoreOriginalImage}
-                              src={problemImage(simpsonsFunnyImageAt(5))}
-                              alt={''}
-                              className={'theme-nav-character simpsons-scene-hardhat'}
-                            />
-                          ) : visualStyle === 'sunjae' ? (
-                            <img
-                              key={`sunjae-guide-${sunjaeImageIndex}`}
-                              {...responsiveImageAttrs(sunjaePortraitImageAt(1), '64px')}
-                              onError={restoreOriginalImage}
-                              src={problemImage(sunjaePortraitImageAt(1))}
-                              alt={''}
-                              className={'theme-nav-character crop-sunjae-cherry'}
-                            />
-                          ) : (
-                            <i aria-hidden={'true'} className={'study-menu-icon menu-guide'} />
-                          )}
-                        </span>
-                        {'시험 자료실'}
-                      </button>
-                    ) : null}
-                    <button
-                      onClick={() => {
-                        openView('updates');
-                      }}
-                      className={normalizeClass([{ active: view === 'updates' }])}
-                    >
-                      <span data-theme-symbol={'◷'}>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(simpsonsFunnyImageAt(7), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(7))}
-                            alt={''}
-                            className={'theme-nav-character simpsons-scene-exhausted'}
-                          />
-                        ) : visualStyle === 'sunjae' ? (
-                          <img
-                            key={`sunjae-updates-${sunjaeImageIndex}`}
-                            {...responsiveImageAttrs(sunjaePortraitImageAt(0), '64px')}
-                            onError={restoreOriginalImage}
-                            src={problemImage(sunjaePortraitImageAt(0))}
-                            alt={''}
-                            className={'theme-nav-character crop-sunjae-night'}
-                          />
-                        ) : (
-                          <i aria-hidden={'true'} className={'study-menu-icon menu-updates'} />
-                        )}
-                      </span>
-                      {'패치노트'}
-                    </button>
-                  </nav>
-                  <a
-                    href={problemImage(isJewelry ? 'index.html' : 'jewelry.html')}
-                    className={'space-portal'}
-                  >
-                    <span>{isJewelry ? 'CBT' : '◇'}</span>
-                    <div>
-                      <strong>{isJewelry ? '산업기사 CBT' : '보석관'}</strong>
-                      <small>{'독립 학습 페이지로 이동'}</small>
-                    </div>
-                    <b>{'›'}</b>
-                  </a>
-                  <div className={'sidebar-foot'}>
-                    <button type={'button'} onClick={openCalculator}>
-                      <span>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(
-                              simpsonsFunnyImageAt(4),
-                              'auto, (max-width: 820px) 80vw, 640px'
-                            )}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsFunnyImageAt(4))}
-                            alt={''}
-                          />
-                        ) : (
-                          <Fragment>{'▦'}</Fragment>
-                        )}
-                      </span>
-                      {'공학용 계산기'}
-                    </button>
-                    <button
-                      type={'button'}
-                      onClick={() => {
-                        openView('settings');
-                      }}
-                      className={normalizeClass([{ active: view === 'settings' }])}
-                    >
-                      <span>
-                        {visualStyle === 'simpsons' ? (
-                          <img
-                            {...responsiveImageAttrs(
-                              simpsonsBurnsImage,
-                              'auto, (max-width: 820px) 80vw, 640px'
-                            )}
-                            onError={restoreOriginalImage}
-                            src={problemImage(simpsonsBurnsImage)}
-                            alt={''}
-                          />
-                        ) : (
-                          <Fragment>{'⚙'}</Fragment>
-                        )}
-                      </span>
-                      {'전체 설정'}
-                    </button>
-                  </div>
-                </aside>
-              ) : null}
-              {mobileMenuOpen ? (
-                <button
-                  aria-label={'메뉴 닫기'}
-                  onClick={() => {
-                    m.mobileMenuOpen = false;
-                  }}
-                  className={'mobile-backdrop'}
-                />
-              ) : null}
-            </>
-          </StudyPortal>
+          {sharedMenu}
           <main inert={mobileMenuOpen} className={'main-area'}>
             {!practicalSolving ? (
-              <header className={'topbar'}>
+              <StudyEntranceHeader className={'topbar'}>
                 <i className="window-lights" aria-hidden="true" />
                 <button
                   type={'button'}
@@ -773,7 +798,7 @@ export function renderStudy(m: StudyController['model']) {
                     </button>
                   ) : null}
                 </div>
-              </header>
+              </StudyEntranceHeader>
             ) : null}
             {pendingQualification ? <RoundsLoading {...{ percent: qualificationLoadPercent }} /> : null}
             {scopeError && selectedCatalog.isPlaceholder && !(view === 'rounds' && textbookPagesOpen) ? (
@@ -785,7 +810,7 @@ export function renderStudy(m: StudyController['model']) {
               </p>
             ) : null}
             {qualificationLoadError ? <p role={'alert'}>{qualificationLoadError}</p> : null}
-            <div
+            <StudyEntranceContent
               className={normalizeClass([
                 'page-content',
                 {
@@ -904,7 +929,9 @@ export function renderStudy(m: StudyController['model']) {
                                           selectQualification(catalog.key);
                                         }}
                                         className={normalizeClass([
-                                          { selected: selectedKey === catalog.key },
+                                          {
+                                            selected: selectedKey === catalog.key,
+                                          },
                                         ])}
                                       >
                                         <img
@@ -1300,7 +1327,9 @@ export function renderStudy(m: StudyController['model']) {
                                           'qualification-card',
                                           [
                                             qualificationMeta[catalog.key]?.className,
-                                            { selected: selectedKey === catalog.key },
+                                            {
+                                              selected: selectedKey === catalog.key,
+                                            },
                                           ],
                                         ])}
                                       >
@@ -1676,7 +1705,11 @@ export function renderStudy(m: StudyController['model']) {
                                       onClick={() => {
                                         m.predictionRange = 'selected';
                                       }}
-                                      className={normalizeClass([{ active: predictionRange === 'selected' }])}
+                                      className={normalizeClass([
+                                        {
+                                          active: predictionRange === 'selected',
+                                        },
+                                      ])}
                                     >
                                       {'현재 설정 '}
                                       {yearFrom}
@@ -1688,7 +1721,11 @@ export function renderStudy(m: StudyController['model']) {
                                       onClick={() => {
                                         m.predictionRange = 'recent';
                                       }}
-                                      className={normalizeClass([{ active: predictionRange === 'recent' }])}
+                                      className={normalizeClass([
+                                        {
+                                          active: predictionRange === 'recent',
+                                        },
+                                      ])}
                                     >
                                       {'최근 10년'}
                                     </button>
@@ -2481,7 +2518,7 @@ export function renderStudy(m: StudyController['model']) {
                   </div>
                 </StudyTransition>
               )}
-            </div>
+            </StudyEntranceContent>
           </main>
           {showAndroidApkPopup ? (
             <button
@@ -2987,19 +3024,6 @@ export function renderStudy(m: StudyController['model']) {
             },
           ])}
         >
-          {panelCalculator || panelNotes || pinnedSolution ? (
-            <div data-react-view="study-tools">
-              <ToolPanels
-                {...{
-                  calculator: panelCalculator,
-                  notes: panelNotes,
-                  solution: pinnedSolution,
-                  scope: spaceScope,
-                  close: closeTool,
-                }}
-              />
-            </div>
-          ) : null}
           <div style={{ display: 'contents' }} data-react-view={'exam-session'}>
             {renderExamSessionView(examSessionViewModel)}
           </div>
@@ -3010,6 +3034,78 @@ export function renderStudy(m: StudyController['model']) {
           ) : null}
         </div>
       ) : null}
+      {inSession && menuOpen && sharedMenu}
+      {m.leaveConfirmation && (
+        <SessionExitDialog mode={m.leaveConfirmation} resolve={m.resolveLeaveConfirmation} />
+      )}
+      <ToolPanels
+        calculator={panelCalculator}
+        notes={panelNotes}
+        ai={
+          aiPromptOpen
+            ? {
+                close: () => {
+                  m.aiPromptOpen = false;
+                },
+                content: (
+                  <div className="study-ai-content">
+                    {aiPromptHasImage ? (
+                      <div className={'ai-image-notice'}>
+                        <span>{'▧'}</span>
+                        <div>
+                          <strong>{'문제 이미지를 실제 첨부할 수 있습니다'}</strong>
+                          <small>
+                            {
+                              'URL 캐시 오류를 피하려면 프롬프트를 붙여넣은 뒤 `문제 이미지 복사`도 눌러 ChatGPT에 붙여넣으세요. 모바일은 `질문+이미지 공유`를 사용할 수 있습니다.'
+                            }
+                          </small>
+                        </div>
+                      </div>
+                    ) : null}
+                    <textarea
+                      value={aiPromptText}
+                      onChange={(event) => {
+                        m.aiPromptText = event.currentTarget.value as typeof aiPromptText;
+                      }}
+                      aria-label={'AI 질문 프롬프트'}
+                      spellCheck={'false'}
+                    />
+                    <footer>
+                      <button type={'button'} onClick={copyAiPrompt} className={'ai-copy-button'}>
+                        {'프롬프트 복사'}
+                      </button>
+                      {aiPromptHasImage ? (
+                        <button
+                          type={'button'}
+                          disabled={aiImageBusy}
+                          onClick={copyAiQuestionImage}
+                          className={'ai-image-copy-button'}
+                        >
+                          {aiImageBusy ? '이미지 준비 중…' : '문제 이미지 복사'}
+                        </button>
+                      ) : null}
+                      {aiPromptHasImage && canShareAiQuestion ? (
+                        <button
+                          type={'button'}
+                          disabled={aiImageBusy}
+                          onClick={shareAiQuestion}
+                          className={'ai-share-button'}
+                        >
+                          {'질문+이미지 공유'}
+                        </button>
+                      ) : null}
+                      <button type={'button'} onClick={openAiAssistant} className={'ai-open-button'}>
+                        {'프롬프트 복사 후 ChatGPT 열기 →'}
+                      </button>
+                    </footer>
+                  </div>
+                ),
+              }
+            : null
+        }
+        scope={spaceScope}
+        close={closeTool}
+      />
       {settingsOpen && (view !== 'settings' || session) ? (
         <Suspense fallback={<p role="status">설정을 불러오는 중…</p>}>
           <StudySettings
@@ -3055,87 +3151,6 @@ export function renderStudy(m: StudyController['model']) {
           </section>
         ) : null}
       </StudyTransition>
-      {aiPromptOpen ? (
-        <div
-          onClick={(event) => {
-            if (event.target !== event.currentTarget) return;
-            m.aiPromptOpen = false;
-          }}
-          className={'ai-prompt-backdrop'}
-        >
-          <section className={'ai-prompt-modal'}>
-            <header>
-              <div>
-                <span>{'BEGINNER AI TUTOR'}</span>
-                <h2>{'정답 검증 + 초보자용 해설 프롬프트'}</h2>
-              </div>
-              <button
-                type={'button'}
-                aria-label={'AI 질문 창 닫기'}
-                onClick={() => {
-                  m.aiPromptOpen = false;
-                }}
-              >
-                {'×'}
-              </button>
-            </header>
-            {aiPromptHasImage ? (
-              <div className={'ai-image-notice'}>
-                <span>{'▧'}</span>
-                <div>
-                  <strong>{'문제 이미지를 실제 첨부할 수 있습니다'}</strong>
-                  <small>
-                    {
-                      'URL 캐시 오류를 피하려면 프롬프트를 붙여넣은 뒤 `문제 이미지 복사`도 눌러 ChatGPT에 붙여넣으세요. 모바일은 `질문+이미지 공유`를 사용할 수 있습니다.'
-                    }
-                  </small>
-                </div>
-              </div>
-            ) : null}
-            <p>
-              {
-                '문제 전체를 다시 보여주고 설정 정답·실제 정답·기존 해설을 검증한 뒤 쉬운 설명을 하도록 구성했습니다.'
-              }
-            </p>
-            <textarea
-              value={aiPromptText}
-              onChange={(event) => {
-                m.aiPromptText = event.currentTarget.value as typeof aiPromptText;
-              }}
-              aria-label={'AI 질문 프롬프트'}
-              spellCheck={'false'}
-            />
-            <footer>
-              <button type={'button'} onClick={copyAiPrompt} className={'ai-copy-button'}>
-                {'프롬프트 복사'}
-              </button>
-              {aiPromptHasImage ? (
-                <button
-                  type={'button'}
-                  disabled={aiImageBusy}
-                  onClick={copyAiQuestionImage}
-                  className={'ai-image-copy-button'}
-                >
-                  {aiImageBusy ? '이미지 준비 중…' : '문제 이미지 복사'}
-                </button>
-              ) : null}
-              {aiPromptHasImage && canShareAiQuestion ? (
-                <button
-                  type={'button'}
-                  disabled={aiImageBusy}
-                  onClick={shareAiQuestion}
-                  className={'ai-share-button'}
-                >
-                  {'질문+이미지 공유'}
-                </button>
-              ) : null}
-              <button type={'button'} onClick={openAiAssistant} className={'ai-open-button'}>
-                {'프롬프트 복사 후 ChatGPT 열기 →'}
-              </button>
-            </footer>
-          </section>
-        </div>
-      ) : null}
       <StudyTransition name={'toast'} stageKey={undefined}>
         {updateAvailable && !session && !practicalSolving && !textbookReaderOpen ? (
           <aside className={'update-notice'}>

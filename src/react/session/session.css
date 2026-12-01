@@ -1,14 +1,6 @@
 /* React 풀이 화면에서 공통으로 사용하는 기본 요소를 꾸민다. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .question-columns.question-forward {
-    --page-offset: 10px;
-    animation: study-page-enter 180ms ease-out;
-  }
-  .question-columns.question-backward {
-    --page-offset: -10px;
-    animation: study-page-enter 180ms ease-out;
-  }
   :root[data-dynamic-ui='on'] [data-react-view='grade'] .result-card {
     animation: study-page-enter 220ms ease-out;
   }

@@ -1,12 +1,52 @@
 /* 문제 사진을 별도 창에서 확대하고 닫을 수 있게 한다. */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { readStudyPreference, writeStudyPreference } from '../cbt/studyInputPreferences';
 import { usePinch } from '@use-gesture/react';
 import { showStudyOverlay } from '../cbt/studyOverlayHistory';
 import { macStudyInput } from '../cbt/studyGestures';
 
 const clamp = (z: number) => Math.min(400, Math.max(100, z));
 type ZoomAnchor = { x: number; y: number; ratioX: number; ratioY: number };
+
+// Retry the affected image in isolation, preserving the active question and answer.
+export function StudyImage({ src, onError, onLoad, ...props }: ComponentPropsWithRef<'img'>) {
+  const [failedSource, setFailedSource] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <>
+      <img
+        {...props}
+        key={`${src}-${attempt}`}
+        src={src}
+        hidden={Boolean(src && failedSource === src)}
+        onLoad={(event) => {
+          setFailedSource(undefined);
+          onLoad?.(event);
+        }}
+        onError={(event) => {
+          onError?.(event);
+          if (src) setFailedSource(src);
+        }}
+      />
+      {src && failedSource === src && (
+        <button
+          type="button"
+          className="study-image-retry"
+          onClick={(event) => {
+            event.stopPropagation();
+            setFailedSource(undefined);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          그림 다시 불러오기
+        </button>
+      )}
+    </>
+  );
+}
+
 export function StudyImageButton({
   src,
   alt,
@@ -17,16 +57,39 @@ export function StudyImageButton({
   sourceClass?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   return (
     <>
-      <button
-        type="button"
-        className="study-image-open"
-        aria-label={alt + ' 크게 보기'}
-        onClick={() => setOpen(true)}
-      >
-        <img src={src} alt={alt} className={sourceClass} loading="lazy" decoding="async" />
-      </button>
+      {failed ? (
+        <button
+          type="button"
+          className="study-image-retry"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          그림 다시 불러오기
+        </button>
+      ) : (
+        <button
+          key={attempt}
+          type="button"
+          className="study-image-open"
+          aria-label={alt + ' 크게 보기'}
+          onClick={() => setOpen(true)}
+        >
+          <img
+            src={src}
+            alt={alt}
+            className={sourceClass}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+          />
+        </button>
+      )}
       {open && (
         <StudyImageDialog src={src} alt={alt} sourceClass={sourceClass} onClose={() => setOpen(false)} />
       )}
@@ -50,7 +113,7 @@ export function StudyImageDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     viewport = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(100),
+  const [zoom, setZoom] = useState(() => clamp(readStudyPreference('source-image-zoom', 100))),
     [rotation, setRotation] = useState(0);
   const zoomRef = useRef(zoom),
     rotationRef = useRef(rotation),
@@ -60,6 +123,8 @@ export function StudyImageDialog({
   zoomRef.current = zoom;
   rotationRef.current = rotation;
   const [deviceMac] = useState(macStudyInput);
+  const reduced = useReducedMotion();
+  const motionEnabled = !reduced && document.documentElement.dataset.dynamicUi === 'on';
   function applyZoomAt(nextZoom: number, nextRotation: number, origin: [number, number]) {
     const el = viewport.current;
     if (!el || !Number.isFinite(nextZoom) || !Number.isFinite(nextRotation)) return;
@@ -80,7 +145,12 @@ export function StudyImageDialog({
     setRotation(nextRotation);
   }
   useLayoutEffect(() => {
+    const previous = document.activeElement;
     showStudyOverlay(dialog.current);
+    return () => {
+      writeStudyPreference('source-image-zoom', zoomRef.current);
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
   useLayoutEffect(() => {
     const el = viewport.current;
@@ -119,8 +189,11 @@ export function StudyImageDialog({
   useEffect(() => () => clearTimeout(clickTimer.current), []);
   const pan = (step: number) => viewport.current?.scrollBy({ left: step, behavior: 'instant' });
   return (
-    <dialog
+    <motion.dialog
       ref={dialog}
+      initial={motionEnabled ? { opacity: 0, scale: 0.985 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: motionEnabled ? 0.16 : 0 }}
       aria-label={alt}
       className="practical-image-dialog study-image-dialog"
       onClose={() => closed.current()}
@@ -193,7 +266,7 @@ export function StudyImageDialog({
             } else doClose();
           }}
         >
-          <img
+          <StudyImage
             src={src}
             draggable={false}
             alt={alt}
@@ -202,6 +275,6 @@ export function StudyImageDialog({
           />
         </div>
       </div>
-    </dialog>
+    </motion.dialog>
   );
 }

@@ -65,16 +65,18 @@ async function expectLoadedImage(image: Locator) {
 }
 
 async function verifyStudyText(card: Locator, stem: string) {
-  await expect(card.getByText('원문 대조 텍스트', { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(card.locator('.question-text:visible')).toContainText(stem);
+  await expect(card.locator('.question-text:visible')).toContainText(stem, { timeout: 30_000 });
   const choices = card.locator('.choice-button:visible');
   await expect(choices).toHaveCount(4);
   return choices;
 }
 
-async function verifyExplanation(card: Locator, choice: Locator, text: string) {
+async function verifyExplanation(page: Page, choice: Locator, text: string) {
   await choice.click();
-  const explanation = card.locator('.explanation-box');
+  const pane = page.locator('.study-glass-panel[data-tool=explanation]');
+  const expand = pane.getByRole('button', { name: '펼치기', exact: true });
+  if (await expand.isVisible()) await expand.click();
+  const explanation = pane.locator('.explanation-box');
   await expect(explanation).toBeVisible();
   await expect(explanation).toContainText(text);
 }
@@ -90,7 +92,7 @@ test('공조 기말 4-27쪽 36번 지문·분수 보기·선도·해설', async 
   const choices = await verifyStudyText(card, '팽창밸브를 통하여');
   await expect(choices.locator('.katex')).toHaveCount(4);
   await expectLoadedImage(card.locator('.question-content img').first());
-  await verifyExplanation(card, choices.nth(2), '건조도');
+  await verifyExplanation(page, choices.nth(2), '건조도');
 });
 
 test('에너지 기말 415쪽 24번 지문·보기·원문·해설', async ({ page }) => {
@@ -98,7 +100,7 @@ test('에너지 기말 415쪽 24번 지문·보기·원문·해설', async ({ pa
   await verifyStudyText(card, '1N에 대한 설명');
   await verifyOriginal(card);
   const choices = await verifyStudyText(card, '1N에 대한 설명');
-  await verifyExplanation(card, choices.first(), '힘의 단위');
+  await verifyExplanation(page, choices.first(), '힘의 단위');
 });
 
 test('공조 교재 1-36쪽 49번 지문·선도 보기 네 개·해설', async ({ page }) => {
@@ -109,7 +111,7 @@ test('공조 교재 1-36쪽 49번 지문·선도 보기 네 개·해설', async 
   for (const figure of await figures.all()) {
     await expectLoadedImage(figure);
   }
-  await verifyExplanation(card, choices.first(), '습공기의 노점온도');
+  await verifyExplanation(page, choices.first(), '습공기의 노점온도');
 });
 
 test('에너지 교재 415쪽 24번 지문·보기·원문·해설', async ({ page }) => {
@@ -117,5 +119,46 @@ test('에너지 교재 415쪽 24번 지문·보기·원문·해설', async ({ pa
   await verifyStudyText(card, '1N에 대한 설명');
   await verifyOriginal(card);
   const choices = await verifyStudyText(card, '1N에 대한 설명');
-  await verifyExplanation(card, choices.first(), '힘의 단위');
+  await verifyExplanation(page, choices.first(), '힘의 단위');
+});
+
+test('에너지 397쪽 16번의 중첩분수를 해설 미리보기와 고정에서 유지한다', async ({ page }, info) => {
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1600, height: 1000 });
+  const card = await openFinal(page, 'energy', 'energy::397::16');
+  const choices = await verifyStudyText(card, '가역단열변화');
+  await choices.first().click();
+  const pane = page.locator('.study-glass-panel[data-tool=explanation]');
+  await expect(pane.locator('.study-glass-preview math mfrac').last()).toBeVisible();
+  await pane.getByRole('button', { name: '해설 고정', exact: true }).click();
+  await expect(pane.locator('.explanation-box math mfrac').last()).toBeVisible();
+  for (const annotation of await pane.locator('math annotation').all()) {
+    await expect(annotation).toBeHidden();
+  }
+});
+
+test('에너지 첫 회차에서 계산식 선택을 거른 실제 풀이 문항 수가 목록과 일치한다', async ({ page }) => {
+  await page.goto('./?safe=1#/study/school-energy');
+  const first = page.locator('.final-range').first();
+  await expect(first.locator('[data-range-count]')).toHaveAttribute('data-range-count', '80');
+  const archive = page.waitForResponse((response) => response.url().includes('/study-assets/study-'));
+  await page.getByLabel('비슷한 문제도 제외', { exact: true }).check();
+  await page.getByLabel('계산문제 제외', { exact: true }).check();
+  await archive;
+  await expect(first.locator('[data-range-count]')).not.toHaveAttribute('data-range-count', '80');
+  const count = Number(await first.locator('[data-range-count]').getAttribute('data-range-count'));
+  await first.getByRole('button', { name: '학습모드', exact: true }).click();
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('unified-cbt-learning-session-industrial') || '{}');
+        return saved.itemIds?.length || 0;
+      })
+    )
+    .toBe(count);
+  const exercise = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('unified-cbt-learning-session-industrial') || '{}');
+    return saved.itemIds as string[];
+  });
+  expect(exercise.some((id) => id.includes('energy::397::16'))).toBe(false);
+  expect(new Set(exercise).size).toBe(count);
 });

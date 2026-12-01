@@ -31,6 +31,7 @@ import { pageNavigationStep } from '../../cbt/pageNavigationKey';
 import { questionSubject, subjectLabel } from '../../cbt/printedSubject';
 import { energyPool } from '../../cbt/energyFinal';
 import { emptyBookPracticeFilters, filterBookPractice } from '../../cbt/textbookPracticeFilters';
+import { usePrintedStudy } from '../session/usePrintedStudy';
 import { BookPracticeFilterControls } from '../BookPracticeFilterControls';
 import { StudyChoiceOverlay } from '../StudyChoiceOverlay';
 import { bindMacHorizontalSwipe, blockedStudyKey } from '../../cbt/studyGestures';
@@ -69,6 +70,7 @@ export default function TextbookReader(p: Props) {
   const { book, items } = p;
   const [paper, setPaper] = useState('');
   const [filters, setFilters] = useState(emptyBookPracticeFilters);
+  const verifiedPrint = usePrintedStudy(Object.values(filters).some(Boolean));
   const energyPapers = useMemo(() => {
     const groups = new Map<string, QuestionItem[]>();
     if (book === 'energy')
@@ -85,7 +87,7 @@ export default function TextbookReader(p: Props) {
   }, [book, items]);
   const paperPools = useMemo(
     () => energyPapers.map(([name, list]) => [name, filterBookPractice(list, filters)] as const),
-    [energyPapers, filters]
+    [energyPapers, filters, verifiedPrint]
   );
   const selectedPaper = paperPools.find(([name]) => name === paper);
   const records = useSnapshot(studyStore);
@@ -177,7 +179,7 @@ export default function TextbookReader(p: Props) {
       return [item];
     });
   }, [locations, byId]);
-  const playable = useMemo(() => filterBookPractice(matched, filters), [matched, filters]);
+  const playable = useMemo(() => filterBookPractice(matched, filters), [matched, filters, verifiedPrint]);
   const columns = useMemo(() => {
     const rows = entries.filter((e) => e.page === start && !e.workedExampleId);
     return [0, 1].map((col) =>

@@ -36,6 +36,8 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
     theme,
     change,
     fontScale,
+    highDefinitionReading,
+    automaticExplanation,
     setFontScale,
     fontFamilyPreference,
     setFontFamilyPreference,
@@ -413,6 +415,50 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
           >
             <strong>☾ 다크</strong>
             <small>어두운 화면</small>
+          </button>
+        </div>
+      </section>
+      <section
+        data-setting="highDefinitionReading"
+        hidden={!matches('highDefinitionReading')}
+        className="setting-group"
+      >
+        <span>고해상도 가독성</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={highDefinitionReading}
+          aria-label="고해상도 가독성"
+          onClick={() => change('highDefinitionReading', !highDefinitionReading)}
+        >
+          {highDefinitionReading ? '켬' : '끔'}
+        </button>
+        <div className="reading-setting-example">
+          <strong>1. 압력의 단위는?</strong>
+          <p>① Pa　② W</p>
+          <div className="reading-setting-solution">해설　1 Pa = 1 N/m²</div>
+        </div>
+      </section>
+      <section
+        data-setting="automaticExplanation"
+        hidden={!matches('automaticExplanation')}
+        className="setting-group"
+      >
+        <span>해설 미리보기</span>
+        <div className="font-options">
+          <button
+            type="button"
+            aria-pressed={automaticExplanation}
+            onClick={() => change('automaticExplanation', true)}
+          >
+            자동으로 보기
+          </button>
+          <button
+            type="button"
+            aria-pressed={!automaticExplanation}
+            onClick={() => change('automaticExplanation', false)}
+          >
+            눌러서 보기
           </button>
         </div>
       </section>
@@ -804,6 +850,8 @@ function settingsModel({
     isNativeApp: context.native,
     theme: values.theme,
     fontScale: values.fontScale,
+    highDefinitionReading: values.highDefinitionReading,
+    automaticExplanation: values.automaticExplanation,
     fontFamilyPreference: values.fontFamily,
     visualStyle: values.visualStyle,
     displayPreference: values.display,

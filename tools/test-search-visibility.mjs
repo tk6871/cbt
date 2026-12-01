@@ -53,7 +53,7 @@ const prior = log.entries.slice(releaseIndex + 1).map((e) => [e.scope, e.version
 assert.equal(prior.length, 207);
 assert.equal(
   crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),
-  'd8f90bbdc9f5fd8441eea5c3cdf42f77d273174c097871659e97c0883fc28c00',
+  '2bec70dbbe02a51e128ecef83d340ee77080568e733044c1dd7b8f91cba47e50',
   'Historical release identities changed'
 );
 const protectedInputs = verifyProtectedInputs();

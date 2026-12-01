@@ -34,6 +34,13 @@ function expand<T>(groups: Groups<T>): Record<string, T> {
 
 let loading = false;
 let retryAfter = 0;
+const failedSnapshot = () => retryAfter > 0;
+
+export function retryPrintedStudy() {
+  clearRetry();
+  retryAfter = 0;
+  return load();
+}
 let retryTimer: number | undefined;
 function clearRetry() {
   window.clearTimeout(retryTimer);
@@ -58,10 +65,12 @@ async function load(retry = true) {
       solutions: archive.solutions,
     });
     clearRetry();
+    retryAfter = 0;
     for (const listener of listeners) listener();
   } catch {
     // Keep the existing question bank usable while the separate host is unavailable.
     retryAfter = Date.now() + 10000;
+    for (const listener of listeners) listener();
     if (retry && listeners.size) {
       retryTimer = window.setTimeout(() => {
         retryTimer = undefined;
@@ -80,9 +89,13 @@ if (typeof window !== 'undefined')
     if (listeners.size) void load();
   });
 
-export function usePrintedStudy() {
+export function usePrintedStudy(enabled = true) {
   useEffect(() => {
-    void load();
-  }, []);
+    if (enabled) void load();
+  }, [enabled]);
   return useSyncExternalStore(subscribe, snapshot);
+}
+
+export function usePrintedStudyFailure() {
+  return useSyncExternalStore(subscribe, failedSnapshot);
 }

@@ -16,6 +16,7 @@ import {
 } from '../cbt/finalSelection';
 import type { StudyView } from './studyRoutes';
 import { emptyBookPracticeFilters } from '../cbt/textbookPracticeFilters';
+import { usePrintedStudy } from './session/usePrintedStudy';
 import { BookPracticeFilterControls } from './BookPracticeFilterControls';
 import { StudyChoiceOverlay } from './StudyChoiceOverlay';
 import { questionSubject, subjectLabel } from '../cbt/printedSubject';
@@ -91,6 +92,7 @@ function SubjectRoom({
     writeStudyPreference(settingsKey, next);
   }
   const activeFilters = useBookFilters ? filters : undefined;
+  const verifiedPrint = usePrintedStudy(useBookFilters && Object.values(filters).some(Boolean));
   useEffect(() => {
     let active = true;
     setError(false);
@@ -114,7 +116,7 @@ function SubjectRoom({
         exclude: !useBookFilters && rangeExclude,
         bookFilters: activeFilters,
       }),
-    [items, subject, useBookFilters, rangeExclude, activeFilters]
+    [items, subject, useBookFilters, rangeExclude, activeFilters, verifiedPrint]
   );
   const visibleRanges = useMemo(
     () =>
@@ -144,7 +146,7 @@ function SubjectRoom({
           }),
         };
       }),
-    [ranges, subject, useBookFilters, size, rangeExclude, activeFilters, preferences.papers]
+    [ranges, subject, useBookFilters, size, rangeExclude, activeFilters, preferences.papers, verifiedPrint]
   );
   const maximum = useMemo(() => {
     if (!random || !items) return 0;
@@ -154,7 +156,7 @@ function SubjectRoom({
       subject,
       { expected: true, exclude: !useBookFilters && exclude, bookFilters: activeFilters, count: items.length }
     ).length;
-  }, [items, random, subject, useBookFilters, activeFilters, exclude, skip, revision]);
+  }, [items, random, subject, useBookFilters, activeFilters, exclude, skip, revision, verifiedPrint]);
   const n = Math.min(+count, maximum);
   const openedKey = 'final-range-v1:' + subject;
   async function launch(mode: StudyMode, opts: FinalOptions) {
@@ -482,7 +484,6 @@ function SubjectRoom({
   );
 }
 export function FinalExams(props: Props) {
-  const [materialsOpen, setMaterialsOpen] = useState(false);
   if (props.subject) return <SubjectRoom key={props.subject} {...props} subject={props.subject} />;
   return (
     <section className="finals-hub final-library" aria-label="기말고사">
@@ -500,10 +501,6 @@ export function FinalExams(props: Props) {
           );
         })}
       </div>
-      <details onToggle={(e) => setMaterialsOpen(e.currentTarget.open)}>
-        <summary>내 학교 시험 자료</summary>
-        {materialsOpen && props.children}
-      </details>
     </section>
   );
 }

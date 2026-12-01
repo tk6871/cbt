@@ -1,146 +1,272 @@
-/* 공통 학습 패널의 제목, 내용과 탐색 조작을 배치한다. */
+/* PC의 플로팅 창 배치와 포인터 이동을 처리한다. */
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { ToolName } from './workspaceTypes';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { MonitorUp, Pin, X, Minus } from 'lucide-react';
 
-const titles = { calculator: '공학용 계산기', notes: '풀이 메모', explanation: '고정한 해설' };
-type Rect = { left: number; top: number; width: number; height: number };
-function fit(rect: Rect): Rect {
-  const width = Math.min(Math.max(260, rect.width), window.innerWidth - 16);
-  const height = Math.min(Math.max(160, rect.height), window.innerHeight - 16);
-  return {
-    width,
-    height,
-    left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
-    top: Math.max(8, Math.min(rect.top, window.innerHeight - height - 8)),
-  };
+type Point = { x: number; y: number };
+
+function dimensions() {
+  return { width: document.documentElement.clientWidth, height: innerHeight };
 }
-function initial(name: ToolName): Rect {
-  const idx = Object.keys(titles).indexOf(name);
-  const rect = {
-    left: innerWidth - 420 - idx * 50,
-    top: 90 + idx * 40,
-    width: 390,
-    height: name === 'calculator' ? 560 : 300,
-  };
+
+function storedPlacement(name: string): { left?: number; top?: number; width?: number; height?: number } {
   try {
-    const saved = JSON.parse(localStorage.getItem('cbt-panel/' + name) || 'null');
-    if (saved && Object.keys(rect).every((k) => Number.isFinite(saved[k]))) return fit(saved);
-  } catch {}
-  return fit(rect);
+    return JSON.parse(localStorage.getItem('cbt-panel/' + name) || '{}') || {};
+  } catch {
+    return {};
+  }
 }
+
+function initial(name: string, order: number): Point {
+  const { width } = dimensions();
+  const position = { x: width - 348 - order * 26, y: 124 + order * 44 };
+  const { left, top } = storedPlacement(name);
+  if (Number.isFinite(left) && Number.isFinite(top)) return { x: left!, y: top! };
+  return position;
+}
+
 export function StudyPanel({
   name,
   title,
+  chip,
   close,
+  anchor,
+  pinned,
+  onPin,
+  order,
   children,
+  compact,
 }: {
-  name: ToolName;
-  title?: string;
+  name: string;
+  title: string;
+  chip?: string;
   close: () => void;
+  anchor?: string;
+  pinned?: boolean;
+  onPin?: () => void;
+  order: number;
   children: ReactNode;
+  compact?: ReactNode;
 }) {
-  const [rect, position] = useState(() => initial(name)),
-    [collapsed, collapse] = useState(false),
-    [layer, raise] = useState(0);
+  const reduced = useReducedMotion();
+  const [folded, fold] = useState(false);
+  const [dock, setDock] = useState<'left' | 'right' | 'bottom'>('right');
   const node = useRef<HTMLElement>(null);
-  const drag = useRef<{ x: number; y: number; rect: Rect } | null>(null);
+  const resizable = !anchor && ['calculator', 'notes', 'ai'].includes(name);
+  const positioned = useRef(false);
+  const drag = useRef<{ start: Point; origin: Point } | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const motionEnabled =
+    !reduced &&
+    document.documentElement.dataset.dynamicUi === 'on' &&
+    document.documentElement.dataset.uiMotion === 'full';
+
+  function fit(point: Point): Point {
+    const { width, height } = dimensions();
+    const panelWidth = node.current?.offsetWidth || 330;
+    const panelHeight = node.current?.offsetHeight || 120;
+    return {
+      x: Math.max(8, Math.min(point.x, width - panelWidth - 8)),
+      y: Math.max(8, Math.min(point.y, height - panelHeight - 8)),
+    };
+  }
+
+  function move(point: Point) {
+    const next = fit(point);
+    x.set(next.x);
+    y.set(next.y);
+  }
+
   useLayoutEffect(() => {
-    function resize() {
-      position((r) => fit(r));
+    let frame = 0;
+    function align() {
+      if (drag.current) return;
+      if (dimensions().width <= 820) {
+        setDock('bottom');
+        return;
+      }
+      if (!anchor || positioned.current || (pinned && !document.getElementById(anchor))) {
+        setDock('right');
+        const point = initial(name, order);
+        const panels = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '.study-glass-panel[data-placement]:not([data-placement="bottom"])'
+          )
+        );
+        // Standard positions use adjacent slots while keeping restored drag positions.
+        if (!Number.isFinite(storedPlacement(name).left) && node.current) {
+          const w = node.current.offsetWidth + 12;
+          const remaining = panels.filter((panel) => panel !== node.current);
+          for (let i = 0; i < remaining.length; i++) {
+            if (
+              !remaining.some((other) => {
+                const rect = other.getBoundingClientRect();
+                return (
+                  point.x < rect.right &&
+                  point.x + w > rect.left &&
+                  point.y + 56 > rect.top &&
+                  point.y < rect.bottom
+                );
+              })
+            )
+              break;
+            if (point.x - w >= 8) point.x -= w;
+            else point.y += 56;
+          }
+        }
+        move(point);
+        return;
+      }
+      const card = document.getElementById(anchor);
+      const { width } = dimensions();
+      const target = card?.getBoundingClientRect();
+      const grid = card?.closest('.question-columns,.book-sheet-columns')?.getBoundingClientRect() ?? target;
+      const panelWidth = 320;
+      if (!target || !grid || (grid.left < panelWidth + 18 && width - grid.right < panelWidth + 18)) {
+        setDock('bottom');
+        return;
+      }
+      const fitsLeft = grid.left >= panelWidth + 18;
+      const fitsRight = width - grid.right >= panelWidth + 18;
+      const firstColumn = (target.left + target.right) / 2 < (grid.left + grid.right) / 2;
+      const left = fitsLeft && (firstColumn || !fitsRight);
+      setDock(left ? 'left' : 'right');
+      move({
+        x: left ? grid.left - panelWidth - 12 : grid.right + 12,
+        y: target.top,
+      });
     }
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, []);
-  useEffect(() => {
-    const id = setTimeout(() => {
-      try {
-        localStorage.setItem('cbt-panel/' + name, JSON.stringify(rect));
-      } catch {}
-    }, 200);
-    return () => clearTimeout(id);
-  }, [name, rect]);
-  useEffect(() => {
-    if (!node.current || collapsed) return;
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(align);
+    }
+    align();
+    window.addEventListener('resize', schedule);
+    if (anchor && !pinned) window.addEventListener('scroll', schedule, true);
+    return () => {
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      cancelAnimationFrame(frame);
+    };
+  }, [anchor, name, order, pinned]);
+
+  useLayoutEffect(() => {
+    const panel = node.current;
+    if (!resizable || !panel) return;
+    const saved = storedPlacement(name);
+    if (saved.width) panel.style.width = saved.width + 'px';
+    if (saved.height) panel.style.height = saved.height + 'px';
     const observer = new ResizeObserver(() => {
-      if (!node.current || matchMedia('(max-width:820px)').matches) return;
-      const { offsetWidth: width, offsetHeight: height } = node.current;
-      position((old) =>
-        old.width === width && old.height === height ? old : fit({ ...old, width, height })
-      );
+      const width = Number.parseFloat(panel.style.width);
+      const height = Number.parseFloat(panel.style.height);
+      if (!Number.isFinite(width) || !Number.isFinite(height)) return;
+      try {
+        localStorage.setItem(
+          'cbt-panel/' + name,
+          JSON.stringify({ ...storedPlacement(name), width, height })
+        );
+        move({ x: x.get(), y: y.get() });
+      } catch {
+        // A restricted device can still resize the current pane.
+      }
     });
-    observer.observe(node.current);
+    observer.observe(panel);
     return () => observer.disconnect();
-  }, [collapsed]);
+  }, [name, resizable]);
+
+  function finishDrag() {
+    if (!drag.current) return;
+    drag.current = null;
+    positioned.current = true;
+    if (node.current) delete node.current.dataset.dragging;
+    const rect = node.current?.getBoundingClientRect();
+    if (!rect) return;
+    const { width } = dimensions();
+    if (rect.left < 32) move({ x: 8, y: y.get() });
+    if (width - rect.right < 32) move({ x: width - rect.width - 8, y: y.get() });
+    try {
+      localStorage.setItem(
+        'cbt-panel/' + name,
+        JSON.stringify({ ...storedPlacement(name), left: x.get(), top: y.get() })
+      );
+    } catch {
+      // 저장을 사용할 수 없어도 열린 창은 계속 움직일 수 있다.
+    }
+  }
+
   return (
-    <section
+    <motion.section
       ref={node}
-      className={'study-float' + (collapsed ? ' folded' : '')}
+      className="study-glass-panel"
+      data-placement={dock}
       data-tool={name}
-      aria-label={title || titles[name]}
-      style={{ ...rect, height: collapsed ? 'auto' : rect.height, zIndex: 90 + layer }}
-      onPointerDown={() => raise(Math.floor(performance.now() / 100))}
+      data-resizable={resizable}
+      data-folded={folded}
+      aria-label={title}
+      style={dock === 'bottom' ? undefined : { x, y }}
+      initial={!motionEnabled ? false : { opacity: 0, scale: 0.985 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={!motionEnabled ? undefined : { opacity: 0, scale: 0.985 }}
+      transition={{ duration: 0.16 }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          close();
+        }
+      }}
     >
-      <header>
+      <header
+        onPointerDown={(event) => {
+          if ((anchor && !pinned) || dock === 'bottom' || (event.target as HTMLElement).closest('button'))
+            return;
+          if (node.current) node.current.dataset.dragging = 'true';
+          drag.current = {
+            start: { x: event.clientX, y: event.clientY },
+            origin: { x: x.get(), y: y.get() },
+          };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current) return;
+          const { origin, start } = drag.current;
+          move({
+            x: origin.x + event.clientX - start.x,
+            y: origin.y + event.clientY - start.y,
+          });
+        }}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+      >
+        <strong>{title}</strong>
+        {chip && <small>{chip}</small>}
+        {onPin && (
+          <button
+            type="button"
+            title="해설 고정"
+            aria-label={pinned ? '해설 고정 해제' : '해설 고정'}
+            aria-pressed={pinned}
+            onClick={onPin}
+          >
+            <Pin size={15} />
+          </button>
+        )}
         <button
           type="button"
-          className="panel-grip"
-          aria-label={(title || titles[name]) + ' 위치 이동'}
-          title="끌거나 방향키로 이동"
-          onPointerDown={(e) => {
-            if (matchMedia('(max-width:820px)').matches) return;
-            drag.current = { x: e.clientX, y: e.clientY, rect };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            if (d)
-              position(
-                fit({ ...d.rect, left: d.rect.left + e.clientX - d.x, top: d.rect.top + e.clientY - d.y })
-              );
-          }}
-          onPointerUp={() => {
-            drag.current = null;
-          }}
-          onPointerCancel={() => {
-            drag.current = null;
-          }}
-          onKeyDown={(e) => {
-            const delta: Record<string, number[]> = {
-              ArrowLeft: [-16, 0],
-              ArrowRight: [16, 0],
-              ArrowUp: [0, -16],
-              ArrowDown: [0, 16],
-            };
-            const d = delta[e.key];
-            if (d) {
-              e.preventDefault();
-              position(fit({ ...rect, left: rect.left + d[0], top: rect.top + d[1] }));
-            }
-          }}
+          aria-label={folded ? '펼치기' : '접기'}
+          aria-expanded={!folded}
+          onClick={() => fold(!folded)}
         >
-          {title || titles[name]}
+          {folded ? <MonitorUp size={15} /> : <Minus size={15} />}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            localStorage.removeItem('cbt-panel/' + name);
-            position(initial(name));
-            collapse(false);
-          }}
-        >
-          복원
-        </button>
-        <button type="button" aria-expanded={!collapsed} onClick={() => collapse(!collapsed)}>
-          {collapsed ? '펼치기' : '접기'}
-        </button>
-        <button type="button" onClick={close}>
-          닫기
+        <button type="button" aria-label={title + ' 닫기'} onClick={close}>
+          <X size={15} />
         </button>
       </header>
-      <div className="study-float-body" hidden={collapsed}>
-        {children}
+      <div className="study-glass-body" hidden={folded}>
+        {dock === 'bottom' && compact ? compact : children}
       </div>
-    </section>
+    </motion.section>
   );
 }

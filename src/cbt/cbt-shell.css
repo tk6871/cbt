@@ -951,10 +951,9 @@ img {
   border-radius: 14px;
   background: var(--surface-2);
   display: grid;
-  grid-template-columns: minmax(190px, 1.25fr) minmax(115px, 0.7fr) auto minmax(115px, 0.7fr) minmax(
-      210px,
-      1.4fr
-    );
+  grid-template-columns:
+    minmax(190px, 1.25fr) minmax(115px, 0.7fr) auto minmax(115px, 0.7fr)
+    minmax(210px, 1.4fr);
   align-items: end;
   gap: 10px;
 }
@@ -7164,4 +7163,22 @@ img {
     transform: scaleY(1);
     opacity: 1;
   }
+}
+
+.patch-search {
+  display: grid;
+  gap: 5px;
+  margin-block: 14px;
+  max-width: 380px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.patch-search input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }

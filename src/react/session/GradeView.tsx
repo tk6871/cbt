@@ -152,7 +152,9 @@ export function renderGradeView(m: GradeViewModel) {
                         <strong>{row.score}점</strong>
                         <small
                           className={normalizeClass([
-                            { fail: officialRule?.scoring === 'subject-average' && !row.passed },
+                            {
+                              fail: officialRule?.scoring === 'subject-average' && !row.passed,
+                            },
                           ])}
                         >
                           {officialRule?.scoring === 'total-only' ? '참고' : row.passed ? '통과' : '과락'}
@@ -186,6 +188,11 @@ export function renderGradeView(m: GradeViewModel) {
                     >
                       오답만 다시 풀기
                     </button>
+                    {m.keptCount > 0 && (
+                      <button type="button" onClick={m.reviewKeptQuestions}>
+                        킵 문제 다시 풀기
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

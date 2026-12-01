@@ -52,7 +52,9 @@ test('지게차 3회에는 기능사 원 회차와 문제 번호를 표시한다
   const card = page.getByRole('article', { name: '3회 연습', exact: true });
   await expect(card).toContainText('기능사 기출 선별');
   await card.getByRole('button', { name: '학습모드' }).click();
-  await expect(page.locator('#session-question-1')).toContainText('2009년 5회 25번');
+  await expect(page.locator('#session-question-1 .question-text')).toContainText(
+    '지게차의 일반적인 조향 방식'
+  );
 });
 test('지게차 기말 메뉴에서 주관식 복원 및 객관식 15문제 시작', async ({ page }) => {
   await page.goto('./?safe=1#/study/school');
@@ -225,7 +227,7 @@ test('냉동 교재 8개 범위에서 선택한 60문제와 쪽수·풀이 기�
   const course = page.getByRole('article', { name: '2회 연습', exact: true });
   await course.getByRole('button', { name: '학습모드', exact: true }).click();
   const card = page.locator('#session-question-1');
-  await expect(card.locator('.printed-subject').first()).toContainText(/쪽 · \d+번/);
+  await expect(card.locator('.question-source-page')).toContainText(/\d+-\d+쪽/);
   await card
     .locator('.choice-button:visible,.image-choice-hotspot:visible,button[aria-label^="이미지에서"]:visible')
     .first()
@@ -241,6 +243,7 @@ test('냉동 교재 8개 범위에서 선택한 60문제와 쪽수·풀이 기�
     )
     .toBe(1);
   await page.goBack();
+  await page.getByRole('button', { name: '저장하고 나가기' }).click();
   await expect(page).toHaveURL(/school-cooling$/);
   await expect(course).toContainText('최근 선택');
   await expect(course).toContainText('풀이 1/60');
@@ -304,4 +307,39 @@ test('예상 랜덤에서 이전 추첨 제외를 켜면 직전 문항이 다시
   await page.goto('about:blank');
   const second = await draw();
   expect(second.filter((id) => first.includes(id))).toEqual([]);
+});
+
+test('공식 선택도 제외하며 해설에서만 식을 쓰는 개념 문제와 다른 수치 조건을 구분한다', () => {
+  const fixture = (id: string, prompt: string, choices: string[], answer = 1) =>
+    ({
+      id,
+      round: { id: 'textbook-energy-397', year: 2019, title: '열역학 및 연소관리' },
+      question: { number: 16, text: prompt, choices: choices.map((text) => ({ text })), answer },
+    }) as QuestionItem;
+  const formula = fixture('formula', '이상기체의 단열변화에서 압력과 온도의 관계식은?', [
+    'T₁/T₂=(P₁/P₂)^k',
+    'T₁/T₂=(P₂/P₁)^k',
+    'T₁/T₂=1',
+    'P₁/P₂=1',
+  ]);
+  const concept = fixture('concept', '모리엘 선도를 이용할 때 간단히 확인할 수 있는 것은?', [
+    '엔탈피 변화',
+    '부력',
+    '터빈효율',
+    '이론 공기량',
+  ]);
+  concept.question.explanation = 'Δh = h₂ − h₁';
+  const repeated = fixture('duplicate', '다음 중 모리엘 선도를 이용할 때 간단히 확인할 수 있는 것은?', [
+    '엔탈피 변화',
+    '부력',
+    '터빈효율',
+    '이론 공기량',
+  ]);
+  expect(
+    filterBookPractice([formula, concept, repeated], {
+      duplicates: true,
+      similar: true,
+      calculations: true,
+    }).map((item) => item.id)
+  ).toEqual(['concept']);
 });

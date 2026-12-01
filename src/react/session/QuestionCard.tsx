@@ -1,8 +1,10 @@
 /* 현재 문제의 전사, 이미지, 답안과 해설 표시 상태를 구성한다. */
 
-import { usePrintedStudy } from './usePrintedStudy';
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PinSolutionContext } from '../workspaceTypes';
+import { usePrintedStudy, usePrintedStudyFailure } from './usePrintedStudy';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useStudyWorkspace } from '../StudyWorkspace';
+import { readStudyPreference } from '../../cbt/studyInputPreferences';
+import { questionExplanation } from './QuestionExplanation';
 import { equipmentLessons } from '../modelPreference';
 import { problemImage as choiceImage, problemImageHtml as choiceHtml } from '../../cbt/problemImages';
 import { hotspotStyle, unifiedAnswerHotspots } from '../../cbt/answerHotspotGeometry';
@@ -26,7 +28,6 @@ import type { QuestionItem, StudyMode } from '../../cbt/types';
 import { escapeTranscription } from '../../cbt/imageTranscription';
 import { useSourceTranscription } from './useSourceTranscription';
 import { renderQuestionCardView } from './QuestionCardView';
-import { captureExplanationClose, restoreExplanationClose } from './explanationScrollAnchor';
 
 export interface QuestionCardFields {
   item: QuestionItem;
@@ -66,22 +67,18 @@ export interface QuestionCardProps extends QuestionCardFields {
 }
 
 const circles = ['①', '②', '③', '④'];
-const issueTypeOptions: Array<{ value: QuestionIssueType; label: string }> = [
-  { value: 'missing-image', label: '그림 없음' },
-  { value: 'wrong-image', label: '그림 오류·잘림' },
-  { value: 'answer-hotspot', label: '답안 클릭 영역' },
-  { value: 'answer', label: '정답 오류' },
-  { value: 'explanation', label: '해설 오류·부족' },
-  { value: 'text-ocr', label: '글자·수식 오류' },
-  { value: 'layout', label: '화면 배치 문제' },
-  { value: 'other', label: '기타' },
-];
 function readableText(value = ''): string {
   return String(value)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;|&#160;/gi, ' ')
     .replace(/&(gt|lt|amp|quot|apos|#39|#\d+|#x[\da-f]+);/gi, (entity, code: string) => {
-      const named: Record<string, string> = { gt: '>', lt: '<', amp: '&', quot: '"', apos: "'" };
+      const named: Record<string, string> = {
+        gt: '>',
+        lt: '<',
+        amp: '&',
+        quot: '"',
+        apos: "'",
+      };
       if (named[code.toLowerCase()]) return named[code.toLowerCase()];
       const n = code.toLowerCase().startsWith('#x') ? parseInt(code.slice(2), 16) : Number(code.slice(1));
       return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : entity;
@@ -119,24 +116,38 @@ export default function QuestionCard(props: QuestionCardProps) {
 }
 
 function QuestionCardBody(props: QuestionCardProps) {
-  return renderQuestionCardView(useQuestionCard(props));
+  const card = useQuestionCard(props);
+  const workspace = useStudyWorkspace();
+  const previousAnswer = useRef(props.selected);
+  useEffect(() => {
+    const changed = previousAnswer.current !== props.selected;
+    previousAnswer.current = props.selected;
+    if (
+      changed &&
+      props.mode === 'learn' &&
+      card.correctSelected &&
+      readStudyPreference('automatic-explanation', true)
+    ) {
+      workspace?.show(questionExplanation(card));
+    }
+  }, [props.selected, props.mode, card.correctSelected]);
+  return renderQuestionCardView(card, workspace);
 }
 
 // 풀이 카드와 교재 카드가 같은 원문 표시 우선순위 및 채점 상태를 사용한다.
 function useQuestionCard(props: QuestionCardProps) {
   const study = usePrintedStudy();
+  const printedStudyFailed = usePrintedStudyFailure();
   const print = printedQuestion(props.item);
   const {
     entry: sourceTranscription,
     pending: transcriptionPending,
     mode: displayMode,
   } = useSourceTranscription(print ? undefined : props.item.question.sourceImage);
-  const pinSolution = useContext(PinSolutionContext);
+  const generatedAnchor = useId();
+  const anchorId = props.id || generatedAnchor;
   const sourceImageRef = useRef<HTMLImageElement>(null);
   const choiceLayoutProbeRef = useRef<HTMLDivElement>(null);
-  const explanationAutoCloseTimer = useRef<number | undefined>(undefined);
-  const explanationSlotRef = useRef<HTMLDivElement>(null);
-  const explanationCloseSnapshot = useRef<ReturnType<typeof captureExplanationClose>>(null);
   const speech = useRef<SpeechSynthesisUtterance | null>(null);
   const [sourceImageOverride, setSourceImageOverride] = useState(false);
   const [forceVerticalTextChoices, setForceVerticalTextChoices] = useState(false);
@@ -152,16 +163,7 @@ function useQuestionCard(props: QuestionCardProps) {
     setRulerAt(50);
   }, [props.item.id, props.readingSize, props.mode]);
   const [imageZoomOpen, setImageZoomOpen] = useState(false);
-  const [explanationOpen, setExplanationOpen] = useState(false);
-  const [explanationDismissed, setExplanationDismissed] = useState(false);
-  const [beginnerCalculationOpen, setBeginnerCalculationOpen] = useState(false);
-  const [explanationAutoCloseSeconds, setExplanationAutoCloseSeconds] = useState(0);
   const [speechSpeaking, setSpeechSpeaking] = useState(false);
-  const [issueReportOpen, setIssueReportOpen] = useState(false);
-  const [issueReportTypes, setIssueReportTypes] = useState<QuestionIssueType[]>([]);
-  const [issueReportDetails, setIssueReportDetails] = useState('');
-  const [issueReportSending, setIssueReportSending] = useState(false);
-  const [issueReportError, setIssueReportError] = useState('');
   const [issueReportSubmitted, setIssueReportSubmitted] = useState(false);
   const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const transcribedQuestion = !sourceImageOverride ? sourceTranscription?.question : undefined;
@@ -337,7 +339,6 @@ function useQuestionCard(props: QuestionCardProps) {
   }, [props.item, primaryImage, displayedChoices]);
   const twoColumnTextChoices = compactTextChoices && !forceVerticalTextChoices;
   const compactSolveLayout = props.solveLayout === 'comcbt';
-  const inlineCompactExplanation = props.solveLayout === 'comcbt';
   const combatDenseChoices = (() => {
     if (
       props.solveLayout !== 'combat' ||
@@ -429,19 +430,7 @@ function useQuestionCard(props: QuestionCardProps) {
   });
 
   const modelLesson = equipmentLessons.get(props.item.sourceQuestionId ?? props.item.id);
-  function toggleIssueType(type: QuestionIssueType) {
-    setIssueReportTypes((current) =>
-      current.includes(type) ? current.filter((value) => value !== type) : [...current, type]
-    );
-    setIssueReportError('');
-  }
-  async function sendIssueReport(): Promise<void> {
-    setIssueReportError('');
-    if (!issueReportTypes.length || issueReportDetails.trim().length < 3) {
-      setIssueReportError('문제 유형을 고르고 무엇이 이상한지 3자 이상 적어 주세요.');
-      return;
-    }
-    setIssueReportSending(true);
+  async function sendIssueReport(issueReportTypes: QuestionIssueType[], issueReportDetails: string) {
     const question = props.item.question;
     const error = await submitQuestionIssue({
       space: window.CBT_APP_SPACE === 'jewelry' ? 'jewelry' : 'industrial',
@@ -465,93 +454,9 @@ function useQuestionCard(props: QuestionCardProps) {
       app_version: window.CBT_CHANGELOG?.currentVersion,
       device_info: `${navigator.platform || 'unknown'} · ${navigator.userAgent.slice(0, 300)}`,
     });
-    setIssueReportSending(false);
-    if (error) {
-      setIssueReportError(error);
-      return;
-    }
-    setIssueReportSubmitted(true);
-    setIssueReportOpen(false);
+    if (!error) setIssueReportSubmitted(true);
+    return error;
   }
-
-  function keepExplanation() {
-    stopExplanationAutoClose();
-    pinSolution?.({
-      id: props.item.id,
-      number: props.item.question.number,
-      round: props.item.round.title,
-      text: [
-        printedSolution !== undefined ? readableText(printedSolution) : primaryExplanationText,
-        supplement && readableText(supplement.html),
-        ...additionalExplanationSections.map((entry) => entry.text),
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-      images: (printedSolution !== undefined && print?.solutionImage
-        ? [print.solutionImage]
-        : props.item.question.explanationImages || []
-      )
-        .map(choiceImage)
-        .filter((src): src is string => Boolean(src)),
-    });
-    closeInlineExplanation();
-    closeCompactExplanation();
-  }
-  function closeInlineExplanation(): void {
-    stopExplanationAutoClose();
-    setExplanationDismissed(true);
-  }
-
-  function closeCompactExplanation(): void {
-    stopExplanationAutoClose();
-    setExplanationOpen(false);
-  }
-
-  function reopenExplanation(): void {
-    stopExplanationAutoClose();
-    setExplanationDismissed(false);
-    setExplanationOpen(true);
-  }
-
-  function stopExplanationAutoClose() {
-    window.clearInterval(explanationAutoCloseTimer.current);
-    explanationAutoCloseTimer.current = undefined;
-    setExplanationAutoCloseSeconds(0);
-  }
-
-  useLayoutEffect(() => {
-    const snapshot = explanationCloseSnapshot.current;
-    explanationCloseSnapshot.current = null;
-    const slot = explanationSlotRef.current;
-    if (explanationDismissed && slot && snapshot) return restoreExplanationClose(slot, snapshot);
-  }, [explanationDismissed]);
-
-  const previousSelection = useRef({ selected: props.selected, layout: props.solveLayout, mode: props.mode });
-  useEffect(() => {
-    const old = previousSelection.current;
-    previousSelection.current = { selected: props.selected, layout: props.solveLayout, mode: props.mode };
-    if (old.selected === props.selected && old.layout === props.solveLayout && old.mode === props.mode)
-      return;
-    setBeginnerCalculationOpen(false);
-    setExplanationDismissed(false);
-    setExplanationOpen(false);
-    if (props.mode !== 'learn' || !correctSelected) {
-      setExplanationAutoCloseSeconds(0);
-      return;
-    }
-    let seconds = 20;
-    setExplanationAutoCloseSeconds(seconds);
-    explanationAutoCloseTimer.current = window.setInterval(() => {
-      seconds -= 1;
-      setExplanationAutoCloseSeconds(seconds);
-      if (seconds === 0) {
-        stopExplanationAutoClose();
-        explanationCloseSnapshot.current = captureExplanationClose(explanationSlotRef.current);
-        setExplanationDismissed(true);
-      }
-    }, 1000);
-    return () => window.clearInterval(explanationAutoCloseTimer.current);
-  }, [props.selected, props.solveLayout, props.mode, correctSelected]);
 
   function toggleQuestionSpeech(): void {
     if (!canReadQuestion) return;
@@ -697,6 +602,7 @@ function useQuestionCard(props: QuestionCardProps) {
   }, [verifiedHotspots]);
 
   return {
+    anchorId,
     ...props,
     veil,
     setVeil,
@@ -706,14 +612,11 @@ function useQuestionCard(props: QuestionCardProps) {
     setRulerAt,
     additionalExplanationSections,
     beginnerCalculationAvailable,
-    beginnerCalculationOpen,
     calculateAnswerHighlights,
     calculationGuide,
     calculationNumberOrigins,
     canReadQuestion,
     circles,
-    closeCompactExplanation,
-    closeInlineExplanation,
     combatDenseChoices,
     combatUltraShortChoices,
     compactSolveLayout,
@@ -723,39 +626,26 @@ function useQuestionCard(props: QuestionCardProps) {
     displayedChoices,
     displayedQuestionMarkup,
     readableText,
-    explanationAutoCloseSeconds,
-    explanationSlotRef,
-    explanationDismissed,
-    explanationOpen,
     fieldReportQuestion,
     hansolQuestion,
     hasReadableChoices,
     imageOptions,
     imageZoomOpen,
-    inlineCompactExplanation,
-    issueReportDetails,
-    issueReportError,
-    issueReportOpen,
-    issueReportSending,
     issueReportSubmitted,
-    issueReportTypes,
-    issueTypeOptions,
-    keepExplanation,
     modelLesson,
-    pinSolution,
     primaryExplanationText,
     supplement,
     showAssetReadings,
     hasPartReading,
     displayMode,
     printedSolution,
+    printedStudyFailed,
     print,
     printAvailable,
     printText,
     sourcePhoto,
     primaryImage,
     reactChoices,
-    reopenExplanation,
     restoredImageClass,
     restoredQuestion,
     selectedAnswerState,
@@ -766,8 +656,6 @@ function useQuestionCard(props: QuestionCardProps) {
     sourceImageOverride,
     sourceTranscription,
     speechSpeaking,
-    stopExplanationAutoClose,
-    toggleIssueType,
     toggleQuestionSpeech,
     transcribedQuestion,
     transcriptionPending,
@@ -776,11 +664,8 @@ function useQuestionCard(props: QuestionCardProps) {
     verifiedHotspots,
     sourceImageRef,
     choiceLayoutProbeRef,
-    setIssueReportOpen,
-    setIssueReportDetails,
     setSourceImageOverride,
     setImageZoomOpen,
-    setBeginnerCalculationOpen,
   };
 }
 export type QuestionCardViewModel = ReturnType<typeof useQuestionCard>;

@@ -18,7 +18,12 @@ export type AnswerHotspot = AnswerHotspotSegment & {
   segments?: AnswerHotspotSegment[];
 };
 
-export type LearningSolution = { label: string; html: string; source?: string; url?: string };
+export type LearningSolution = {
+  label: string;
+  html: string;
+  source?: string;
+  url?: string;
+};
 
 export type Question = {
   number: number;
@@ -185,11 +190,12 @@ export type LegacyStore = {
 };
 
 export type PatchSource = {
+  archive?: boolean;
   base?: string;
   commit: string;
   files: Array<{
     path: string;
-    description: string;
+    description?: string;
     before?: string;
     after?: string;
   }>;

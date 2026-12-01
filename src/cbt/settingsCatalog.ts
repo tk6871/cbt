@@ -7,6 +7,8 @@ export interface SettingsValues {
   mobileModel: boolean;
   theme: 'system' | 'light' | 'dark';
   fontScale: number;
+  highDefinitionReading: boolean;
+  automaticExplanation: boolean;
   fontFamily: 'clear-sans' | 'regular' | 'bold' | 'd2coding' | 'd2coding-bold';
   visualStyle: 'default' | 'simpsons' | 'sunjae';
   display: 'auto' | 'mobile' | 'desktop';
@@ -54,7 +56,10 @@ export interface SettingGroup {
   industrialOnly?: boolean;
   options: Array<{ value: string | number | boolean; label: string }>;
 }
-export const settingsCategories: Array<{ id: SettingsCategory; label: string }> = [
+export const settingsCategories: Array<{
+  id: SettingsCategory;
+  label: string;
+}> = [
   { id: 'appearance', label: '테마·글씨' },
   { id: 'device', label: '기기·모션' },
   { id: 'solving', label: '풀이·답안' },
@@ -65,6 +70,8 @@ export const settingsCategories: Array<{ id: SettingsCategory; label: string }> 
 export const settingsHelp: Record<keyof SettingsValues, string> = {
   glass: '학습과 관리자 화면에 함께 적용합니다.',
   mobileModel: '설정을 켜도 해설에서 직접 열 때까지 3D 모형을 내려받지 않습니다.',
+  highDefinitionReading: '이 기기에서 문제와 해설의 글씨, 줄 간격과 작은 안내의 대비를 높입니다.',
+  automaticExplanation: '답을 맞히면 해설을 미리 보여줍니다.',
   theme:
     '기기 설정은 운영체제의 밝기 모드를 따라갑니다. 사진 속 문제의 밝기는 해설·이미지의 문제 이미지 다크 표시에서 따로 바꿀 수 있습니다.',
   fontScale:
@@ -95,6 +102,29 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '베타 학습 도구를 유지하면서 내 판단·메모 입력란만 숨길 수 있습니다. 킵·즐겨찾기·답안 선택과는 별개입니다.',
 };
 export const settingGroups: SettingGroup[] = [
+  {
+    key: 'highDefinitionReading',
+    title: '고해상도 가독성',
+    category: 'appearance',
+    quick: true,
+    description: '글씨와 줄 간격을 조금 키웁니다.',
+    options: [
+      { value: false, label: '끔' },
+      { value: true, label: '켬' },
+    ],
+  },
+  {
+    key: 'automaticExplanation',
+    title: '해설 미리보기',
+    category: 'explanation',
+    quick: true,
+    description: '답을 맞힌 뒤 해설을 여는 방법입니다.',
+    options: [
+      { value: true, label: '자동으로 보기' },
+      { value: false, label: '눌러서 보기' },
+    ],
+  },
+
   {
     key: 'glass',
     title: '리퀴드 글라스',
@@ -268,14 +298,22 @@ export const settingGroups: SettingGroup[] = [
 ];
 
 const additionalSettings = [
-  { key: 'studio', category: 'device', title: 'UI 테마 실험실 강조색 밀도 모션 고급 플러그인' },
+  {
+    key: 'studio',
+    category: 'device',
+    title: 'UI 테마 실험실 강조색 밀도 모션 고급 플러그인',
+  },
   { key: 'omr', category: 'solving', title: 'OMR 답안지 열기 닫기' },
   {
     key: 'data',
     category: 'data',
     title: '계정 로그인 회원가입 비밀번호 기기 간 학습 기록 동기화 서버 저장 사본 복구',
   },
-  { key: 'backup', category: 'data', title: '학습 기록 백업 내보내기 불러오기 전체 초기화' },
+  {
+    key: 'backup',
+    category: 'data',
+    title: '학습 기록 백업 내보내기 불러오기 전체 초기화',
+  },
   { key: 'recovery', category: 'data', title: 'PWA 업데이트 복구 캐시' },
 ] as const;
 

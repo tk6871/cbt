@@ -78,23 +78,22 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
   await visibleButtonStyles(page.locator('.pager > button:visible'), defaultFont, height);
   await expect(page.locator('.session-status-strip small').first()).toHaveCSS('font-size', '11px');
 
+  await expect(page.locator('.question-columns .question-card')).toHaveCount(6);
+  const second = page.locator('#session-question-2');
+  const previous = await second.boundingBox();
   await first.locator('.choice-button').nth(2).click();
-  await expect(first.locator('.explanation-box')).toBeVisible();
-  await visibleButtonStyles(first.locator('.explanation-title button:visible'), defaultFont, height);
-  const reading = await first
-    .locator('.question-text, .choice-grid:not(.choice-layout-probe) .choice-copy, .explanation-copy')
-    .evaluateAll((nodes) =>
-      nodes
-        .filter((node) => node.getClientRects().length)
-        .map((node) => {
-          const style = getComputedStyle(node);
-          return [style.fontSize, style.lineHeight, style.fontFamily];
-        })
-    );
-  expect(reading).toHaveLength(6);
-  expect(new Set(reading.map((value) => JSON.stringify(value))).size).toBe(1);
-  expect(reading[0]?.slice(0, 2)).toEqual(['16px', '27.2px']);
-  await first.getByRole('button', { name: '해설 닫기', exact: true }).click();
+  const panel = page.locator('.study-glass-panel[data-tool=explanation]');
+  await expect(panel).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await expect(panel).not.toHaveAttribute('data-placement', 'bottom');
+  } else {
+    await expect(panel).toHaveAttribute('data-placement', 'bottom');
+    await expect(panel.locator('.study-glass-preview')).toBeVisible();
+    await panel.getByRole('button', { name: '펼치기', exact: true }).click();
+  }
+  await expect(panel.locator('.explanation-box')).toBeVisible();
+  expect(Math.abs((await second.boundingBox())!.y - previous!.y)).toBeLessThanOrEqual(1);
+  await panel.getByRole('button', { name: '해설 닫기', exact: true }).click();
   await expect(first.locator('.compact-explanation-trigger strong')).toHaveCSS('font-size', '13px');
   await expectNoOverflow(page);
 
@@ -156,4 +155,43 @@ test('교재 풀이의 저장·AI 질문·신고도 같은 글꼴과 버튼 크�
   const buttons = card.locator('.book-question-tools > button:visible');
   await expect(buttons).toHaveCount(3);
   await visibleButtonStyles(buttons, defaultFont, buttonHeight(info.project.name), true);
+});
+
+test('10문제·4문제 배치와 풀이 저장을 마우스 전후 이동 및 새로고침 뒤에 복원한다', async ({ page }, info) => {
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('./?safe=1#/study/school-sports');
+  const full = page.locator('.final-tool').filter({ hasText: '전체 문제' });
+  const cards = page.locator('.question-columns .question-card');
+  await full.locator('summary').click();
+  await full.getByRole('button', { name: '학습모드', exact: true }).click();
+  await expect(cards).toHaveCount(6);
+  const count = page.getByLabel('문제 표시');
+  await count.selectOption('10');
+  await expect(cards).toHaveCount(10);
+  await count.selectOption('4');
+  await expect(cards).toHaveCount(4);
+  const range = page.getByRole('button', { name: /1–4번/ });
+  await range.click();
+  const numbers = page.locator('.study-glass-panel[data-tool=questions]');
+  await numbers.getByRole('button', { name: '9번 미응답', exact: true }).click();
+  await expect(page.getByRole('button', { name: /9–12번/ })).toBeVisible();
+  const card = page.locator('#session-question-9');
+  await card.locator('.choice-button').first().click();
+  await expect(card.locator('.choice-button').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  const exit = page.getByRole('dialog', { name: '풀이를 나갈까요?' });
+  await expect(exit.getByRole('button', { name: '계속 풀기' })).toBeFocused();
+  await exit.press('Escape');
+  await expect(card).toBeVisible();
+  await page.goBack();
+  await exit.getByRole('button', { name: '저장하고 나가기' }).click();
+  await expect(full).toBeVisible();
+  await page.goForward();
+  await expect(card.locator('.choice-button').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(count).toHaveValue('4');
+  await page.reload();
+  await expect(count).toHaveValue('4');
+  await expect(card.locator('.choice-button').first()).toHaveAttribute('aria-pressed', 'true');
+  const stored = await page.evaluate(() => localStorage.getItem('cbt:study-page-size'));
+  expect(stored).toBe('4');
 });

@@ -144,18 +144,21 @@ function PatchCodeChanges({ source }: { source: PatchSource }) {
           GitHub에서 전체 변경 보기 ↗
         </a>
       </p>
+      {source.archive && <p>이 버전이 처음 기록된 커밋에서 확인한 파일과 코드입니다.</p>}
       {source.files.map((file) => (
         <article key={file.path} className="patch-code-file">
           <h3>
             <a
-              href={`${repository}/blob/${source.commit}/${file.path}`}
+              href={
+                source.archive ? `${repository}/${diff}` : `${repository}/blob/${source.commit}/${file.path}`
+              }
               target="_blank"
               rel="noopener noreferrer"
             >
               <code>{file.path}</code>
             </a>
           </h3>
-          <p>{file.description}</p>
+          {file.description && <p>{file.description}</p>}
           {(file.before || file.after) && (
             <div className="patch-code-comparison">
               {file.before && (
