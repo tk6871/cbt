@@ -2,5 +2,6 @@
   "sourceCommit": "d4e7492d251a6ba5604cf0308ca75febac637cf0",
   "root": "https://bjwimcjatdcxjcuxikui.supabase.co/storage/v1/object/public/study-assets/bank-media/d4e7492d251a/",
   "fileCount": 18749,
-  "bytes": 621692152
+  "bytes": 621692152,
+  "manifestSha256": "2b4f21e6187ae560caa506085b692781daa3b55773bbc430393c114d5afb3e1b"
 }

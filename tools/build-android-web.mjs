@@ -71,10 +71,12 @@ if (bundled) {
   const imageReplacements = JSON.parse(
     await readFile(resolve(root, 'data/problem-images-webp90.json'), 'utf8')
   ).mappings;
-  await mkdir(resolve(output, 'assets/problem-webp90'), { recursive: true });
-  for (const [original, replacement] of Object.entries(imageReplacements))
-    if (original.startsWith('assets/hvac/formula-samples/'))
-      await cp(resolve(root, replacement), resolve(output, replacement));
+  const formulaImages = new Set(
+    Object.entries(imageReplacements)
+      .filter(([original]) => original.startsWith('assets/hvac/formula-samples/'))
+      .map(([, replacement]) => replacement)
+  );
+  await bundleBankMedia(root, output, formulaImages);
 
   async function pointAssetsToPublishedSite(file) {
     const target = resolve(output, file);
@@ -147,5 +149,5 @@ await Promise.all(
 
 console.log(`Android web bundle prepared: ${output}`);
 console.log(
-  bundled ? 'Question images and 3D models are bundled.' : `Large images load from: ${remoteAssetRoot}`
+  bundled ? 'Question images and 3D models are bundled.' : 'Question images load from the verified study media host.'
 );

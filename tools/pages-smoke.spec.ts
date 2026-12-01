@@ -36,8 +36,15 @@ async function openFinal(page: Page, course: 'cooling' | 'energy', bookId: strin
     .toBeGreaterThanOrEqual(0);
   const index = (await itemIndex()) + 1;
   const jump = page.getByRole('spinbutton', { name: '이동할 문제 번호' });
-  await jump.fill(String(index));
-  await jump.press('Enter');
+  if (await jump.isVisible()) {
+    await jump.fill(String(index));
+    await jump.press('Enter');
+  } else {
+    await page.locator('.study-session-controls').getByRole('button', { name: /번 \/ 총 .*문제/ }).click();
+    await page.getByRole('region', { name: '문제 번호', exact: true })
+      .getByRole('button', { name: `${index}번 미응답`, exact: true })
+      .click();
+  }
   return page.locator(`#session-question-${index}`);
 }
 

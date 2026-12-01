@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "b2d08a6cd10754cfe3e9d8512a9c43a856052d76",
+  "files": {
+    "data/hansol-book-direct.json": "a0f3ba9edcc063036aabdcfe66aaa860e01915152bcf9b37ef818695e46f21cf",
+    "data/hansol-book-ink-hidden.json": "ea95bbed373c172c9958a4eecfdb1c22923422bef39e3dddabffd93d5c696fd7",
+    "data/textbook-pages.json": "56ae67c33a9f960cd342276c6ac88c32ac62208a47251aa1e84c33f692cf7a5d",
+    "data/hansol-book-native-audit.json": "b1d16e926f5c17a31b20677cf69f12d39b503d1d2739d39ac91611c1dc2d8068",
+    "data/hvac.js": "5239032a0a6ff6adbefa237ebaa79f91a524f784d8db8dea8e26497f7608b695",
+    "data/hvac-hansol.js": "531998e27d56a12aa4c649fe470fb9ab97e1acfc7cdc825ec45ef6879f4acc29",
+    "data/energy.js": "3f0331ce8b779715ea96c8c5a0b6e723b345b45c539265a1eb6317f037dd3577",
+    "data/energy-midterm.js": "5c0c1953885b07f06150ffab77b8f4dc61b87c39f2ce0d5e7c5e65beb8e3f4bd",
+    "data/energy-restored.js": "a93464ac31cbd2f1ea9ac529f12b365cb195e4b6c758fb6b167bf90d214acdd0",
+    "data/energy-textbook.js": "c9da9a0f1d3c9bd2408befe247ef58f56a59798f006e6a2baa3df74987315ba9",
+    "data/hvac-hansol-book.js": "2ec2864dc03a02c8087cfdbfa2d9027b63b26acb906cba9cf41817d3d52c6d4d"
+  }
+}

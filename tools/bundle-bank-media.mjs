@@ -11,7 +11,9 @@ export async function readBankMediaManifest(root) {
   const config = JSON.parse(await readFile(resolve(root, 'data/bank-media.json'), 'utf8'));
   const response = await fetch(new URL('manifest.json', config.root));
   assert(response.ok, `문항 이미지 목록을 불러오지 못했습니다. HTTP ${response.status}`);
-  const manifest = await response.json();
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(sha256(bytes), config.manifestSha256, '문항 이미지 검증 목록의 해시가 다릅니다.');
+  const manifest = JSON.parse(bytes.toString('utf8'));
   assert.equal(manifest.sourceCommit, config.sourceCommit);
   assert.equal(manifest.files.length, config.fileCount);
   assert.equal(new Set(manifest.files.map(([path]) => path)).size, config.fileCount);
@@ -20,8 +22,12 @@ export async function readBankMediaManifest(root) {
   return { config, manifest };
 }
 
-export async function bundleBankMedia(root, output) {
+export async function bundleBankMedia(root, output, selectedPaths) {
   const { config, manifest } = await readBankMediaManifest(root);
+  const files = selectedPaths
+    ? manifest.files.filter(([path]) => selectedPaths.has(path))
+    : manifest.files;
+  if (selectedPaths) assert.equal(files.length, selectedPaths.size);
   async function copy([path, size, digest]) {
     assert(/^assets\/(?:problem-webp90|hvac-hansol-book)\/.+\.webp$/.test(path) && !path.split('/').includes('..'));
     const file = resolve(output, path);
@@ -39,7 +45,7 @@ export async function bundleBankMedia(root, output) {
     await writeFile(file, bytes);
   }
 
-  for (let index = 0; index < manifest.files.length; index += 20) {
-    await Promise.all(manifest.files.slice(index, index + 20).map(copy));
+  for (let index = 0; index < files.length; index += 20) {
+    await Promise.all(files.slice(index, index + 20).map(copy));
   }
 }

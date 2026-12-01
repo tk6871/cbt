@@ -36,6 +36,7 @@ import { renderExamSessionView } from '../react/session/ExamSessionView';
 import { renderGradeView } from '../react/session/GradeView';
 
 import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { PluginListenerHandle } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import '../react/hybrid.css';
@@ -6815,7 +6816,7 @@ ${savedExplanation}
   }
 
   function syncNativeStatusBar(): void {
-    if (document.documentElement.dataset.nativeApp !== 'true') return;
+    if (!Capacitor.isPluginAvailable('StatusBar')) return;
     void StatusBar.setStyle({
       style: darkActive.value ? Style.Light : Style.Dark,
     });
