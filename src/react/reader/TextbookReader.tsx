@@ -30,8 +30,8 @@ import {
 import { pageNavigationStep } from '../../cbt/pageNavigationKey';
 import { questionSubject, subjectLabel } from '../../cbt/printedSubject';
 import { energyPool } from '../../cbt/energyFinal';
-import { emptyBookPracticeFilters, filterBookPractice } from '../../cbt/textbookPracticeFilters';
-import { usePrintedStudy } from '../session/usePrintedStudy';
+import { emptyBookPracticeFilters, filterBookPractice, type BookPracticeFilters } from '../../cbt/textbookPracticeFilters';
+import { usePrintedStudyForFilters } from '../session/usePrintedStudy';
 import { BookPracticeFilterControls } from '../BookPracticeFilterControls';
 import { StudyChoiceOverlay } from '../StudyChoiceOverlay';
 import { bindMacHorizontalSwipe, blockedStudyKey } from '../../cbt/studyGestures';
@@ -53,7 +53,7 @@ interface Props {
   onSettings(): void;
   onRetry(): void;
   onBook(book: TextbookKey): void;
-  onRound(id: string): Promise<void>;
+  onRound(id: string, number?: number, filters?: BookPracticeFilters): Promise<void>;
   onChoose(item: QuestionItem, choice: number): void;
   onBookmark(item: QuestionItem): void;
   onAi(item: QuestionItem): void;
@@ -70,7 +70,9 @@ export default function TextbookReader(p: Props) {
   const { book, items } = p;
   const [paper, setPaper] = useState('');
   const [filters, setFilters] = useState(emptyBookPracticeFilters);
-  const verifiedPrint = usePrintedStudy(Object.values(filters).some(Boolean));
+  const { data: verifiedPrint, waiting: filterWaiting } = usePrintedStudyForFilters(
+    Object.values(filters).some(Boolean)
+  );
   const energyPapers = useMemo(() => {
     const groups = new Map<string, QuestionItem[]>();
     if (book === 'energy')
@@ -208,6 +210,7 @@ export default function TextbookReader(p: Props) {
       : undefined;
   const [starting, setStarting] = useState(false);
   async function startSession(start: () => Promise<void>) {
+    if (filterWaiting || starting) return;
     setStarting(true);
     try {
       await start();
@@ -350,6 +353,7 @@ export default function TextbookReader(p: Props) {
                 <details className="final-tool">
                   <summary>범위 풀이 설정</summary>
                   <BookPracticeFilterControls value={filters} onChange={setFilters} />
+                  {filterWaiting && <small role="status">전사 확인 중…</small>}
                 </details>
               )}
               {book === 'energy' && !p.loading && paperPools.length > 0 && (
@@ -372,7 +376,7 @@ export default function TextbookReader(p: Props) {
                     {(['learn', 'exam'] as const).map((mode) => (
                       <button
                         key={mode}
-                        disabled={!selectedPaper?.[1].length}
+                        disabled={filterWaiting || !selectedPaper?.[1].length}
                         onClick={() => {
                           if (selectedPaper)
                             void startSession(() =>
@@ -431,14 +435,18 @@ export default function TextbookReader(p: Props) {
           start={start}
           end={end}
           title={selection.contentsLabel}
-          loading={p.loading}
+          loading={p.loading || filterWaiting}
           error={p.error}
           invalid={invalid}
           matched={playable.length}
           excluded={matched.length - playable.length}
           fullRound={
             round?.roundBankId
-              ? { title: round.title, open: () => void startSession(() => p.onRound(round.roundBankId!)) }
+              ? {
+                  title: round.title,
+                  open: () => void startSession(() => p.onRound(round.roundBankId!, undefined, filters)),
+                  filtered: Object.values(filters).some(Boolean),
+                }
               : undefined
           }
           directCount={locations.filter((e) => e.directSourceId).length}

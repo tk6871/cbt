@@ -16,7 +16,7 @@ import {
 } from '../cbt/finalSelection';
 import type { StudyView } from './studyRoutes';
 import { emptyBookPracticeFilters } from '../cbt/textbookPracticeFilters';
-import { usePrintedStudy } from './session/usePrintedStudy';
+import { retryPrintedStudy, usePrintedStudyForFilters } from './session/usePrintedStudy';
 import { BookPracticeFilterControls } from './BookPracticeFilterControls';
 import { StudyChoiceOverlay } from './StudyChoiceOverlay';
 import { questionSubject, subjectLabel } from '../cbt/printedSubject';
@@ -92,7 +92,12 @@ function SubjectRoom({
     writeStudyPreference(settingsKey, next);
   }
   const activeFilters = useBookFilters ? filters : undefined;
-  const verifiedPrint = usePrintedStudy(useBookFilters && Object.values(filters).some(Boolean));
+  const filtered = useBookFilters && Object.values(filters).some(Boolean);
+  const {
+    data: verifiedPrint,
+    waiting: filterWaiting,
+    failed: filterFailed,
+  } = usePrintedStudyForFilters(filtered);
   useEffect(() => {
     let active = true;
     setError(false);
@@ -160,7 +165,7 @@ function SubjectRoom({
   const n = Math.min(+count, maximum);
   const openedKey = 'final-range-v1:' + subject;
   async function launch(mode: StudyMode, opts: FinalOptions) {
-    if (busy || !items?.length) return;
+    if (busy || filterWaiting || !items?.length) return;
     if (opts.range !== undefined)
       writeStudyPreference(openedKey, (size || 'base') + ':' + opts.range, 'session');
     setBusy(true);
@@ -272,6 +277,15 @@ function SubjectRoom({
                 value={filters}
                 onChange={(filters) => changeSettings({ filters })}
               />
+              {filterWaiting && <small role="status">전사 확인 중…</small>}
+              {filtered && filterFailed && (
+                <small>
+                  저장된 문제은행 기준으로 제외합니다.{' '}
+                  <button type="button" onClick={() => void retryPrintedStudy()}>
+                    전사 다시 불러오기
+                  </button>
+                </small>
+              )}
               {(filters.duplicates || filters.similar) && (
                 <small>
                   회차에서는 그 회차 안에서만 제외합니다. 회차 사이 반복은 전체 풀이에서 제외됩니다.
@@ -335,7 +349,7 @@ function SubjectRoom({
                   </small>
                 )}
                 <ModeButtons
-                  disabled={busy || !Number.isInteger(n) || n < 1}
+                  disabled={busy || filterWaiting || !Number.isInteger(n) || n < 1}
                   go={(m) =>
                     void launch(m, {
                       expected: true,
@@ -420,11 +434,17 @@ function SubjectRoom({
                       ) : (
                         <small className="final-single-paper">{r.choices[0]?.label}</small>
                       )}
-                      <p aria-live="polite" data-range-count={r.playable.length}>
-                        풀 문제 {r.playable.length}문제
-                        {r.available.length !== r.playable.length
-                          ? ' · 제외 ' + (r.available.length - r.playable.length) + '문제'
-                          : ''}
+                      <p aria-live="polite" data-range-count={filterWaiting ? undefined : r.playable.length}>
+                        {filterWaiting ? (
+                          '전사 확인 중…'
+                        ) : (
+                          <>
+                            풀 문제 {r.playable.length}문제
+                            {r.available.length !== r.playable.length
+                              ? ' · 제외 ' + (r.available.length - r.playable.length) + '문제'
+                              : ''}
+                          </>
+                        )}
                       </p>
                     </>
                   )}
@@ -446,7 +466,7 @@ function SubjectRoom({
                   </small>
                   <footer>
                     <ModeButtons
-                      disabled={busy || !r.playable.length}
+                      disabled={busy || filterWaiting || !r.playable.length}
                       go={(m) =>
                         void launch(m, {
                           range: r.index,
@@ -468,7 +488,7 @@ function SubjectRoom({
               <BookOpen size={17} /> 전체 문제 · {full.length}문제
             </summary>
             <ModeButtons
-              disabled={busy || !full.length}
+              disabled={busy || filterWaiting || !full.length}
               go={(m) =>
                 void launch(m, {
                   expected: false,

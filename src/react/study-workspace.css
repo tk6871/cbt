@@ -299,8 +299,8 @@
 
 /* Reserve the side gutters before a question opens an explanation. */
 @media (min-width: 1820px) {
-  :root .session-shell.layout-standard .session-main,
   :root .session-shell.layout-standard .question-area {
+    width: 100%;
     max-width: min(1600px, calc(100vw - 682px));
     margin-inline: auto;
   }

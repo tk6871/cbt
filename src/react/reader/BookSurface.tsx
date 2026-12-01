@@ -34,7 +34,7 @@ export interface PageRow {
 type RegisterTarget = (id: string, element: HTMLDivElement | null) => void;
 export interface BookSurfaceProps {
   chapterIndex: ReactNode;
-  fullRound?: { title: string; open: () => void };
+  fullRound?: { title: string; open: () => void; filtered: boolean };
   answers: Record<string, number>;
   saveDirect: (id: string, choice: number) => void;
   navigator: NavigatorProps;
@@ -239,7 +239,9 @@ export function BookSurface(p: BookSurfaceProps) {
               </div>
               <div className="book-play">
                 {p.fullRound && (
-                  <button onClick={p.fullRound.open}>{p.fullRound.title} 한솔 기출 60문제 전체 풀기</button>
+                  <button onClick={p.fullRound.open}>
+                    {p.fullRound.title} {p.fullRound.filtered ? '기출 · 제외 적용 후 풀기' : '한솔 기출 60문제 전체 풀기'}
+                  </button>
                 )}
                 <button disabled={!p.matched || p.invalid} onClick={() => p.play('learn')}>
                   범위를 모아 일반 학습

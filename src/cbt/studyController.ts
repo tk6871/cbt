@@ -16,7 +16,7 @@ import { updateWallpaperContext } from '../react/wallpaper';
 import { glassMaterial, setGlassMaterial } from '../react/glassMaterial';
 import { shallow } from 'deepsignal/core';
 import { pageNavigationStep } from './pageNavigationKey';
-import { energyFinalInScope } from './textbookPracticeFilters';
+import { energyFinalInScope, filterBookPractice, type BookPracticeFilters } from './textbookPracticeFilters';
 import { handleStudyOverlayHistory } from './studyOverlayHistory';
 import { readStudyPreference, writeStudyPreference } from './studyInputPreferences';
 import { bindMacHorizontalSwipe, blockedStudyKey } from './studyGestures';
@@ -3761,14 +3761,18 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     void beginSession('learn', label, items, answers, { resume: true });
   }
-  async function startHansolBookRound(id: string, number?: number): Promise<void> {
+  async function startHansolBookRound(
+    id: string,
+    number?: number,
+    filters?: BookPracticeFilters
+  ): Promise<void> {
     if (!(await switchQualification('hvac-hansol'))) return;
     const round = selectedCatalog.value.rounds.find((candidate) => candidate.id === id);
     if (!round) {
       showToast('선택한 한솔 기출 회차를 찾을 수 없습니다.');
       return;
     }
-    await startRound(round, 'learn');
+    await startRound(round, 'learn', undefined, filters);
     if (number !== undefined) {
       const index = session.value?.items.findIndex(
         (item) => item.round.id === id && item.question.number === number
@@ -4843,11 +4847,17 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     });
   }
 
-  async function startRound(round: Round, mode: StudyMode, only?: string): Promise<void> {
-    const items = roundToItems(
+  async function startRound(
+    round: Round,
+    mode: StudyMode,
+    only?: string,
+    filters?: BookPracticeFilters
+  ): Promise<void> {
+    const scope = roundToItems(
       selectedKey.value === 'energy-midterm' ? { ...round, questions: energyTopicQuestions(round) } : round
     ).filter((i) => !only || questionSubject(i).name === only);
-    if (only && !items.length) {
+    const items = filters ? filterBookPractice(scope, filters) : scope;
+    if (only && !scope.length) {
       showToast('이 회차에는 선택한 과목의 문제가 없습니다.');
       return;
     }

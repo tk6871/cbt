@@ -99,3 +99,16 @@ export function usePrintedStudy(enabled = true) {
 export function usePrintedStudyFailure() {
   return useSyncExternalStore(subscribe, failedSnapshot);
 }
+
+// Counts and start buttons wait together when the verified archive can improve a filter.
+export function usePrintedStudyForFilters(enabled: boolean) {
+  const data = usePrintedStudy(enabled);
+  const failed = usePrintedStudyFailure();
+  const waiting =
+    enabled &&
+    !data &&
+    !failed &&
+    Boolean(document.querySelector('meta[name="cbt-study-data"]')) &&
+    document.documentElement.dataset.bundledAssets !== 'true';
+  return { data, waiting, failed };
+}
