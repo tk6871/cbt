@@ -60,18 +60,29 @@
       '문항과 교재 이미지는 자료 서버에서 불러옵니다. 열어 본 이미지도 오프라인에서 다시 볼 수 있습니다.',
       '메모, 계산기, 신고, 문항 이동 등의 창을 정리했습니다. 넓은 화면에서 옮긴 도구 창의 위치를 기억합니다.',
       '저장하고 나간 뒤 앞으로 가기로 답과 보고 있던 위치를 복원합니다.',
+      '풀이에 들어갈 때 스크롤 위치를 한 번에 맞추고, 작은 화면에서 문항이 가로로 넘치지 않게 했습니다.',
       '들어가기와 문항 묶음 이동에 모션을 적용했습니다. 설정에서 고해상도 가독성과 자동 해설을 조절할 수 있습니다.',
       '기말·교재 필터에서 수치 계산과 공식 선택을 제외합니다. 중복과 유사는 지문, 보기, 수치와 조건을 대조합니다.',
       '패치노트에 구버전 코드 기록과 버전·파일명 검색을 추가했습니다.',
     ],
     source: {
       base: '29799780884351f01760f5ea5ff4ec9532785cd4',
-      commit: 'd4e7492d251a6ba5604cf0308ca75febac637cf0',
+      commit: 'b253834c65fbfbd9834892e6e6c5541833e038ad',
       files: [
         {
           path: 'src/cbt/studyController.ts',
-          description: '마지막 문제 표시 개수를 저장하고 뒤로 갔던 풀이를 같은 답과 위치에서 복원합니다.',
-          after: 'const pageSizeOptions = [1, 2, 4, 6, 8, 10];',
+          description: '문항을 표시한 뒤 새 풀이의 시작점이나 저장된 스크롤 위치로 한 번만 이동합니다.',
+          after: "window.scrollTo({ top, behavior: 'instant' });",
+        },
+        {
+          path: 'src/cbt/cbt-session.css',
+          description: '문항 전환 중 가로 이동이 페이지 너비에 영향을 주지 않게 합니다.',
+          after: 'overflow-x: clip;',
+        },
+        {
+          path: 'src/cbt/bankMedia.ts',
+          description: '문항 이미지의 기존 식별 경로로 별도 호스팅 URL을 만듭니다.',
+          after: "return bankMedia.root + path.split('/').map(encodeURIComponent).join('/');",
         },
         {
           path: 'src/react/session/QuestionExplanation.tsx',
