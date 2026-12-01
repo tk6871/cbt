@@ -13,6 +13,7 @@ import {
   hasPrintedInline,
   printedQuestion,
   printedSolutionHtml,
+  printedExplanationFromPhotos,
   replacePrintedInline,
 } from '../../cbt/printedStudy';
 import { studyExplanationText } from '../../cbt/examDisplayText';
@@ -131,6 +132,9 @@ function QuestionCardBody(props: QuestionCardProps) {
       workspace?.show(questionExplanation(card));
     }
   }, [props.selected, props.mode, card.correctSelected]);
+  useEffect(() => {
+    if (card.printedSolution) workspace?.refreshExplanation(questionExplanation(card));
+  }, [card.printedSolution, workspace?.refreshExplanation]);
   return renderQuestionCardView(card, workspace);
 }
 
@@ -264,7 +268,9 @@ function useQuestionCard(props: QuestionCardProps) {
     primaryImage && Boolean(props.displayNumber) && props.displayNumber !== props.item.question.number;
 
   const printedSolution =
-    displayMode !== 'image' || print?.deferredOriginal ? printedSolutionHtml(print) : undefined;
+    displayMode !== 'image' || print?.deferredOriginal
+      ? (printedSolutionHtml(print) ?? printedExplanationFromPhotos(props.item))
+      : undefined;
   const explanationRaw = String(props.item.question.explanationHtml || props.item.question.explanation || '');
   const primaryExplanationText = readableText(
     studyExplanationText(

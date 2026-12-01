@@ -162,3 +162,19 @@ test('에너지 첫 회차에서 계산식 선택을 거른 실제 풀이 문항
   expect(exercise.some((id) => id.includes('energy::397::16'))).toBe(false);
   expect(new Set(exercise).size).toBe(count);
 });
+
+test('에너지 398쪽 20번 카르노 해설은 고정해도 선도만 본문 사이에 표시한다', async ({ page }, info) => {
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1920, height: 1080 });
+  const card = await openFinal(page, 'energy', 'energy::398::20');
+  const choices = await verifyStudyText(card, '카르노사이클의 작동순서');
+  await choices.first().click();
+  const pane = page.getByRole('region', { name: '해설', exact: true });
+  await pane.getByRole('button', { name: '해설 고정', exact: true }).click();
+  const body = pane.locator('.explanation-box > .printed-study');
+  await expect(body.locator('img')).toHaveCount(1);
+  await expectLoadedImage(body.locator('img'));
+  await expect(body.locator('img')).toHaveAttribute('src', /e309b4c025c2c24d9030555d3a847380d/);
+  await expect(body).toContainText('카르노 사이클의 순환과정');
+  await expect(body).toContainText('4 → 1 : 단열압축');
+  await expect(pane.locator('details:not([open]) img:visible')).toHaveCount(0);
+});

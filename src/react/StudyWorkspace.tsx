@@ -21,6 +21,7 @@ type Workspace = {
   tools: FloatingEntry[];
   show: (entry: FloatingEntry, manual?: boolean) => void;
   close: (id: string) => void;
+  refreshExplanation: (entry: FloatingEntry) => void;
   pin: () => void;
   expand: () => void;
   clear: () => void;
@@ -58,6 +59,11 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
           return;
         }
         setTools((current) => [...current.filter((tool) => tool.tool !== entry.tool), entry]);
+      },
+      refreshExplanation(entry: FloatingEntry) {
+        setExplanation((current) =>
+          current?.id === entry.id ? { ...current, content: entry.content, preview: entry.preview } : current
+        );
       },
       close(id: string) {
         setExplanation((current) => (current?.id === id ? null : current));

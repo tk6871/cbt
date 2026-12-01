@@ -5,7 +5,13 @@ import { problemImage } from './problemImages';
 import type { LearningSolution, Question, QuestionItem } from './types';
 
 export type PrintedStudyQuestion = NonNullable<Question['reviewedPrint']>;
-type Reading = { html?: string; question?: PrintedStudyQuestion; diagram?: boolean };
+type Reading = {
+  html?: string;
+  question?: PrintedStudyQuestion;
+  diagram?: boolean;
+  solutionHtml?: string;
+  solutionAnswer?: number;
+};
 export type PrintedStudyData = {
   books: Record<string, PrintedStudyQuestion>;
   assets: Record<string, Reading>;
@@ -83,6 +89,52 @@ const missingSolutions = new Set([
 export function printedSolutionHtml(print?: PrintedStudyQuestion) {
   const html = print?.solutionHtml;
   return html?.trim() && !missingSolutions.has(html.trim()) ? html : undefined;
+}
+
+type BookExplanation = { answer: number; photo: string; html: string };
+const bookExplanationIndexes = new WeakMap<PrintedStudyData, Map<string, BookExplanation | null>>();
+
+function bookExplanationIndex(data: PrintedStudyData) {
+  const cached = bookExplanationIndexes.get(data);
+  if (cached) return cached;
+  const index = new Map<string, BookExplanation | null>();
+  for (const [id, printed] of Object.entries(data.books)) {
+    if (!id.startsWith('book-study::') || printed.partial || !printed.answerKey) continue;
+    const source = id.split('::')[4];
+    const photo = pathKey(printed.solutionImage);
+    const html = printedSolutionHtml(printed);
+    if (!source || !photo || !html || !/<img\b/i.test(html)) continue;
+    const other = index.get(source);
+    if (
+      other === null ||
+      (other && (other.photo !== photo || other.answer !== printed.answerKey || other.html !== html))
+    ) {
+      index.set(source, null);
+    } else {
+      index.set(source, { answer: printed.answerKey, photo, html });
+    }
+  }
+  bookExplanationIndexes.set(data, index);
+  return index;
+}
+
+// Reuse cropped diagrams only for the same solution photo. A nearby question,
+// changed answer key, or conflicting reprint cannot substitute its own diagram.
+export function printedExplanationFromPhotos(item: QuestionItem) {
+  if (item.question.bookCorrection) return;
+  const photos = item.question.explanationImages;
+  if (!photos?.length) return;
+  const readings = photos.map((source) => {
+    const reading = assetReading(source);
+    if (reading && reading.solutionAnswer === item.question.answer) return reading.solutionHtml;
+  });
+  if (readings.every((value) => Boolean(value))) return readings.join('');
+  const data = window.CBT_PRINTED_STUDY;
+  if (!data || photos.length !== 1) return;
+  const book = bookExplanationIndex(data).get(item.id);
+  if (book && book.answer === item.question.answer && book.photo === pathKey(photos[0])) {
+    return book.html;
+  }
 }
 
 export function replacePrintedInline(html: string) {
