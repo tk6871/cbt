@@ -1,7 +1,11 @@
 /* 산업기사와 보석관의 공개 변경 기록과 버전별 코드 링크를 등록한다. */
 
 (function () {
-  const changelog = window.CBT_CHANGELOG || { currentVersion: '', versions: {}, entries: [] };
+  const changelog = window.CBT_CHANGELOG || {
+    currentVersion: '',
+    versions: {},
+    entries: [],
+  };
   changelog.versions = changelog.versions || {};
   changelog.entries = changelog.entries || [];
 
@@ -44,7 +48,55 @@
     },
   };
 
+  const studyWorkspaceRelease = {
+    date: '2026.12.01',
+    title: '풀이 화면과 해설 창 개선',
+    summary: '문제를 가리지 않는 해설 창을 추가하고 문제 표시 개수와 풀이 위치를 기억합니다.',
+    changes: [
+      '문제는 기본 6개를 표시하며 1·2·4·6·8·10개 중 고른 개수를 다음에도 사용합니다.',
+      '넓은 화면의 문항 옆과 작은 화면의 하단에서 해설을 읽습니다. 미리보기에도 수식과 분수를 표시합니다.',
+      '메모, 계산기, 신고, 문항 이동 등의 창을 정리했습니다. 넓은 화면에서 옮긴 도구 창의 위치를 기억합니다.',
+      '저장하고 나간 뒤 앞으로 가기로 답과 보고 있던 위치를 복원합니다.',
+      '들어가기와 문항 묶음 이동에 모션을 적용했습니다. 설정에서 고해상도 가독성과 자동 해설을 조절할 수 있습니다.',
+      '기말·교재 필터에서 수치 계산과 공식 선택을 제외합니다. 중복과 유사는 지문, 보기, 수치와 조건을 대조합니다.',
+      '패치노트에 구버전 코드 기록과 버전·파일명 검색을 추가했습니다.',
+    ],
+    source: {
+      base: '29799780884351f01760f5ea5ff4ec9532785cd4',
+      commit: '79a4ae04aab173a0e107092c95911f1ea2645121',
+      files: [
+        {
+          path: 'src/cbt/studyController.ts',
+          description: '마지막 문제 표시 개수를 저장하고 뒤로 갔던 풀이를 같은 답과 위치에서 복원합니다.',
+          after: 'const pageSizeOptions = [1, 2, 4, 6, 8, 10];',
+        },
+        {
+          path: 'src/react/session/QuestionExplanation.tsx',
+          description: '공통 해설 창에서 본문과 미리보기에 같은 전사 마크업을 사용합니다.',
+          after: '<PrintedExplanation html={m.printedSolution} />',
+        },
+        {
+          path: 'src/cbt/textbookPracticeFilters.ts',
+          description: '수치 계산과 공식 선택을 함께 걸러내고 지문과 보기를 비교합니다.',
+          after: 'if (asksForFormula) return true;',
+        },
+        {
+          path: 'src/react/FinalExams.tsx',
+          description: '전사 확인을 마친 뒤 범위의 문제 수를 표시하고 풀이를 시작합니다.',
+          after: 'disabled={busy || filterWaiting || !r.playable.length}',
+        },
+        {
+          path: 'src/react/tools/PatchView.tsx',
+          description: '버전, 변경 내용, 파일명으로 패치노트를 검색합니다.',
+          after: 'return terms.every((term) => searchable.includes(term));',
+        },
+      ],
+    },
+  };
+
   const entries = [
+    { ...studyWorkspaceRelease, version: '6.8.2', scope: 'industrial' },
+    { ...studyWorkspaceRelease, version: '4.0.3', scope: 'jewelry' },
     { ...patchDetailRelease, version: '6.8.1', scope: 'industrial' },
     { ...patchDetailRelease, version: '4.0.2', scope: 'jewelry' },
     {
@@ -66,7 +118,7 @@
       version: '6.7.9',
       scope: 'industrial',
       date: '2026.11.30',
-      title: '한솔 공조 교재 447개 추가',
+      title: '공조 교재 447개 추가',
       summary: '교재 쪽번호에서 객관식 276문항과 예제 171개를 열 수 있습니다.',
       changes: [
         '지문과 보기, 인쇄 해설을 텍스트와 수식으로 표시합니다.',
@@ -88,8 +140,8 @@
       title: '기출 문제 표시와 교재 풀이 정리',
       summary: '기출 회차에 연도·회차와 기출 문제를 표시합니다.',
       changes: [
-        '기출 회차, 풀이, 미리보기의 출처 이름을 정리했습니다. 한솔 교재 이름은 유지합니다.',
-        '한솔 65문항에 검수한 지문·보기·해설과 교재 사진을 표시합니다.',
+        '기출 회차, 풀이, 미리보기의 출처 이름을 정리했습니다.',
+        '공조 교재 65문항에 검수한 지문·보기·해설과 교재 사진을 표시합니다.',
       ],
     },
     {
@@ -317,9 +369,9 @@
       version: '6.4.1',
       scope: 'industrial',
       date: '2026.11.19',
-      title: '한솔 모의고사 7회 22번 채점 연결',
+      title: '공조 교재 모의고사 7회 22번 채점 연결',
       summary: '산소의 정압비열 수정값을 풀이 전에 표시하고 교재의 ②번을 채점합니다.',
-      changes: ['한솔 정오표의 동일 문항과 지문·보기·해설을 대조했습니다.'],
+      changes: ['공조 교재 정오표의 동일 문항과 지문·보기·해설을 대조했습니다.'],
     },
     {
       version: '6.4',
@@ -433,7 +485,7 @@
       version: '6.2.7',
       scope: 'industrial',
       date: '2026.11.19',
-      title: '한솔 공조 2018~2025년 회차별 해설',
+      title: '공조 교재 공조 2018~2025년 회차별 해설',
       summary: '공조 교재 2018년 1회부터 공조 교재 2024년 3회와 2025년 1~3회까지의 변경 사항을 담았습니다.',
       tags: ['공조냉동'],
       changes: [
@@ -496,7 +548,7 @@
         '공조 필기 2013~2014년 여섯 회차 · 같은 접점 회로라도 원보기의 부정선이 다르게 인쇄된 사례를 구별했다. 반파정류에서는 원도의 실효전압을 최댓값으로 바꾼 뒤 전 주기 평균 전류를 계산했다.',
         '공조 필기 2012년 3월·5월·8월 · 급수관 균등표의 20A 열과 동시사용률로 주관 32A를 확인했다. 8월 2번의 원보기는 수두식에 비중량을 곱해 압력 단위가 되므로 정답 확인 대상으로 남겼다.',
         '공조 필기 2011년 3월·6월·8월 · 열펌프는 원도에서 고온부 방출열을 분자로 쓰고, 6월 제어 블록의 분기점에서 신호 표기가 어긋나는 보기는 공식 정답 재확인 목록에 기록했다.',
-        '공조 한솔 2017년 3회 공기조화·냉동·배관·전기 · 원도의 필터 면적 기준에 따라 8장과 10장을 구별하고, 냉동 성적계수를 실제 상태점의 엔탈피 차로 다시 설명했다.',
+        '공조 교재 2017년 3회 공기조화·냉동·배관·전기 · 원도의 필터 면적 기준에 따라 8장과 10장을 구별하고, 냉동 성적계수를 실제 상태점의 엔탈피 차로 다시 설명했다.',
         '공조 필기 2010년 3월·5월·7월 · 제조사 단면 설명에서 더블디스크형도 역류방지 밸브임을 확인해 3월 55번을 정답 재확인으로 남겼다. 7월 65번은 원도의 교류 최댓값을 실효값으로 바꿔 실제 소비전력 1.2 kW를 계산했다.',
         '공조 필기 2008년 5월·7월 및 2009년 5월 · 배관 스케줄 20이 되려면 지문 압력 단위가 달라야 한다는 점을 설명했다. 두 증발기의 냉매 유량은 원도의 134.4와 138.3 kcal/kg을 읽어 약 522.6 kg/h로 검산했다.',
         '공조 필기 냉각 코일·축전기 해설 · 냉각 코일의 상태점과 축전기 회로를 원도에서 확인했습니다.',
@@ -3997,7 +4049,7 @@
         },
         {
           path: 'src/cbt/textbookRoutes.ts',
-          description: '본문 인쇄 번호로 만든 ID도 한솔 교재 경로에서 열도록 연결했습니다.',
+          description: '본문 인쇄 번호로 만든 ID도 공조 교재 경로에서 열도록 연결했습니다.',
         },
       ],
     },
@@ -4087,6 +4139,4982 @@
     },
   };
 
+  // These older versions link to the public commit that first recorded the release.
+  const gitArchive = {
+    'industrial:1.0:2026.07.18': {
+      commit: '71a750c7f4c4a3ac5187e55a273212073a5317e5',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after: "const PRIMARY_KEYS = ['hvac', 'safety', 'energy', 'maintenance'];",
+        },
+        {
+          path: 'index.html',
+          after: '<div id="app" aria-live="polite">',
+        },
+        {
+          path: 'sw.js',
+          after: "const CACHE = 'unified-industrial-cbt-v3';",
+        },
+      ],
+    },
+    'industrial:1.1:2026.07.18': {
+      commit: '71a750c7f4c4a3ac5187e55a273212073a5317e5',
+      archive: true,
+      files: [
+        {
+          path: 'index.html',
+          after: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+        },
+        {
+          path: 'app.css',
+          after: '@media (max-width: 1100px) {',
+        },
+        {
+          path: 'app.js',
+          after: 'const CATALOG = DATASETS.filter((item) => PRIMARY_KEYS.includes(item.key));',
+        },
+      ],
+    },
+    'industrial:1.3:2026.07.24': {
+      commit: 'a58d5ef42cc8ffe2cd1e58476ea9727dea2b126d',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after:
+            "const explanationBadge = question.explanationType === 'ai-reference' ? '<span class=\"ai-explanation-badge\">AI 참고 해설 · 쉽게 풀어보기</span>' : '';",
+        },
+        {
+          path: 'sw.js',
+          after: "const CACHE = 'unified-industrial-cbt-v4';",
+        },
+      ],
+    },
+    'industrial:1.4:2026.07.24': {
+      commit: '4939721d71a21b9f2d3e15d53ce4b7542c2578c0',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after: 'function renderSubjectDivider(round, question, className) {',
+        },
+        {
+          path: 'app.css',
+          after:
+            '.subject-divider > span { padding:7px 11px; border-radius:9px; color:white; background:var(--primary); font-size:.75rem; font-weight:850; }',
+        },
+        {
+          path: 'sw.js',
+          after: "const CACHE = 'unified-industrial-cbt-v7';",
+        },
+      ],
+    },
+    'industrial:1.6:2026.07.24': {
+      commit: '8ded69abb96a38f3d3b85dd212fc56bc1f960ab6',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after: 'const recurringCache = new Map();',
+        },
+        {
+          path: 'app.css',
+          after: '.recurring-modal { width:min(850px,100%); }',
+        },
+        {
+          path: 'sw.js',
+          after: "const CACHE = 'unified-industrial-cbt-v160';",
+        },
+      ],
+    },
+    'industrial:1.7:2026.07.24': {
+      commit: '44b82afcca82dba5f416da2f60f6a3fa2042baae',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after: 'function recordQuestionTime(round, question, elapsedMs) {',
+        },
+        {
+          path: 'app.css',
+          after: '.insight-panels { margin-top:18px; }',
+        },
+        {
+          path: 'sw.js',
+          after: "const CACHE = 'unified-industrial-cbt-v170';",
+        },
+      ],
+    },
+    'jewelry:1.8:2026.07.24': {
+      commit: '1d38b94c1c0d468cf639f39ae1e5f9ee546ce1c4',
+      archive: true,
+      files: [
+        {
+          path: 'app.js',
+          after:
+            "const JEWELRY_KEYS = ['gem-appraiser', 'precious-industrial', 'precious-craftsman', 'gem-processing'];",
+        },
+        {
+          path: 'app.css',
+          after: '.space-jewelry { --primary:#087b6b; --primary-soft:#e4f6f1; --green:#087b6b; }',
+        },
+        {
+          path: 'index.html',
+          after: '<script src="data/jewelry.js?v=180"></script>',
+        },
+      ],
+    },
+    'industrial:2.1:2026.07.29': {
+      commit: '47859ad44608deaae942bb9c671d2ffe0c7491a5',
+      archive: true,
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          after: 'function buildBeginnerAiPrompt(item: QuestionItem): string {',
+        },
+        {
+          path: 'src/cbt/QuestionCard.vue',
+          after:
+            '<button v-if="mode === \'learn\'" type="button" class="ai-question-button" @click="$emit(\'askAi\')">✦ AI 질문</button>',
+        },
+      ],
+    },
+    'industrial:2.3:2026.07.29': {
+      commit: 'bc962a422105e288932b97d8dd75fca7bb27ce88',
+      archive: true,
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          after:
+            "type ViewName = 'home' | 'rounds' | 'wrong' | 'search' | 'coach' | 'showcase' | 'stats' | 'updates';",
+        },
+      ],
+    },
+    'jewelry:2.1:2026.07.29': {
+      commit: '47859ad44608deaae942bb9c671d2ffe0c7491a5',
+      archive: true,
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          after: 'function buildBeginnerAiPrompt(item: QuestionItem): string {',
+        },
+        {
+          path: 'src/cbt/QuestionCard.vue',
+          after:
+            '<button v-if="mode === \'learn\'" type="button" class="ai-question-button" @click="$emit(\'askAi\')">✦ AI 질문</button>',
+        },
+      ],
+    },
+    'jewelry:2.3:2026.07.29': {
+      commit: 'bc962a422105e288932b97d8dd75fca7bb27ce88',
+      archive: true,
+      files: [
+        {
+          path: 'src/cbt/App.vue',
+          after:
+            "type ViewName = 'home' | 'rounds' | 'wrong' | 'search' | 'coach' | 'showcase' | 'stats' | 'updates';",
+        },
+      ],
+    },
+    'industrial:1.3.1:2026.07.24': {
+      commit: 'd7d06074a0f2a6a8b79557211d492e8339675644',
+      files: [
+        {
+          path: 'app.js',
+          before:
+            "if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});",
+          after: "if ('serviceWorker' in navigator && location.protocol !== 'file:') {",
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v5';",
+          after: "const CACHE = 'unified-industrial-cbt-v6';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.6.1:2026.07.24': {
+      commit: 'f1db7a3046f3b712135d9751c49d424b0ee83d72',
+      files: [
+        {
+          path: 'app.js',
+          before:
+            "if (s.mode === 'learn' && s.revealed[number] && s.answers[number] === question.answer) return;",
+          after: "node.classList.toggle('correct', correct && option === question.answer);",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=160">',
+          after: '<link rel="stylesheet" href="app.css?v=161">',
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v160';",
+          after: "const CACHE = 'unified-industrial-cbt-v161';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.6.2:2026.07.24': {
+      commit: '44b82afcca82dba5f416da2f60f6a3fa2042baae',
+      files: [
+        {
+          path: 'app.css',
+          after: '.insight-panels { margin-top:18px; }',
+          before:
+            '.question-meta { display: flex; justify-content: space-between; color: var(--primary); font-size: .72rem; font-weight: 700; }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "theme: 'system', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {}",
+          after:
+            "theme: 'system', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {},",
+        },
+        {
+          path: 'index.html',
+          before:
+            '<meta name="description" content="공조냉동기계산업기사, 산업안전산업기사, 에너지관리산업기사 통합 CBT">',
+          after:
+            '<meta name="description" content="공조냉동기계산업기사, 산업안전산업기사, 에너지관리산업기사, 설비보전산업기사 통합 CBT">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.1:2026.07.24': {
+      commit: '7df927eea13e5100d827580e16eee091a48c8ebe',
+      files: [
+        {
+          path: 'app.css',
+          after: '.space-icon-label { display:none; }',
+          before: '.app-shell { display: block; padding-bottom: 68px; }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "session: null, result: null, modal: null, examSheetOpen: false, focusSidebarOpen: false, wrongFilter: 'all', updateReady: false",
+          after:
+            'session: null, result: null, modal: null, examSheetOpen: false, focusSidebarOpen: false, mobileSidebarOpen: false,',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=183">',
+          after: '<link rel="stylesheet" href="app.css?v=184">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:1.8.1:2026.07.24': {
+      commit: 'ab0e50936047de0b3276a433857856640c98df12',
+      files: [
+        {
+          path: 'app.css',
+          after:
+            '.jewelry-target-section { margin-top:30px; padding:24px; border-top:3px solid #bf344e; background:var(--surface); }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "const JEWELRY_KEYS = ['gem-appraiser', 'precious-industrial', 'precious-craftsman', 'gem-processing'];",
+          after:
+            "const JEWELRY_KEYS = ['gem-appraiser', 'gem-processing', 'precious-industrial', 'precious-craftsman', 'precious-master'];",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=180">',
+          after: '<link rel="stylesheet" href="app.css?v=183">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:1.8.2:2026.07.24': {
+      commit: 'ab0e50936047de0b3276a433857856640c98df12',
+      files: [
+        {
+          path: 'app.css',
+          after:
+            '.jewelry-target-section { margin-top:30px; padding:24px; border-top:3px solid #bf344e; background:var(--surface); }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "const JEWELRY_KEYS = ['gem-appraiser', 'precious-industrial', 'precious-craftsman', 'gem-processing'];",
+          after:
+            "const JEWELRY_KEYS = ['gem-appraiser', 'gem-processing', 'precious-industrial', 'precious-craftsman', 'precious-master'];",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=180">',
+          after: '<link rel="stylesheet" href="app.css?v=183">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:1.8.3:2026.07.24': {
+      commit: '7df927eea13e5100d827580e16eee091a48c8ebe',
+      files: [
+        {
+          path: 'app.css',
+          after: '.space-icon-label { display:none; }',
+          before: '.app-shell { display: block; padding-bottom: 68px; }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "session: null, result: null, modal: null, examSheetOpen: false, focusSidebarOpen: false, wrongFilter: 'all', updateReady: false",
+          after:
+            'session: null, result: null, modal: null, examSheetOpen: false, focusSidebarOpen: false, mobileSidebarOpen: false,',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=183">',
+          after: '<link rel="stylesheet" href="app.css?v=184">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.2:2026.07.28': {
+      commit: '668040955ade0337fc8d9d415211ef0dbd38e7d3',
+      files: [
+        {
+          path: 'app.css',
+          after:
+            '.explanation.math-readable p { line-height: 1.9; letter-spacing: .005em; font-variant-numeric: tabular-nums; }',
+        },
+        {
+          path: 'app.js',
+          after: 'const explanation = formatMathNotation(source);',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=184">',
+          after: '<link rel="stylesheet" href="app.css?v=185">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.3:2026.07.29': {
+      commit: '4e70a14358a0a02becab1872c13f998ec46ce425',
+      files: [
+        {
+          path: 'app.css',
+          after:
+            '.section-heading-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }',
+          before:
+            '.exam-top-inner { min-height:62px; display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:10px; }',
+        },
+        {
+          path: 'app.js',
+          before:
+            "space: 'industrial', view: 'home', qualification: 'all', year: 'all', roundSearch: '', searchQuery: '',",
+          after:
+            "space: 'industrial', view: 'home', qualification: 'all', year: 'all', yearFrom: 'all', yearTo: 'all', roundSearch: '', searchQuery: '',",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=185">',
+          after: '<link rel="stylesheet" href="app.css?v=186">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.4:2026.07.29': {
+      commit: '66c0339df398b6f60119849d0d8d3719f5164e74',
+      files: [
+        {
+          path: 'app.css',
+          before: '.calculator-modal { width:min(510px,100%); }',
+        },
+        {
+          path: 'app.js',
+          before: 'function evaluateCalculator() {',
+          after: 'function openCalculatorWindow() {',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=186">',
+          after: '<link rel="stylesheet" href="app.css?v=187">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.5:2026.07.29': {
+      commit: '037b53007caeedfd894a780c69712152bd63dd06',
+      files: [
+        {
+          path: 'app.css',
+          after: '.session-shell .space-switch,.session-shell .space-icon-button { display:none; }',
+          before: '.random-modal { width:min(620px,100%); }',
+        },
+        {
+          path: 'app.js',
+          after: "examBuilderQualification: 'hvac', examBuilderYearFrom: null, examBuilderYearTo: null,",
+          before:
+            "document.querySelector('.smart-strip')?.insertAdjacentHTML('afterend', `<section class=\"training-panel\">",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=187">',
+          after: '<link rel="stylesheet" href="app.css?v=188">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.6:2026.07.29': {
+      commit: '01aebdf71edfca912ea6a01c1f879aa28116c1e7',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.exam-builder-controls { margin-top:16px; display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:10px; }',
+          after:
+            '.exam-builder-controls { margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }',
+        },
+        {
+          path: 'app.js',
+          before: 'const daily = dailyStats();',
+          after:
+            'document.querySelector(\'.home-qualification-section\')?.insertAdjacentHTML(\'afterend\', `<section class="exam-builder" id="exam-builder">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=188">',
+          after: '<link rel="stylesheet" href="app.css?v=189">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:1.7.7:2026.07.29': {
+      commit: 'a5226f23f7bca6b5eae2abb3ec39820b395be655',
+      files: [
+        {
+          path: 'admin.html',
+          after: '<!doctype html>',
+        },
+        {
+          path: 'app.js',
+          after: 'window.CBTAnalytics?.trackAttempt({',
+          before: "navigator.serviceWorker.register('sw.js?v=189', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="app.css?v=189">',
+          after: '<link rel="stylesheet" href="app.css?v=190">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.0.1:2026.07.29': {
+      commit: '9cfc7d2ca2eeaa5ed2f22fed5a4aad32ba45f318',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=200">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=200">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before: 'background: var(--bg);',
+          after:
+            'radial-gradient(circle at 8% 0%, color-mix(in srgb,var(--primary) 7%,transparent), transparent 28rem),',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.0.2:2026.07.29': {
+      commit: '90b6ac70781d9406c9333fedbc06a5423f75cfda',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: ':root[data-theme="dark"] {',
+          before:
+            '.round-card header { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .65rem; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.0.3:2026.07.29': {
+      commit: 'ca7d09e5c9b1321a9e3354baa9a1a9b8889b1ad0',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=194">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=203">',
+        },
+        {
+          path: 'app.js',
+          after: 'checkForUpdates();',
+          before: "navigator.serviceWorker.register('sw.js?v=194', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=203">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.0.4:2026.07.29': {
+      commit: '03762c7a47c6be95e831cca7115eb3c4837deefc',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=203">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=204">',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=203', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=204', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=203">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=204">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.0.1:2026.07.29': {
+      commit: '9cfc7d2ca2eeaa5ed2f22fed5a4aad32ba45f318',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=200">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=200">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before: 'background: var(--bg);',
+          after:
+            'radial-gradient(circle at 8% 0%, color-mix(in srgb,var(--primary) 7%,transparent), transparent 28rem),',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.0.2:2026.07.29': {
+      commit: '90b6ac70781d9406c9333fedbc06a5423f75cfda',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=201">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: ':root[data-theme="dark"] {',
+          before:
+            '.round-card header { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .65rem; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.0.3:2026.07.29': {
+      commit: 'ca7d09e5c9b1321a9e3354baa9a1a9b8889b1ad0',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=194">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=203">',
+        },
+        {
+          path: 'app.js',
+          after: 'checkForUpdates();',
+          before: "navigator.serviceWorker.register('sw.js?v=194', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=202">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=203">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.0.4:2026.07.29': {
+      commit: '03762c7a47c6be95e831cca7115eb3c4837deefc',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=203">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=204">',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=203', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=204', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=203">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=204">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.1:2026.07.30': {
+      commit: '48b1cfc030a31a5c602fe282a00075cb08b48022',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=232', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=233', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=232"></script>',
+          after: '<script src="data/hvac.js?v=233"></script>',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<script src="data/jewelry.js?v=232"></script>',
+          after: '<script src="data/jewelry.js?v=233"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.2:2026.07.30': {
+      commit: 'a7dc191cd52ff51d0ac1b9725dd67a6b004b8d43',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.image-answer-list .choice { grid-template-columns: auto 1fr; justify-content: center; text-align: center; font-weight: 700; }',
+          after: '.image-answer-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=233', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=234', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=233"></script>',
+          after: '<script src="data/hvac.js?v=234"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.3:2026.07.30': {
+      commit: '68ffac7b36500383b303350f321450181fb0af22',
+      files: [
+        {
+          path: 'app.css',
+          after: '@media (min-width: 1101px) {',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=234', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=235', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=234"></script>',
+          after: '<script src="data/hvac.js?v=235"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.4:2026.07.30': {
+      commit: '5026c817ff7a8cd9768d3476953ad2811c7ce0d2',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.question-card.image-primary .image-answer-list { width:min(320px,64%); margin:0 auto; gap:6px; }',
+          after: '@media (min-width: 781px) {',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=235', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=236', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=235"></script>',
+          after: '<script src="data/hvac.js?v=236"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.5:2026.07.30': {
+      commit: '5b0a81d6e2e4010d8d95989fa8eace2f71067806',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.question-card.image-primary .image-answer-list { width:min(240px,48%); margin:0 auto; gap:5px; }',
+          after:
+            '.question-card.image-primary .image-answer-list { width:min(280px,55%); margin:0 auto; gap:6px; }',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=236', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=237', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=236"></script>',
+          after: '<script src="data/hvac.js?v=237"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.6:2026.07.30': {
+      commit: '363bdb652dcacc937c28aab69c0250de571a0133',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.question-card.image-primary .image-answer-list { width:min(280px,55%); margin:0 auto; gap:6px; }',
+          after:
+            '.question-card.image-primary .image-answer-list { width:min(320px,68%); margin:0 auto; gap:7px; }',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=237', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=238', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=237"></script>',
+          after: '<script src="data/hvac.js?v=238"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.7:2026.07.30': {
+      commit: 'a52401c273bf937100e52f59d28cfcb31f96eb29',
+      files: [
+        {
+          path: 'app.css',
+          before: '@media (min-width: 1101px) {',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=238', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=239', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=238"></script>',
+          after: '<script src="data/hvac.js?v=239"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.8:2026.07.30': {
+      commit: '571f245f07deb4e626957591eae1bf301df040dd',
+      files: [
+        {
+          path: 'app.js',
+          after: 'function clearIndexedLearningDatabase(name) {',
+          before: "navigator.serviceWorker.register('sw.js?v=239', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=239"></script>',
+          after: '<script src="data/hvac.js?v=240"></script>',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<script src="data/jewelry.js?v=239"></script>',
+          after: '<script src="data/jewelry.js?v=240"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.3.1:2026.07.30': {
+      commit: '48b1cfc030a31a5c602fe282a00075cb08b48022',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=232', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=233', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=232"></script>',
+          after: '<script src="data/hvac.js?v=233"></script>',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<script src="data/jewelry.js?v=232"></script>',
+          after: '<script src="data/jewelry.js?v=233"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.3.2:2026.07.30': {
+      commit: 'a7dc191cd52ff51d0ac1b9725dd67a6b004b8d43',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.image-answer-list .choice { grid-template-columns: auto 1fr; justify-content: center; text-align: center; font-weight: 700; }',
+          after: '.image-answer-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=233', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=234', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=233"></script>',
+          after: '<script src="data/hvac.js?v=234"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.3.3:2026.07.30': {
+      commit: '68ffac7b36500383b303350f321450181fb0af22',
+      files: [
+        {
+          path: 'app.css',
+          after: '@media (min-width: 1101px) {',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=234', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=235', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=234"></script>',
+          after: '<script src="data/hvac.js?v=235"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.3.4:2026.07.30': {
+      commit: '5026c817ff7a8cd9768d3476953ad2811c7ce0d2',
+      files: [
+        {
+          path: 'app.css',
+          before:
+            '.question-card.image-primary .image-answer-list { width:min(320px,64%); margin:0 auto; gap:6px; }',
+          after: '@media (min-width: 781px) {',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=235', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=236', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=235"></script>',
+          after: '<script src="data/hvac.js?v=236"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.3.9:2026.08.01': {
+      commit: 'bb71409eada43b1e1aa5e0e2fda2fef23939fd2a',
+      files: [
+        {
+          path: 'app.css',
+          after: '.learning-jump-control label { padding-left:7px; white-space:nowrap; }',
+        },
+        {
+          path: 'app.js',
+          after:
+            'const jumpNumbers = s.questions.map((question) => Number(question.number)).filter(Number.isFinite);',
+          before: "navigator.serviceWorker.register('sw.js?v=240', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<script src="data/hvac.js?v=240"></script>',
+          after: '<script src="data/hvac.js?v=241"></script>',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4:2026.08.01': {
+      commit: '4a28838dc2af46eb2e6ec4e72c7eb2ce0a796407',
+      files: [
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v243';",
+          after: "const CACHE = 'unified-industrial-cbt-v244';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.3:2026.08.01': {
+      commit: 'f1ad8e3767cad7f8dedb75ef30b1760364c85cd4',
+      files: [
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v245';",
+          after: "const CACHE = 'unified-industrial-cbt-v246';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.4:2026.08.01': {
+      commit: '4bceae64f74e06ef5bda95389f027c5b1f917772',
+      files: [
+        {
+          path: 'app.css',
+          after: '[data-visual-style="simpsons"] {',
+        },
+        {
+          path: 'app.js',
+          after: "const VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+          before: "setTheme(store.theme || 'system'); bindFocusable(); route();",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=231">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.3:2026.08.01': {
+      commit: 'f1ad8e3767cad7f8dedb75ef30b1760364c85cd4',
+      files: [
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v245';",
+          after: "const CACHE = 'unified-industrial-cbt-v246';",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.4:2026.08.01': {
+      commit: '4bceae64f74e06ef5bda95389f027c5b1f917772',
+      files: [
+        {
+          path: 'app.css',
+          after: '[data-visual-style="simpsons"] {',
+        },
+        {
+          path: 'app.js',
+          after: "const VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+          before: "setTheme(store.theme || 'system'); bindFocusable(); route();",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=231">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.5:2026.08.08': {
+      commit: '796b41c93c35257dda53a1a8eca28374edccf9aa',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=247', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=248', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.6:2026.08.08': {
+      commit: '65c8a22f9ef2b3afffa21649e16dc009f6710a08',
+      files: [
+        {
+          path: 'app.css',
+          after: '[data-visual-style="sunjae"] {',
+        },
+        {
+          path: 'app.js',
+          before: "const normalized = style === 'simpsons' ? 'simpsons' : 'default';",
+          after: "const normalized = style === 'simpsons' || style === 'sunjae' ? style : 'default';",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.7:2026.08.08': {
+      commit: 'f2804ad260ae6180f76c5668ab4c6701eef2dce6',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=249', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=250', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.8:2026.08.08': {
+      commit: '6d78b386fad248d90c62a1a12106929e4b0ed526',
+      files: [
+        {
+          path: 'app.js',
+          before: "const VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+          after: "const LEGACY_VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.4.9:2026.08.08': {
+      commit: '0ff485a466810c22396e012dc30cd69f437fdba3',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=250', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=253', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=253">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="manifest" href="manifest.webmanifest">',
+          after: '<link rel="manifest" href="jewelry.webmanifest">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5:2026.08.08': {
+      commit: '6658b2a0804e7bad6a82087eed4f7b55d5591c01',
+      files: [
+        {
+          path: 'src/cbt/catalog.ts',
+          after: "import { hvacAnswerHotspots } from './generatedHvacHotspots';",
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before: '.image-answer-hotspot.selected { background:rgba(23,115,207,.82); }',
+          after:
+            '.image-answer-hotspot:hover { border-color:rgba(26,111,196,.72); background:rgba(25,108,195,.1); box-shadow:0 0 0 2px rgba(255,255,255,.72); }',
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v255';",
+          after: "const CACHE = 'unified-industrial-cbt-v256';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.1:2026.08.08': {
+      commit: 'dca43505f4e5fae5627ad6a275375796df4c4a47',
+      files: [
+        {
+          path: 'src/cbt/generatedHvacHotspots.ts',
+          after: '"assets/hvac/assets/questions/2021_1/32.jpg" : [',
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v256';",
+          after: "const CACHE = 'unified-industrial-cbt-v257';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.2:2026.08.08': {
+      commit: '62ab941a3a4cb5946ee1d90f8d24a412166f16b3',
+      files: [
+        {
+          path: 'src/cbt/catalog.ts',
+          after: "import { reviewedHvacHotspots } from './reviewedHvacHotspots';",
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.image-answer-hotspot:hover { border-color:rgba(26,111,196,.72); background:rgba(25,108,195,.1); box-shadow:0 0 0 2px rgba(255,255,255,.72); }',
+          after:
+            '.source-image-actions small { min-width:0; color:var(--muted); font-size:.5rem; font-weight:750; line-height:1.35; }',
+        },
+        {
+          path: 'src/cbt/reviewedHvacHotspots.ts',
+          after:
+            'export const reviewedHvacHotspots: Record<string, Array<{ choice: number; x: number; y: number; width: number; height: number }>> = {',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.3:2026.08.08': {
+      commit: '149986d13ca7dda408d480264dd45fd09be2420e',
+      files: [
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.session-answer-guide {',
+          before:
+            '.image-answer-hotspot.correct { border-color:rgba(20,149,109,.95); background:rgba(20,149,109,.18); }',
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v258';",
+          after: "const CACHE = 'unified-industrial-cbt-v259';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.4:2026.08.08': {
+      commit: '72005640d631a90e8e4fb955007c1e4348b3585b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=255">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=256">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=255">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=256">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before: '.image-answer-hotspot.correct .image-answer-pick-marker { background:var(--green); }',
+          after: '.image-answer-pick-marker.correct { background:var(--green); }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.5:2026.08.08': {
+      commit: '796b41c93c35257dda53a1a8eca28374edccf9aa',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=247', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=248', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=247">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.6:2026.08.08': {
+      commit: '65c8a22f9ef2b3afffa21649e16dc009f6710a08',
+      files: [
+        {
+          path: 'app.css',
+          after: '[data-visual-style="sunjae"] {',
+        },
+        {
+          path: 'app.js',
+          before: "const normalized = style === 'simpsons' ? 'simpsons' : 'default';",
+          after: "const normalized = style === 'simpsons' || style === 'sunjae' ? style : 'default';",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=248">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.7:2026.08.08': {
+      commit: 'f2804ad260ae6180f76c5668ab4c6701eef2dce6',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=249', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=250', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=249">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.8:2026.08.08': {
+      commit: '6d78b386fad248d90c62a1a12106929e4b0ed526',
+      files: [
+        {
+          path: 'app.js',
+          before: "const VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+          after: "const LEGACY_VISUAL_STYLE_KEY = 'unified-cbt-visual-style';",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=250">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.4.9:2026.08.08': {
+      commit: '0ff485a466810c22396e012dc30cd69f437fdba3',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=250', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=253', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=252">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=253">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="manifest" href="manifest.webmanifest">',
+          after: '<link rel="manifest" href="jewelry.webmanifest">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.5.5:2026.08.09': {
+      commit: 'df633770385ceb085b0e01496e226a8d1ba72718',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=256">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=257">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=256">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=257">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: "export const GEM_APPRAISER_TARGET_KEY = 'gem-appraiser-target';",
+          before: 'return (window.CBT_DATA_JEWELRY || []).map(prepareCatalog);',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.6:2026.08.12': {
+      commit: '3c1dc9aafa516a8b946291a6f2bca21f6d90803e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=257">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=257">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: "import { hvacAnswerSegments } from './generatedHvacAnswerSegments';",
+          before: '? round.questions.map((question) => ({',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.7:2026.08.12': {
+      commit: '086840939319b6540ff935a5765ff870949cc0d0',
+      files: [
+        {
+          path: 'index.html',
+          before: '<script src="data/changelog-vue.js?v=258"></script>',
+          after: '<script src="data/changelog-vue.js?v=263"></script>',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<script src="data/changelog-vue.js?v=258"></script>',
+          after: '<script src="data/changelog-vue.js?v=263"></script>',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before:
+            "void navigator.serviceWorker.register('./sw.js?v=258', { updateViaCache: 'none' }).then((registration) => {",
+          after:
+            "void navigator.serviceWorker.register('./sw.js?v=263', { updateViaCache: 'none' }).then((registration) => {",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.8:2026.08.12': {
+      commit: 'e077b785e80f5be928d9a38b8ecc34737e93f731',
+      files: [
+        {
+          path: 'index.html',
+          before: '<script src="data/changelog-vue.js?v=263"></script>',
+          after: '<script src="data/changelog-vue.js?v=264"></script>',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<script src="data/changelog-vue.js?v=263"></script>',
+          after: '<script src="data/changelog-vue.js?v=264"></script>',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: 'overflow-y: auto;',
+          before:
+            '.feature-tour-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.5.9:2026.08.12': {
+      commit: '2f54d68487a2da26979018d40edacd4f34d8a064',
+      files: [
+        {
+          path: 'app.js',
+          before:
+            "theme: 'system', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {},",
+          after:
+            "theme: 'dark', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {},",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.6:2026.08.12': {
+      commit: '905feecf6ed33982ae3ec8fd918245a8c401da9e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=266">',
+        },
+        {
+          path: 'src/cbt/answerHotspotGeometry.ts',
+          after: "import type { AnswerHotspot, AnswerHotspotSegment } from './types';",
+        },
+        {
+          path: 'src/cbt/generatedHvacAnswerSegments.ts',
+          after: '"height": 23.73,',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.5.6:2026.08.12': {
+      commit: '2f54d68487a2da26979018d40edacd4f34d8a064',
+      files: [
+        {
+          path: 'app.js',
+          before:
+            "theme: 'system', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {},",
+          after:
+            "theme: 'dark', fontScale: 1, bookmarks: [], wrong: {}, attempts: {}, progress: {}, history: [], notes: {},",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=258">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.7:2026.08.14': {
+      commit: '5f7b5c418147cc37d5d04d7ee635a0b33ea38a99',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=266">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=271">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before: '.session-answer-guide {',
+          after:
+            '.question-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-items:start; }',
+        },
+        {
+          path: 'src/cbt/reviewedHvacAnswerSegments.ts',
+          after:
+            'export const reviewedHvacAnswerSegments: Record<string, Record<number, Array<{ x: number; y: number; width: number; height: number }>>> = {',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.7.1:2026.08.14': {
+      commit: '8350de7e5b9ad315a8db4186a45348c46cc669b0',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=272">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=273">',
+        },
+        {
+          path: 'sw.js',
+          before: "const CACHE = 'unified-industrial-cbt-v272';",
+          after: "const CACHE = 'unified-industrial-cbt-v273';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.8:2026.08.14': {
+      commit: '2a9279d912bb62d702628ece6fd766919bdec9a5',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=273">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '/* v2.8: selectable problem-solving layouts */',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.8.1:2026.08.14': {
+      commit: '78a684be16d1a726b3382bc2c5510162c589a557',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.solve-layout-options button:nth-child(3) strong { color:var(--muted); background:var(--surface); border:1px solid var(--line); }',
+          after:
+            '.solve-layout-options button:nth-child(3) strong { color:#07130f; background:linear-gradient(135deg,#77f4b2,#e4ff6c); box-shadow:none; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.9:2026.08.14': {
+      commit: '367643e4e5264b52bf1a8c6e6d2c9fb6b9422bf5',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.home-release-actions a.android-download { color:white; border-color:var(--primary); background:var(--primary); }',
+          before:
+            '.layout-comcbt,.layout-combat { padding-bottom:max(76px,calc(env(safe-area-inset-bottom) + 66px)); }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.8:2026.08.14': {
+      commit: '2a9279d912bb62d702628ece6fd766919bdec9a5',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=273">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=265">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '/* v2.8: selectable problem-solving layouts */',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.8.1:2026.08.14': {
+      commit: '78a684be16d1a726b3382bc2c5510162c589a557',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=280">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.solve-layout-options button:nth-child(3) strong { color:var(--muted); background:var(--surface); border:1px solid var(--line); }',
+          after:
+            '.solve-layout-options button:nth-child(3) strong { color:#07130f; background:linear-gradient(135deg,#77f4b2,#e4ff6c); box-shadow:none; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.9:2026.08.14': {
+      commit: '367643e4e5264b52bf1a8c6e6d2c9fb6b9422bf5',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=281">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.home-release-actions a.android-download { color:white; border-color:var(--primary); background:var(--primary); }',
+          before:
+            '.layout-comcbt,.layout-combat { padding-bottom:max(76px,calc(env(safe-area-inset-bottom) + 66px)); }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:2.9.1:2026.08.15': {
+      commit: '517814aa891687223f529027694c8d2999e2730b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.android-app-promo {',
+          before:
+            '.home-release-actions a.android-download { color:white; border-color:var(--primary); background:var(--primary); }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.0:2026.08.15': {
+      commit: '5be22938ffd7f3b40c64e0a4c3be09755f8b31a6',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=300">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=300">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.cloud-sync-form { padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); display:grid; gap:9px; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:2.9.1:2026.08.15': {
+      commit: '517814aa891687223f529027694c8d2999e2730b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=290">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.android-app-promo {',
+          before:
+            '.home-release-actions a.android-download { color:white; border-color:var(--primary); background:var(--primary); }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.0:2026.08.15': {
+      commit: '5be22938ffd7f3b40c64e0a4c3be09755f8b31a6',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=300">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=291">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=300">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.cloud-sync-form { padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); display:grid; gap:9px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.1:2026.08.21': {
+      commit: 'f25639784d882dc6a6411cdf5ff7fa4b895b844c',
+      files: [
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.start-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }',
+          after:
+            '.start-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before:
+            "void navigator.serviceWorker.register('./sw.js?v=300', { updateViaCache: 'none' }).then((registration) => {",
+          after:
+            "void navigator.serviceWorker.register('./sw.js?v=310', { updateViaCache: 'none' }).then((registration) => {",
+        },
+        {
+          path: 'src/cbt/reviewedHvacAnswerSegments.ts',
+          after: '"assets/hvac/assets/questions/2021_1/60.jpg": {',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.2:2026.08.21': {
+      commit: '601f4d2e105ddeabbd200b30195bccca23e4a645',
+      files: [
+        {
+          path: 'index.html',
+          before: '<script src="data/changelog-vue.js?v=300"></script>',
+          after: '<script src="data/changelog-vue.js?v=320"></script>',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          before: "const primaryKeys = ['hvac', 'safety', 'energy', 'maintenance'];",
+          after: 'return Boolean(item.question.sourceImage && (',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: ':root[data-theme="dark"] .question-image,',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.2.1:2026.08.21': {
+      commit: '055cd7057082627580ea4ba4a804ac93b77b85a9',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=206">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=321">',
+        },
+        {
+          path: 'app.css',
+          after: ':root[data-theme="dark"] .question-images img,',
+          before: 'font-family:"Arial Rounded MT Bold","Noto Sans KR",system-ui,sans-serif;',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=253', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=321', { updateViaCache: 'none' })",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.1:2026.08.21': {
+      commit: 'f25639784d882dc6a6411cdf5ff7fa4b895b844c',
+      files: [
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.start-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }',
+          after:
+            '.start-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before:
+            "void navigator.serviceWorker.register('./sw.js?v=300', { updateViaCache: 'none' }).then((registration) => {",
+          after:
+            "void navigator.serviceWorker.register('./sw.js?v=310', { updateViaCache: 'none' }).then((registration) => {",
+        },
+        {
+          path: 'src/cbt/reviewedHvacAnswerSegments.ts',
+          after: '"assets/hvac/assets/questions/2021_1/60.jpg": {',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.2.1:2026.08.21': {
+      commit: '055cd7057082627580ea4ba4a804ac93b77b85a9',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=206">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=321">',
+        },
+        {
+          path: 'app.css',
+          after: ':root[data-theme="dark"] .question-images img,',
+          before: 'font-family:"Arial Rounded MT Bold","Noto Sans KR",system-ui,sans-serif;',
+        },
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=253', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=321', { updateViaCache: 'none' })",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.3:2026.08.22': {
+      commit: 'c44621b974ef0a252911e0d908d92a22a7716312',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=321', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=330', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=321">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=321">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.3.1:2026.08.22': {
+      commit: '1dbfccbea2045d646b4be5dc789fa7680891b17d',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=330', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=331', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4:2026.08.22': {
+      commit: 'de2cbc470d0e7cf668a7b5c90315cd92bca3f288',
+      files: [
+        {
+          path: 'app.css',
+          before: '[data-theme="dark"] {',
+        },
+        {
+          path: 'app.js',
+          before: 'const DATASETS = [',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4.1:2026.08.22': {
+      commit: '559adee70617f6c53ca03424631a8bdcae385b6e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          after: 'numberOrigins?: string[];',
+          before: 'if (/냉동톤|\\bRT\\b/i.test(source)) return {',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4.2:2026.08.22': {
+      commit: 'e3f89b1ce77607d321a72c94c00bf79868d938f0',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            ':root[data-native-app="true"] .session-status-strip > span { min-height:25px; padding:3px 6px; }',
+          after: ':root[data-native-app="true"] .session-status-strip > span,',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4.3:2026.08.22': {
+      commit: '218d94ec7d7424a8672b42bd2a6eb91c411168c3',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.prediction-start-card > header { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; }',
+          before:
+            '.guide-notice strong { flex:none; color:#16805f; font-size:.68rem; }.guide-notice p { margin:0; color:var(--muted); font-size:.64rem; line-height:1.65; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4.4:2026.08.22': {
+      commit: '9fc0e0aa04100bf7dafbfd0486b7c311bb3ef689',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.calculation-explanation > div { display:grid; grid-template-columns:25px 1fr; gap:9px; align-items:start; }',
+          after:
+            '.calculation-explanation > div { display:grid; grid-template-columns:58px minmax(0,1fr); gap:11px; align-items:start; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.4.5:2026.08.22': {
+      commit: '6c6755e18dce2c9cdb11fb1026abae78551ebf8d',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.calculation-explanation > div { display:grid; grid-template-columns:58px minmax(0,1fr); gap:11px; align-items:start; }',
+          after:
+            '.calculation-explanation > div { display:grid; grid-template-columns:54px minmax(0,1fr); gap:9px; align-items:start; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.5:2026.08.22': {
+      commit: 'fddc4fa5333707334f23231ec5a7bddcd77dc0b1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          after: 'reliable?: boolean;',
+          before:
+            'return asksForQuantity || (hasFormulaSignal && numericChoiceCount >= 3 && /다음|조건|때|경우|관계/i.test(prompt));',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.3:2026.08.22': {
+      commit: 'c44621b974ef0a252911e0d908d92a22a7716312',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=321', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=330', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=321">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=321">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.3.1:2026.08.22': {
+      commit: '1dbfccbea2045d646b4be5dc789fa7680891b17d',
+      files: [
+        {
+          path: 'app.js',
+          before: "navigator.serviceWorker.register('sw.js?v=330', { updateViaCache: 'none' })",
+          after: "navigator.serviceWorker.register('sw.js?v=331', { updateViaCache: 'none' })",
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=330">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4:2026.08.22': {
+      commit: 'de2cbc470d0e7cf668a7b5c90315cd92bca3f288',
+      files: [
+        {
+          path: 'app.css',
+          before: '[data-theme="dark"] {',
+        },
+        {
+          path: 'app.js',
+          before: 'const DATASETS = [',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=331">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4.1:2026.08.22': {
+      commit: '559adee70617f6c53ca03424631a8bdcae385b6e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=340">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          after: 'numberOrigins?: string[];',
+          before: 'if (/냉동톤|\\bRT\\b/i.test(source)) return {',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4.2:2026.08.22': {
+      commit: 'e3f89b1ce77607d321a72c94c00bf79868d938f0',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=341">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            ':root[data-native-app="true"] .session-status-strip > span { min-height:25px; padding:3px 6px; }',
+          after: ':root[data-native-app="true"] .session-status-strip > span,',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4.3:2026.08.22': {
+      commit: '218d94ec7d7424a8672b42bd2a6eb91c411168c3',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=342">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.prediction-start-card > header { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; }',
+          before:
+            '.guide-notice strong { flex:none; color:#16805f; font-size:.68rem; }.guide-notice p { margin:0; color:var(--muted); font-size:.64rem; line-height:1.65; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4.4:2026.08.22': {
+      commit: '9fc0e0aa04100bf7dafbfd0486b7c311bb3ef689',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=343">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.calculation-explanation > div { display:grid; grid-template-columns:25px 1fr; gap:9px; align-items:start; }',
+          after:
+            '.calculation-explanation > div { display:grid; grid-template-columns:58px minmax(0,1fr); gap:11px; align-items:start; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.4.5:2026.08.22': {
+      commit: '6c6755e18dce2c9cdb11fb1026abae78551ebf8d',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=344">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.calculation-explanation > div { display:grid; grid-template-columns:58px minmax(0,1fr); gap:11px; align-items:start; }',
+          after:
+            '.calculation-explanation > div { display:grid; grid-template-columns:54px minmax(0,1fr); gap:9px; align-items:start; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.5:2026.08.22': {
+      commit: 'fddc4fa5333707334f23231ec5a7bddcd77dc0b1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=345">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          after: 'reliable?: boolean;',
+          before:
+            'return asksForQuantity || (hasFormulaSignal && numericChoiceCount >= 3 && /다음|조건|때|경우|관계/i.test(prompt));',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.5.1:2026.08.23': {
+      commit: '9a316ba981e9c497c3a12d2f44ac7a3b928ce129',
+      files: [
+        {
+          path: 'index.html',
+          after: '<meta name="mobile-web-app-capable" content="yes">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'jewelry.html',
+          after: '<meta name="mobile-web-app-capable" content="yes">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.ios-pwa-floating-trigger:hover { transform:translateY(-2px); box-shadow:0 17px 38px rgba(15,77,151,.36); }',
+          before: '.patch-apk-download > a { grid-column:1/-1; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.5.2:2026.08.23': {
+      commit: '292faa15eb1ca6acb76341b43e5c3f3093714768',
+      files: [
+        {
+          path: 'index.html',
+          before: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+          after:
+            '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+          after:
+            '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: 'html, body { touch-action: pan-x pan-y; }',
+          before:
+            '.page-content { width: min(100% - 22px, 760px); padding-top: 15px; padding-bottom: 94px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.5.3:2026.08.23': {
+      commit: '70e18eb998438eb9e1c51f7b7af0a5f01185f7f2',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=352">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=352">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            ':root[data-visual-style="simpsons"] .theme-nav-character.simpsons-scene-exercise { object-position:48% 44%; transform:scale(1.28); }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.5.4:2026.08.23': {
+      commit: 'f2fe2f95a603f00cfce542a9102ffa0b1f06d4c1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before:
+            "void navigator.serviceWorker.register('./sw.js?v=353', { updateViaCache: 'none' }).then((registration) => {",
+          after:
+            "void navigator.serviceWorker.register('./sw.js?v=354', { updateViaCache: 'none' }).then((registration) => {",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.6:2026.08.23': {
+      commit: '55aafa95d53a6847f1f31597c356fd4371c7fe3e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=360">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=360">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.experimental-options button:first-child strong { color:#fff; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.5.1:2026.08.23': {
+      commit: '9a316ba981e9c497c3a12d2f44ac7a3b928ce129',
+      files: [
+        {
+          path: 'index.html',
+          after: '<meta name="mobile-web-app-capable" content="yes">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'jewelry.html',
+          after: '<meta name="mobile-web-app-capable" content="yes">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=350">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.ios-pwa-floating-trigger:hover { transform:translateY(-2px); box-shadow:0 17px 38px rgba(15,77,151,.36); }',
+          before: '.patch-apk-download > a { grid-column:1/-1; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.5.2:2026.08.23': {
+      commit: '292faa15eb1ca6acb76341b43e5c3f3093714768',
+      files: [
+        {
+          path: 'index.html',
+          before: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+          after:
+            '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+          after:
+            '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: 'html, body { touch-action: pan-x pan-y; }',
+          before:
+            '.page-content { width: min(100% - 22px, 760px); padding-top: 15px; padding-bottom: 94px; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.5.3:2026.08.23': {
+      commit: '70e18eb998438eb9e1c51f7b7af0a5f01185f7f2',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=352">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=352">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            ':root[data-visual-style="simpsons"] .theme-nav-character.simpsons-scene-exercise { object-position:48% 44%; transform:scale(1.28); }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.5.4:2026.08.23': {
+      commit: 'f2fe2f95a603f00cfce542a9102ffa0b1f06d4c1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=353">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before:
+            "void navigator.serviceWorker.register('./sw.js?v=353', { updateViaCache: 'none' }).then((registration) => {",
+          after:
+            "void navigator.serviceWorker.register('./sw.js?v=354', { updateViaCache: 'none' }).then((registration) => {",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.6:2026.08.23': {
+      commit: '55aafa95d53a6847f1f31597c356fd4371c7fe3e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=360">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=354">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=360">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.experimental-options button:first-child strong { color:#fff; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.6.2:2026.08.24': {
+      commit: '3dc52a840e32d48103de18253b5b63967d17fe78',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=361">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=361">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+        },
+        {
+          path: 'src/cbt/hvacCalculatorSheet.ts',
+          before: "formula: 'Q = 물 질량 × 물 비열 × 온도차', calculatorFormula: 'Q = 질량 × (C) × ΔT',",
+          after:
+            "formula: 'Q = 물 질량 × 물 비열(C) × 온도차', calculatorFormula: 'Q = 질량 × 물 비열(C) × ΔT',",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.7:2026.08.24': {
+      commit: '5934277522236693f838c5461371f89e7954204a',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          before: 'const source = `${questionSource} ${comcbtExplanation}`.trim();',
+          after:
+            "const primaryExplanation = plainText(String(item.question.explanation || item.question.explanationHtml || '')",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.8:2026.08.24': {
+      commit: '2de24e003f071248753a45bd599d7870dda35cbc',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+        },
+        {
+          path: 'src/admin/admin.css',
+          before: '.admin-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }',
+          after: '.admin-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.8.1:2026.08.24': {
+      commit: '97f79613bdba2b2669b417116447aab953e31b6d',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.pwa-error-notice { border-color:color-mix(in srgb,#ff9d45 55%,var(--line)); }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.9:2026.08.24': {
+      commit: '6efa8ef9c4f44f14afaff3a144c71a00facc50d1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+        },
+        {
+          path: 'vite.config.ts',
+          before: "const buildVersion = '381';",
+          after: "const buildVersion = '390';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.9.1:2026.08.24': {
+      commit: 'ec6ed2c2d8ca4d5ed6fe87f8d646750d9c5c4531',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+        },
+        {
+          path: 'vite.config.ts',
+          before: "const buildVersion = '390';",
+          after: "const buildVersion = '391';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:3.9.2:2026.08.24': {
+      commit: '21f49ac214c4362603ead9b861cbb4d0ae5381ac',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.ai-prompt-modal > footer { padding:15px 23px 21px; display:grid; grid-template-columns:.72fr 1.28fr; gap:8px; }',
+          after:
+            '.ai-prompt-modal > footer { padding:15px 23px 21px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.6.2:2026.08.24': {
+      commit: '3dc52a840e32d48103de18253b5b63967d17fe78',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=361">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=361">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+        },
+        {
+          path: 'src/cbt/hvacCalculatorSheet.ts',
+          before: "formula: 'Q = 물 질량 × 물 비열 × 온도차', calculatorFormula: 'Q = 질량 × (C) × ΔT',",
+          after:
+            "formula: 'Q = 물 질량 × 물 비열(C) × 온도차', calculatorFormula: 'Q = 질량 × 물 비열(C) × ΔT',",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.7:2026.08.24': {
+      commit: '5934277522236693f838c5461371f89e7954204a',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=362">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+        },
+        {
+          path: 'src/cbt/calculationGuide.ts',
+          before: 'const source = `${questionSource} ${comcbtExplanation}`.trim();',
+          after:
+            "const primaryExplanation = plainText(String(item.question.explanation || item.question.explanationHtml || '')",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.8:2026.08.24': {
+      commit: '2de24e003f071248753a45bd599d7870dda35cbc',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=370">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+        },
+        {
+          path: 'src/admin/admin.css',
+          before: '.admin-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }',
+          after: '.admin-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.8.1:2026.08.24': {
+      commit: '97f79613bdba2b2669b417116447aab953e31b6d',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=380">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.pwa-error-notice { border-color:color-mix(in srgb,#ff9d45 55%,var(--line)); }',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.9:2026.08.24': {
+      commit: '6efa8ef9c4f44f14afaff3a144c71a00facc50d1',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=381">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+        },
+        {
+          path: 'vite.config.ts',
+          before: "const buildVersion = '381';",
+          after: "const buildVersion = '390';",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.9.1:2026.08.24': {
+      commit: 'ec6ed2c2d8ca4d5ed6fe87f8d646750d9c5c4531',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=390">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+        },
+        {
+          path: 'vite.config.ts',
+          before: "const buildVersion = '390';",
+          after: "const buildVersion = '391';",
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:3.9.2:2026.08.24': {
+      commit: '21f49ac214c4362603ead9b861cbb4d0ae5381ac',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=391">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.ai-prompt-modal > footer { padding:15px 23px 21px; display:grid; grid-template-columns:.72fr 1.28fr; gap:8px; }',
+          after:
+            '.ai-prompt-modal > footer { padding:15px 23px 21px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.0:2026.08.28': {
+      commit: 'a3eafaefe1f641df6268c8a7d4b1234e2593131b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: 'const primaryKeys = [',
+          before: 'return Boolean(item.question.sourceImage && (',
+        },
+      ],
+      archive: true,
+    },
+    'jewelry:4.0:2026.08.28': {
+      commit: 'a3eafaefe1f641df6268c8a7d4b1234e2593131b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=392">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: 'const primaryKeys = [',
+          before: 'return Boolean(item.question.sourceImage && (',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.1:2026.08.29': {
+      commit: '33fe418ac9fbecae0f7738ae718ff0be9ff3639b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=410">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=400">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=410">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '.practical-filter-tabs { margin:0 0 14px; display:flex; flex-wrap:wrap; gap:7px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.2:2026.08.29': {
+      commit: 'c6315a3f1651f5c720058d1d63315f82bf992bef',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=410">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=420">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=410">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=420">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: "if (key === 'information-engineer') {",
+          before: 'rounds = rounds.filter((round) => round.subjects.length === 4);',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.3:2026.08.29': {
+      commit: 'fd93fb5f91c256ca25f8883be29db27bbb73183f',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=420">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=430">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=420">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=430">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.practical-exam-facts span { padding:12px 10px; color:var(--muted); font-size:.7rem; text-align:center; }',
+          before:
+            '.practical-question-grid details { border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.4:2026.08.30': {
+      commit: '7129b13e436b6f025140fafa05cea2098dcac4bc',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=430">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=440">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=430">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=440">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          before:
+            '.practical-toolbar { margin-bottom:16px; display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:10px; }',
+          after:
+            '.practical-toolbar { margin-bottom:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,190px) 230px; gap:10px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.5:2026.08.31': {
+      commit: '7f9a0e2114b1be1b43c8b2f409dabeea2fe49ef6',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=440">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=450">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=440">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=450">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.practical-mode-switch > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.6:2026.08.31': {
+      commit: '8dba076e52fba4eec42669f943e3375d4274f84a',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=321">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=460">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=450">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=460">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=450">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=460">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.6.1:2026.09.02': {
+      commit: '5815c5e0fed87acf576f572235f09962ceac1ef5',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=460">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=461">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=460">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=461">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=460">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=461">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.7:2026.09.03': {
+      commit: 'f40ffb582cb73e05e026d7dca35bb334dcfdb3e9',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=461">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=470">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=461">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=470">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '/* v4.7 선택형 UI 실험실: OFF에서는 아래 규칙이 전혀 적용되지 않습니다. */',
+          before: '.feature-tour > header { align-items:flex-start; flex-direction:column; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.8:2026.09.05': {
+      commit: '93be307ad891adca1ad720bc598a7eb2e03d30ea',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=470">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=480">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=470">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=480">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after:
+            '.practical-quick-start { margin:0 0 14px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.9:2026.09.06': {
+      commit: '188e82e4f838f8d262d0e638d5d4789fc36f15b3',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=481">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=490">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=481">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=490">',
+        },
+        {
+          path: 'src/cbt/main.ts',
+          before: "import './uiFrameworkThemes.css';",
+          after: "import './uiShells.css';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.9.1:2026.09.06': {
+      commit: '7ef661758c022f87ff20f6a68d4bcbac47c3ab74',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=490">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=491">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=490">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=491">',
+        },
+        {
+          path: 'src/cbt/cbt.css',
+          after: '@media (min-width:1921px) {',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:4.9.2:2026.09.07': {
+      commit: '24962829f8c9eb8ce74122976c75d873247437a8',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=491">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=492">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=491">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=492">',
+        },
+        {
+          path: 'vite.config.ts',
+          before: "const buildVersion = '491';",
+          after: "const buildVersion = '492';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.0:2026.09.07': {
+      commit: '6dc265db47386197279958914616db7879b23395',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=492">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=500">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=492">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=500">',
+        },
+        {
+          path: 'src/cbt/qualificationRules.ts',
+          after:
+            "'forklift-craftsman': totalRule('지게차운전기능사', 'https://www.q-net.or.kr/crf005.do?gId=&gSite=Q&id=crf00503s02&jmCd=7875&jmInfoDivCcd=B0'),",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1:2026.09.10': {
+      commit: '89f67f1c1a7c3309e94cd203b9ab185824719bab',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=500">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=510">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=500">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=510">',
+        },
+        {
+          path: 'src/cbt/hvacPracticalTraining.ts',
+          after: 'export function practicalContainsNumber(draft: string, expected: string): boolean {',
+          before:
+            'const matches = prompt.answer.match(/(?:kW|W|kJ\\/kg|kJ|kcal\\/h|MPa|kPa|Pa|kg\\/s|kg\\/h|kg|m³\\/min|m³\\/h|m³|m\\/s|mm|cm|m|℃|°C|%|rpm|COP)/gi) || [];',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.1:2026.09.10': {
+      commit: 'e6297160a7a2b33b1e224dc3c8766e31cf96ab5b',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=510">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=511">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=510">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=511">',
+        },
+        {
+          path: 'src/cbt/cloudSync.ts',
+          after:
+            "import { differingLearningCopies, listSyncRecoveries, preserveLearningCopies, restoreLearningCopy, type SyncRecovery } from './syncRecovery';",
+          before: 'exams: await db.exams.toArray(),',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.2:2026.09.12': {
+      commit: '84d18cbc894be7bbf22cdaf768e94d0d2807f780',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=511">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=512">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=511">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=512">',
+        },
+        {
+          path: 'src/cbt/practicalWorkspace.css',
+          before:
+            '.practical-question-body .practical-prompt-image { width: 100%; height: auto; max-height: none; object-fit: contain; }',
+          after:
+            '.practical-question-body .practical-prompt-image { width: 100%; height: auto; min-height: 0; max-height: none; object-fit: contain; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.3:2026.09.14': {
+      commit: '24f8bcbb1d927ae3c3eb3a15c73509312e03304e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=512">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=513">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=512">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=513">',
+        },
+        {
+          path: 'src/cbt/practicalMaterialPeriod.ts',
+          after: "import type { PracticalPrompt } from './hvacPracticalTypes';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.4:2026.09.15': {
+      commit: 'e7cd31e0a3d375761627afcc3005a43caccc5e10',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=513">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=514">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=513">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=514">',
+        },
+        {
+          path: 'src/cbt/hvacPracticalPhotos.ts',
+          after: "import rows from '../../data/hvac-practical-photo-20260917.json';",
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.5:2026.09.17': {
+      commit: '3e314e274d49cbd2206ea8167b5f03dd97bd8c56',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=514">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=515">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=514">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=515">',
+        },
+        {
+          path: 'src/cbt/practicalWorkspace.css',
+          after:
+            '.practical-library-shelves { margin: 12px 0 16px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.2:2026.09.19': {
+      commit: '1c1f8cebee36c8f99076dc3607d018d4c19d97c8',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=515">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=520">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=515">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=520">',
+        },
+        {
+          path: 'src/cbt/practicalWorkspace.css',
+          before:
+            '.practical-library-shelves { margin: 12px 0 16px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }',
+          after:
+            '.practical-room-header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; }',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3:2026.10.01': {
+      commit: 'e60a3191c7ac03e30ca9ecafa01952b1c8cd57e5',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=520">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=530">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=520">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=530">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          after: 'const catalogLoads = new Map<string, Promise<Catalog>>();',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4:2026.10.01': {
+      commit: '7441753092185e00c872d14b95bcc9417812b75d',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=530">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=540">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=530">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=540">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          before: 'script.src = new URL(`data/${key}.js?v=530`, document.baseURI).href;',
+          after: 'script.src = new URL(`data/${key}.js?v=540`, document.baseURI).href;',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4.1:2026.10.01': {
+      commit: '7270f732f78b746f1341aa121483b8e28b6e273e',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=540">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=541">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=540">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=541">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          before: 'script.src = new URL(`data/${key}.js?v=540`, document.baseURI).href;',
+          after: 'script.src = new URL(`data/${key}.js?v=541`, document.baseURI).href;',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4.2:2026.10.01': {
+      commit: '8263d16e07a0d31b978818926b879d418d4e131a',
+      files: [
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=541">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=542">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=541">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=542">',
+        },
+        {
+          path: 'src/cbt/catalog.ts',
+          before: 'script.src = new URL(`data/${key}.js?v=541`, document.baseURI).href;',
+          after: 'script.src = new URL(`data/${key}.js?v=542`, document.baseURI).href;',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4.3:2026.10.01': {
+      commit: 'a299c97394920b421a417b6e616a5dae112160ad',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=462">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=543">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=542">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=543">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=542">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=543">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4.4:2026.10.01': {
+      commit: '6a5489c76fbc947a4c7745c788dfc5f2a490519a',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=543">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=544">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=543">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=544">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=543">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=544">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4.5:2026.10.01': {
+      commit: 'd504b199d4e20e63663e93bc53e8202bf138bd2a',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=544">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=545">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=544">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=545">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=544">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=545">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.5:2026.10.06': {
+      commit: '51abc47763b17269067e1f869ef1007370db09e9',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=545">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=550">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=545">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=545">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.5.1:2026.10.07': {
+      commit: 'a5d93a65902792be3a4df7aaf79d699d9ed58cb8',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=560">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.5.2:2026.10.07': {
+      commit: 'a5d93a65902792be3a4df7aaf79d699d9ed58cb8',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=560">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.6:2026.10.07': {
+      commit: 'a5d93a65902792be3a4df7aaf79d699d9ed58cb8',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=560">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=550">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7:2026.10.07': {
+      commit: '7361113842a9e490646447e86ddfde1585ec172b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=560">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=570">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=570">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=560">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=570">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8:2026.10.07': {
+      commit: 'c19549710082c47faf5ecc4cb053878d183fc5b2',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=570">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=580">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=570">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=580">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=570">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=580">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.1:2026.10.07': {
+      commit: '1c98341bba880060a682db264e87a70316b45c4b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=580">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=581">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=580">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=581">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=580">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=581">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.2:2026.10.08': {
+      commit: 'f9a4bdb7fe1f3d0c0c9679fa0a42a5aa8ace1bbe',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=581">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=582">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=581">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=582">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=581">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=582">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.3:2026.10.08': {
+      commit: '053af5633df6bf0a7a3203e239b290a271a36b60',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=582">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=583">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=582">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=583">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=582">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=583">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.4:2026.10.11': {
+      commit: '4cb785bad706fdb29e673eda4e1ff44af544ae3f',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=583">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=584">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=583">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=584">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=583">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=584">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.5:2026.10.12': {
+      commit: 'cb474221dd98e0985c51d67d7115cb1286127caa',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=584">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=585">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=584">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=585">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=584">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=585">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.6:2026.10.12': {
+      commit: '3705ef7887adfb943b0b0781b5f4ca65cf48554b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=585">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=586">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=585">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=586">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=585">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=586">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9:2026.10.13': {
+      commit: 'bea664b50ad22764482187d7a8d8288cfeff94ae',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=586">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=590">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=586">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=590">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=586">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=590">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.1:2026.10.13': {
+      commit: 'be148e31755c9475d5493e8b9d2ed7e694c3389d',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=590">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=591">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=590">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=591">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=590">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=591">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.2:2026.10.14': {
+      commit: '162a8aa87eeeb59e300f7b41dd1cc500e7e2c404',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=591">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=592">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=591">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=592">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=591">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=592">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.3:2026.10.14': {
+      commit: 'b380ddd0c18db0bed910708be156b26dc71bac21',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=592">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=593">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=592">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=593">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=592">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=593">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.4:2026.10.14': {
+      commit: '21e9499615c06a0cd7ccb18afd2c1d643e9a9d5e',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=593">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=594">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=593">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=594">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=593">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=594">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.5:2026.10.14': {
+      commit: 'c937777047543a52bd485838a52664e6a73995a7',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=594">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=595">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=594">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=595">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=594">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=595">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.6:2026.10.16': {
+      commit: '33dfdf26739566848be5d8efc6b35fa49c0fe2fc',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=595">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=596">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=595">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=596">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=595">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=596">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1:2026.10.17': {
+      commit: '6dc79bde40be05b8fab7e389fa8717bd75cc29b9',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=600">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=603">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=600">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=600">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.7:2026.10.17': {
+      commit: '627807b3679c456aa2dc77f324dcd5c840b86395',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=596">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=597">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=596">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=597">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=596">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=597">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.8:2026.10.17': {
+      commit: '02d0b54db41dc7507494e9dbd52795387bd4c245',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=597">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=598">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=597">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=598">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=597">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=598">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.9:2026.10.17': {
+      commit: 'be73aeb37970cc544b50955376ae1faf094c331e',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=598">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=599">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=598">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=599">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=598">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=599">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.1:2026.10.18': {
+      commit: 'dc7417302eae626bda7d0dc53979b2ff98f40ab5',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=605">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.2:2026.10.19': {
+      commit: 'dc7417302eae626bda7d0dc53979b2ff98f40ab5',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=605">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=603">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.3:2026.10.19': {
+      commit: 'c7eb37b869a6be12bede6ab1917156aa814e20b2',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=605">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=606">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=606">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=605">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=606">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.4:2026.10.19': {
+      commit: '7d08bd548f9cbfe6ef721b50a0b971f8e64b0706',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=606">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=607">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=606">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=607">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=606">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=607">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.1.5:2026.10.19': {
+      commit: 'ccd202454e900fb046a54933baea3bff511893dd',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=607">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=608">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=607">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=608">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=607">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=608">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.2:2026.10.20': {
+      commit: 'd5c6117f1c29a323085d6e714878af3ef6f175c2',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=608">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=609">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=608">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=609">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=608">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=609">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.2.1:2026.10.21': {
+      commit: '845b206d6678ce218bada4f69ed16b03e9ca005c',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=609">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=610">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=609">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=610">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=609">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=610">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3:2026.10.21': {
+      commit: '58f39fc32272371228ce0b17c7535ae51abccc09',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=610">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=611">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=610">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=611">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=610">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=611">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3.1:2026.10.23': {
+      commit: '947a3a00f216bf793c23b8902c938a1de6d9a619',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=611">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=612">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=611">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=612">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=611">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=612">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3.2:2026.10.23': {
+      commit: '1618d0b38d0377c4211aa320b8ad7e890b24592a',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=612">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=613">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=612">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=613">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=612">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=613">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3.3:2026.10.24': {
+      commit: '0b644d93a1d3140fa4795ca4f6a147e1fcf2116c',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=613">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=614">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=613">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=614">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=613">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=614">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3.4:2026.10.24': {
+      commit: '5d5d001c5c8da3c6f71a5f0a7dac4c5b5a2b18d1',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=614">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=615">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=614">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=615">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=614">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=615">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.3.5:2026.10.25': {
+      commit: '3d4aaad85a2c6eb83c6a5ddb54134b6558a88b00',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=615">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=616">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=615">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=616">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=615">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=616">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.4:2026.10.28': {
+      commit: 'c5c7ac9a6b6cb81c75889be849b887f70f469c3f',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=616">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=617">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=616">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=617">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=616">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=617">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.5:2026.10.29': {
+      commit: 'c4e0fe2e5eede76a3d06167bc7c482dd822fed5f',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=617">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=618">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=617">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=618">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=617">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=618">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.5.1:2026.10.29': {
+      commit: '660457803522c45acdd10ca8045516c0031243e5',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=618">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=619">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=618">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=619">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=618">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=619">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.6:2026.10.31': {
+      commit: '88fb43e0058711efc156d79f8cd723be87179f12',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=619">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=621">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=619">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=621">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=619">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=621">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7:2026.11.02': {
+      commit: '73ae817a9fed4d5ef24ee7230bf09fa66041c7e8',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=621">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=622">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=621">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=622">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=621">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=622">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7.1:2026.11.02': {
+      commit: 'f128cfb1f8a41ca2a61483d47c911444bd2ea74b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=622">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=623">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=622">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=623">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=622">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=623">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7.2:2026.11.03': {
+      commit: 'a38516036c1e95c974038665c85db782c8f25c78',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=623">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=624">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=623">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=624">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=623">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=624">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7.3:2026.11.03': {
+      commit: '997bd2cd2ba13bac7036bc507faad36fddb28af7',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=624">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=625">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=624">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=625">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=624">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=625">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.7.4:2026.11.03': {
+      commit: '7a2ea20e432c55172adfe144ba107fa9fb61954e',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=625">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=626">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=625">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=626">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=625">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=626">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8:2026.11.03': {
+      commit: '510dde23171fa6a083a4c57f6c48d4eec9474387',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=626">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=628">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=626">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=628">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=626">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=628">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.1:2026.11.04': {
+      commit: '984c6179d2b779300aa10082fcfc932f97f52a06',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=628">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=629">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=628">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=629">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=628">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=629">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.2:2026.11.04': {
+      commit: '1d7fa8c8dd40fbf3aec752b506bdeb4a56d33fe8',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=629">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=630">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=629">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=630">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=629">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=630">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.3:2026.11.04': {
+      commit: 'c62a1f55d2650e05f54c2a1db63cbc1de35c3d40',
+      files: [
+        {
+          path: 'admin.html',
+          after: '<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">',
+          before: '<meta name="robots" content="noindex,nofollow,noarchive">',
+        },
+        {
+          path: 'index.html',
+          after: '<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=630">',
+        },
+        {
+          path: 'jewelry.html',
+          after: '<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=630">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.8.4:2026.11.04': {
+      commit: '1a31ed37504a082b2c2001ea3015033cf849550b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=633">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9:2026.11.04': {
+      commit: '1a31ed37504a082b2c2001ea3015033cf849550b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=633">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=631">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:5.9.1:2026.11.05': {
+      commit: '80c8b1b6810d011d4576c768855effd14ad99393',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=633">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=634">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=634">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=633">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=634">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.0:2026.11.05': {
+      commit: '7c65dfc3a0f7f00eb0b7b0e5a62accbde3da10a2',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=634">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=635">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=634">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=635">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=634">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=635">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.0.1:2026.11.06': {
+      commit: '41f76cb66ef0474414d31c869831c8ec7c6a787c',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=635">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=636">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=635">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=636">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=635">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=636">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.1:2026.11.10': {
+      commit: '8acd64d49b2e3f019cbbe38ef3adbd3bb29ae668',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=636">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=637">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=636">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=637">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=636">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=637">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.1.2:2026.11.13': {
+      commit: '08f90cb351c118e9ba3ead0fdb2e45d30bf6b3cb',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=640">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=641">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=640">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=641">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=640">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=641">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.2.1:2026.11.16': {
+      commit: '2cbf7627c19f1cac616c1454308f4fc2d4ae465f',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=642">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=643">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=642">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=643">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=642">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=643">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.2.2:2026.11.17': {
+      commit: '2de1845259a411c6cb7009e1ed451873c333ba56',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=643">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=644">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=643">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=644">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=643">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=644">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.2.3:2026.11.18': {
+      commit: 'e427fe69040d3f456b3807c2eea918b490c02413',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=644">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=645">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=644">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=645">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="stylesheet" href="modern/cbt.css?v=644">',
+          after: '<link rel="stylesheet" href="modern/cbt.css?v=645">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.3.2:2026.11.19': {
+      commit: '49bc1c61ae0540cce1f6372ea0b76dea76601bf9',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=801">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=802">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=801">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=802">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=801">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=802">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.3.3:2026.11.19': {
+      commit: '3423564a850f4d5adf0fad2fd0579f562fb567a6',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=802">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=803">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=802">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=803">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=802">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=803">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.3.4:2026.11.19': {
+      commit: '9dc898e53d45fd924428f6e4600c40f3ce6bab54',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=803">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=804">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=803">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=804">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=803">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=804">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.5.1:2026.11.20': {
+      commit: 'e95bdf6a091730bf5f294402fbc64668f67e8bae',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=821">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=822">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=821">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=822">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=821">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=822">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.5.2:2026.11.20': {
+      commit: '365517f8fb2584077fb622eaeeb76b13d1dd8254',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=822">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=823">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=822">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=823">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=822">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=823">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.5.3:2026.11.20': {
+      commit: '88ef0aa20f0ece1632bb7982f3b16cce45f42e85',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=823">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=824">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=823">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=824">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=823">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=824">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6:2026.11.20': {
+      commit: '5901da6fdca6cffb380bffbd6c1d48a67ce665a7',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=824">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=825">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=824">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=825">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=824">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=825">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.1:2026.11.20': {
+      commit: '5c434472b77204472e41b248346bcfc549a414aa',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=825">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=826">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=825">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=826">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=825">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=826">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.2:2026.11.23': {
+      commit: 'dc267bf548ac58a828da83b1eec9e58c35de8cad',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=826">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=827">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=826">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=827">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=826">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=827">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.3:2026.11.23': {
+      commit: 'f8c812a0dc385712f38f067e39fd9fe63207d327',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=827">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=828">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=827">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=828">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=827">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=828">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.4:2026.11.23': {
+      commit: 'e3f2b29198036adcbb76ed117a3f8b1b2ed0b465',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=828">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=829">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=828">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=829">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=828">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=829">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.5:2026.11.23': {
+      commit: 'dded8420c22ac211fe1a2aa441b9a6158bb4fe1b',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=829">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=830">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=829">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=830">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=829">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=830">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.6:2026.11.23': {
+      commit: 'ceff0a94485c87837a16efcd87b0095962b31a28',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=830">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=831">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=830">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=831">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=830">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=831">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.7:2026.11.24': {
+      commit: '87fa98f460c3544922fedc3ab905452da62aaf09',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=831">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=832">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=831">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=832">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=831">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=832">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.8:2026.11.24': {
+      commit: '7267ee0b9a05448f811248140fae7d601ab43ce0',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=832">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=833">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=832">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=833">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=832">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=833">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.6.9:2026.11.24': {
+      commit: '4c64e8301f09d2eba1473038034482df5215e765',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=833">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=834">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=833">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=834">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=833">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=834">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.7:2026.11.25': {
+      commit: '3f7f4522bf09ddca3e1ebb9dac33d184a18735ef',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=834">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=835">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=834">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=835">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=834">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=835">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.7.1:2026.11.25': {
+      commit: '5de8d38d6ef87fd8498e98cd79d4f2159a3e6529',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=835">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=836">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=835">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=836">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=835">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=836">',
+        },
+      ],
+      archive: true,
+    },
+    'industrial:6.7.2:2026.11.25': {
+      commit: 'd71fa69fec20a188748bbd8d62c7a8078d8dc7f0',
+      files: [
+        {
+          path: 'admin.html',
+          before: '<link rel="stylesheet" href="modern/admin.css?v=836">',
+          after: '<link rel="stylesheet" href="modern/admin.css?v=837">',
+        },
+        {
+          path: 'index.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=836">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=837">',
+        },
+        {
+          path: 'jewelry.html',
+          before: '<link rel="modulepreload" href="modern/cbt.js?v=836">',
+          after: '<link rel="modulepreload" href="modern/cbt.js?v=837">',
+        },
+      ],
+      archive: true,
+    },
+  };
+
   entries.reverse().forEach((entry) => {
     // Display versions can be reused; keep historical releases by date.
     if (
@@ -4098,8 +9126,13 @@
       changelog.entries.unshift(source ? { ...entry, source } : entry);
     }
   });
-  changelog.versions.industrial = '6.8.1';
-  changelog.versions.jewelry = '4.0.2';
-  changelog.currentVersion = '6.8.1';
+  changelog.entries = changelog.entries.map((entry) => {
+    if (entry.source) return entry;
+    const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
+    return source ? { ...entry, source } : entry;
+  });
+  changelog.versions.industrial = '6.8.2';
+  changelog.versions.jewelry = '4.0.3';
+  changelog.currentVersion = '6.8.2';
   window.CBT_CHANGELOG = changelog;
 })();
