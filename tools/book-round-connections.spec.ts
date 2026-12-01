@@ -59,6 +59,10 @@ for (const book of ['hansol', 'energy'] as const) {
       await page.addInitScript(() => {
         localStorage.setItem('cbt-book-direct-choice-v1::hansol-direct-5-27-3', '4');
       });
+    // This test exercises original-image hotspots even when a reviewed transcript is available.
+    await page.addInitScript(() => {
+      localStorage.setItem('cbt-explanation-display-v1', 'image');
+    });
     await page.goto('./');
     await page.getByRole('button', { name: '회차별 기출 고르기', exact: true }).click();
     await page.getByRole('button', { name: '교재 페이지별', exact: true }).click();
@@ -97,11 +101,16 @@ for (const book of ['hansol', 'energy'] as const) {
         })
         .click();
     }
-    const card = page.locator('[data-react-view="question-card"]').first();
+    const card = page.locator('.question-columns [data-react-view="question-card"]').first();
     const image = card.locator('.source-image-stage img').first();
-    await expect(image).toBeVisible();
-    await image.evaluate((el: HTMLImageElement) => el.decode());
+    const original = card.getByRole('button', { name: '이미지로 보기', exact: true });
     const choice = card.getByRole('button', { name: '이미지에서 3번 선택', exact: true });
+    await expect(async () => {
+      if (await original.isVisible()) await original.click();
+      await expect(image).toBeVisible({ timeout: 2000 });
+      await image.evaluate((el: HTMLImageElement) => el.decode(), undefined, { timeout: 2000 });
+      await expect(choice).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     if (hasTouch) await choice.tap();
     else await choice.click();
     const recordKey = 'unified-cbt-learning-session-industrial';
