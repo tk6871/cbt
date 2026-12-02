@@ -36,6 +36,8 @@ export function StudyPanel({
   onPin,
   onStopAutoClose,
   onCompact,
+  active,
+  activate,
   order,
   children,
   compact,
@@ -49,6 +51,8 @@ export function StudyPanel({
   onPin?: () => void;
   onStopAutoClose?: () => void;
   onCompact?: () => void;
+  active: boolean;
+  activate: () => void;
   order: number;
   children: ReactNode;
   compact?: ReactNode;
@@ -215,6 +219,9 @@ export function StudyPanel({
       className="study-glass-panel"
       data-placement={dock}
       data-tool={name}
+      data-active={active}
+      onFocusCapture={activate}
+      onPointerDownCapture={activate}
       data-resizable={resizable}
       data-folded={folded}
       aria-label={title}
@@ -232,8 +239,8 @@ export function StudyPanel({
     >
       <header
         onPointerDown={(event) => {
-          if ((anchor && !pinned) || dock === 'bottom' || (event.target as HTMLElement).closest('button'))
-            return;
+          if (dock === 'bottom' || (event.target as HTMLElement).closest('button')) return;
+          onStopAutoClose?.();
           if (node.current) node.current.dataset.dragging = 'true';
           drag.current = {
             start: { x: event.clientX, y: event.clientY },

@@ -1,4 +1,4 @@
-/* 회귀 검사에서 ‘검색·복수 출처·계산 실험과 보조 화면의 정상 진입’ 시나리오를 확인한다. */
+/* 회귀 검사에서 ‘검색·복수 출처·계산 연습과 보조 화면의 정상 진입’ 시나리오를 확인한다. */
 
 import { usePracticalTestAccount } from './practical-test-account';
 import { expect, test, type Page } from '@playwright/test';
@@ -8,7 +8,7 @@ async function open(page: Page, view: string) {
   await page.goto('./?safe=1#/study/' + view);
 }
 
-test('검색·복수 출처·계산 실험과 보조 화면의 정상 진입', async ({ page }) => {
+test('검색·복수 출처·계산 연습과 보조 화면의 정상 진입', async ({ page }) => {
   await open(page, 'search');
   const query = page.getByPlaceholder(/냉동사이클/);
   await query.fill('압축기');
@@ -18,21 +18,14 @@ test('검색·복수 출처·계산 실험과 보조 화면의 정상 진입', a
   await page.getByRole('button', { name: /즐겨찾기 문제만 보기/ }).click();
   await expect(page.locator('.bookmark-search-toggle')).toHaveAttribute('aria-pressed', 'true');
   await open(page, 'calculation');
-  await page.getByRole('button', { name: '수식 계산 실험', exact: true }).click();
-  const lab = page.locator('.formula-workbench');
-  await expect(lab).toBeVisible();
-  await lab.getByRole('textbox').fill('2+3');
-  await expect(lab.locator('.answer .katex-html')).toContainText('5');
-  await lab.getByRole('textbox').fill('');
-  await expect(lab.getByRole('status')).toContainText('수식 기호나 괄호');
-  await lab.getByRole('button', { name: '예시로 초기화' }).click();
-  await expect(lab.locator('.answer .katex-html')).toBeVisible();
-  await lab.getByRole('button', { name: '닫기' }).click();
-  await expect(lab).toHaveCount(0);
+  await expect(page.locator('[data-react-view=calculation-view]')).toBeVisible();
+  await expect(page.getByRole('button', { name: '수식 계산 실험' })).toHaveCount(0);
+  for (const path of ['beta', 'showcase']) {
+    await open(page, path);
+    await expect(page.getByRole('heading', { name: '나의 학습 홈' })).toBeVisible();
+  }
   for (const [view, marker] of [
     ['coach', 'coach-view'],
-    ['beta', 'beta-view'],
-    ['showcase', 'showcase-view'],
     ['stats', 'stats-view'],
     ['updates', 'patch-view'],
   ]) {

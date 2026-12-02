@@ -1,5 +1,6 @@
 /* 동기화 전에 남긴 학습 기록 사본을 확인하고 복구할 수 있게 한다. */
 
+import { confirmStudyAction } from '../../cbt/studyConfirmation';
 import { useEffect, useState } from 'react';
 import { getLearningRecoveryCopies, recoverLearningCopy } from '../../cbt/cloudSync';
 import { recoveryPreview, type SyncRecovery } from '../../cbt/syncRecovery';
@@ -24,9 +25,9 @@ export default function SyncRecoveryPanel({ count, syncing }: { count: number; s
   }, [count]);
   async function restore(row: SyncRecovery, side: 'local' | 'remote') {
     if (
-      !window.confirm(
+      !(await confirmStudyAction(
         row.label + '를 선택한 사본으로 복구할까요? 해당 풀이만 바뀌고 시험 점수·다른 문제 기록은 유지됩니다.'
-      )
+      ))
     )
       return;
     setBusy(true);

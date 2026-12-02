@@ -1,5 +1,6 @@
 /* 학습 앱의 공통 레이아웃과 화면별 렌더러를 연결한다. */
 
+import { StudyConfirmationHost } from '../react/session/StudyConfirmationHost';
 import { GemLighting } from '../react/GemLighting';
 import { Fragment, lazy, Suspense } from 'react';
 import type { QuestionItem, StudyMode } from './types';
@@ -3048,6 +3049,7 @@ export function renderStudy(m: StudyController['model']) {
           ) : null}
         </div>
       ) : null}
+      <StudyConfirmationHost />
       {inSession && menuOpen && sharedMenu}
       {m.leaveConfirmation && (
         <SessionExitDialog mode={m.leaveConfirmation} resolve={m.resolveLeaveConfirmation} />

@@ -52,7 +52,7 @@ jobs:
         env:
           CBT_TEST_CHROMIUM: 'bundled'
           CBT_TEST_SITE: '_site'
-        run: pnpm exec playwright test tools/solve-ui.spec.ts
+        run: pnpm exec playwright test tools/solve-ui.spec.ts tools/floating-workspace.spec.ts
 
       - name: Check the Korean font used to render mobile text
         env:

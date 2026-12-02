@@ -70,7 +70,7 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
           setExplanations((entries) => {
             const previous = entries.find((item) => item.id === entry.id);
             return [
-              ...entries.filter((item) => item.id !== entry.id && item.pinned),
+              ...entries.filter((item) => item.id !== entry.id),
               {
                 ...entry,
                 pinned: previous?.pinned ?? false,

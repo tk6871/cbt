@@ -25,7 +25,7 @@ const CORE = [
   './data/changelog.js?v=255',
   `./data/changelog-vue.js?${versionQuery}`,
   './calculator.html',
-  './calculator.css?v=321',
+  `./calculator.css?${versionQuery}`,
   './calculator.js?v=255',
   './vendor/math.js?v=194',
   './admin.html',
@@ -116,7 +116,10 @@ worker.addEventListener('fetch', (event) => {
           const image = new Response(response.body, { headers: { 'Content-Type': 'image/webp' } });
           const cachedImage = image.clone();
           event.waitUntil(
-            caches.open(CACHE).then((cache) => cache.put(request, cachedImage)).catch(() => {})
+            caches
+              .open(CACHE)
+              .then((cache) => cache.put(request, cachedImage))
+              .catch(() => {})
           );
           return image;
         }

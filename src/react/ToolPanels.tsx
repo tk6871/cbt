@@ -277,6 +277,8 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
               <StudyPanel
                 key={tool.id}
                 name={tool.kind}
+                active={active?.id === tool.id}
+                activate={() => select(tool.id)}
                 title={tool.title}
                 chip={tool.chip}
                 anchor={tool.anchor}

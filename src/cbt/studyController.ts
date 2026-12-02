@@ -1,5 +1,6 @@
 /* 학습 화면 이동, 문제은행 선택, 풀이 상태와 기록 관리의 진입점을 연결한다. */
 
+import { confirmStudyAction } from './studyConfirmation';
 import { photoStyle, roundPhoto, workspacePhoto } from '../react/themePhotos';
 import { finalAuthoredItems, finalNames, type FinalSubject } from './finalCourseBank';
 import {
@@ -1152,8 +1153,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       savedAt: Date.now(),
     };
   }
-  function resetCoolingDraws(): void {
-    if (!confirm('랜덤 출제 순환을 다시 시작할까요? 중간고사 오답·점수·이어풀기 기록은 그대로 유지됩니다.'))
+  async function resetCoolingDraws(): Promise<void> {
+    if (
+      !(await confirmStudyAction(
+        '랜덤 출제 순환을 다시 시작할까요? 중간고사 오답·점수·이어풀기 기록은 그대로 유지됩니다.'
+      ))
+    )
       return;
     studyStore.progress ||= {};
     studyStore.progress[coolingDrawKey] = {
@@ -2111,13 +2116,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     persistPracticalProgress();
   }
 
-  function replacePracticalDraft(id: string, draft: string): void {
+  async function replacePracticalDraft(id: string, draft: string): Promise<void> {
     if (practicalExamLocked.value) return;
     const previous = practicalDrafts[id] || '';
     if (
       previous.trim() &&
       !draft.startsWith(previous) &&
-      !confirm('작성 중인 답안이 있습니다. 새 연습 양식으로 바꿀까요?')
+      !(await confirmStudyAction('작성 중인 답안이 있습니다. 새 연습 양식으로 바꿀까요?'))
     )
       return;
     practicalDrafts[id] = draft;
@@ -2531,13 +2536,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       : prompt;
   }
 
-  function startPracticalPatternMock(): void {
+  async function startPracticalPatternMock(): Promise<void> {
     if (
       practicalPatternResume.value.pattern &&
       !practicalPatternResume.value.finished &&
-      !confirm(
+      !(await confirmStudyAction(
         '진행 중인 마지막 복원 비율 실전이 있습니다. 이어풀기 대신 새 시험으로 바꿀까요? 기존 회차 학습은 유지됩니다.'
-      )
+      ))
     )
       return;
     try {
@@ -2694,12 +2699,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     );
   }
 
-  function closePracticalMock(returnToLibrary = true): void {
+  async function closePracticalMock(returnToLibrary = true): Promise<void> {
     if (
       !practicalSessionPattern.value &&
       !practicalSessionFinished.value &&
       practicalSessionGradedCount.value < practicalSessionIds.value.length &&
-      !confirm('현재 필답형 실전 연습을 닫을까요? 작성한 답과 채점 기록은 보존됩니다.')
+      !(await confirmStudyAction('현재 필답형 실전 연습을 닫을까요? 작성한 답과 채점 기록은 보존됩니다.'))
     )
       return;
     if (practicalSessionPattern.value) persistPracticalSession();
@@ -2714,9 +2719,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (returnToLibrary) openPracticalLibrary();
   }
 
-  function showPracticalReview(): void {
+  async function showPracticalReview(): Promise<void> {
     rememberPracticalLibrary();
-    closePracticalMock(false);
+    await closePracticalMock(false);
     if (practicalSessionActive.value) return;
     practicalPromptFilter.value = 'review';
     practicalCategoryFilter.value = 'all';
@@ -4054,7 +4059,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     document.body.classList.remove('session-active');
   }
 
-  function handleBrowserHistory(event: PopStateEvent): void {
+  async function handleBrowserHistory(event: PopStateEvent): Promise<void> {
     if (handleStudyOverlayHistory(event)) return;
     const route = studyRouteFromHash(location.hash);
     const target =
@@ -4085,7 +4090,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       void loadTextbookPages();
     }
     if (practicalSolving.value && !target.practicalRoom) {
-      if (practicalSessionActive.value) closePracticalMock();
+      if (practicalSessionActive.value) await closePracticalMock();
       else openPracticalLibrary(practicalLibraryTab.value, true);
       if (practicalSessionActive.value) {
         history.pushState({ ...viewHistoryState('guide'), practicalRoom: true }, '', studyHref('guide'));
@@ -4673,14 +4678,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return attempt.at > Math.max(roundAt, itemAt) ? attempt.lastChoice : 0;
   }
 
-  function resetRoundLearning(round: Round): void {
+  async function resetRoundLearning(round: Round): Promise<void> {
     const saved = savedRoundLearning(round);
     if (!roundAnswered(round) && !saved) return;
     if (
-      !window.confirm(
+      !(await confirmStudyAction(
         round.title +
           '의 학습 답안과 이어풀기 위치를 지울까요? 다른 회차의 답, CBT 시험 기록, 오답노트와 북마크는 유지됩니다.'
-      )
+      ))
     )
       return;
     const progress = (studyStore.progress ||= {});
@@ -4690,7 +4695,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       resets[round.id] || 0,
       ...round.questions.map((q) => studyStore.attempts[questionId(round, q)]?.at || 0)
     );
-    if (saved) clearSavedLearningSession();
+    if (saved && savedRoundLearning(round)) clearSavedLearningSession();
     if (
       suspendedSession?.mode === 'learn' &&
       suspendedSession.items.every((item) => item.round.id === round.id)
@@ -5329,7 +5334,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     });
   }
 
-  function submitSession(mode: StudyMode, force = false): void {
+  async function submitSession(mode: StudyMode, force = false): Promise<void> {
     if (!session.value || session.value.mode !== mode || session.value.finished) return;
     if (!force && (answeredCount.value < session.value.items.length || keptCount.value > 0)) {
       const remaining = session.value.items.length - answeredCount.value;
@@ -5339,7 +5344,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       ]
         .filter(Boolean)
         .join(', ');
-      if (!confirm(`${messages}가 있습니다. 그래도 채점할까요?`)) return;
+      const pendingSessionId = session.value.id;
+      if (!(await confirmStudyAction(`${messages}가 있습니다. 그래도 채점할까요?`, '채점'))) return;
+      if (session.value?.id !== pendingSessionId || session.value.finished) return;
     }
     session.value.finished = true;
     if (session.value.items.every((item) => isCoolingRecord(item.id))) {
@@ -6108,12 +6115,12 @@ ${savedExplanation}
     }
   }
 
-  function openPwaRecovery(): void {
+  async function openPwaRecovery(): Promise<void> {
     if (isNativeApp) {
       showToast('Android 앱은 PWA 캐시 복구가 필요하지 않습니다. 홈페이지에서만 사용합니다.');
       return;
     }
-    if (!confirm('학습 기록은 그대로 두고 CBT 캐시와 서비스워커만 정리할까요?')) return;
+    if (!(await confirmStudyAction('학습 기록은 그대로 두고 CBT 캐시와 서비스워커만 정리할까요?'))) return;
     location.href = `./recovery.html?return=${isJewelry ? 'jewelry.html' : 'index.html'}`;
   }
 
@@ -6168,7 +6175,7 @@ ${savedExplanation}
       if (payload.space && payload.space !== spaceScope) {
         throw new Error('wrong-space');
       }
-      if (!confirm('현재 기기의 학습 기록을 이 백업 파일의 내용으로 교체할까요?')) return;
+      if (!(await confirmStudyAction('현재 기기의 학습 기록을 이 백업 파일의 내용으로 교체할까요?'))) return;
 
       Object.keys(studyStore.attempts).forEach((key) => delete studyStore.attempts[key]);
       Object.assign(studyStore.attempts, source.attempts);
@@ -6219,7 +6226,10 @@ ${savedExplanation}
   }
 
   async function clearLearningData(): Promise<void> {
-    if (!confirm('오답, 진도, 시험 기록을 모두 초기화할까요? 이 작업은 되돌릴 수 없습니다.')) return;
+    if (
+      !(await confirmStudyAction('오답, 진도, 시험 기록을 모두 초기화할까요? 이 작업은 되돌릴 수 없습니다.'))
+    )
+      return;
     try {
       await clearCloudLearningState();
     } catch (error) {
@@ -6413,6 +6423,13 @@ ${savedExplanation}
   }
 
   async function handleNativeBackButton(): Promise<void> {
+    const modal =
+      document.querySelector<HTMLDialogElement>('dialog[open]:modal:last-of-type') ??
+      document.querySelector<HTMLDialogElement>('dialog[open]:modal');
+    if (modal) {
+      if (modal.dispatchEvent(new Event('cancel', { cancelable: true }))) modal.close();
+      return;
+    }
     if (closeNativeOverlays()) return;
     if (textbookReaderOpen.value && !session.value) {
       const picker = document.querySelector<HTMLDialogElement>('#textbook-navigator');
@@ -6421,7 +6438,7 @@ ${savedExplanation}
       return;
     }
     if (practicalSolving.value) {
-      if (practicalSessionActive.value) closePracticalMock();
+      if (practicalSessionActive.value) await closePracticalMock();
       else openPracticalLibrary(practicalLibraryTab.value);
       return;
     }

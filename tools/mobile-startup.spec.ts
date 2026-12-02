@@ -226,7 +226,8 @@ test('모바일 기본 글꼴은 나눔고딕을 우선하고 드문 한글도 �
           used.length > 0 &&
           used.every(
             ({ familyName, isCustomFont }) =>
-              isCustomFont && /Nanum\s*Gothic|나눔고딕|Noto Sans KR/i.test(familyName)
+              isCustomFont &&
+              /^(Nanum\s*Gothic|나눔고딕|CBT (?:Home|Study) Sans|Noto Sans KR)/i.test(familyName)
           )
         );
       })

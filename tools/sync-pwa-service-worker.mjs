@@ -64,7 +64,6 @@ const offlineEntries = [
   'src/react/tools/CoolingMidterm.tsx',
   'src/react/practical/PracticalTrainingTools.tsx',
   'src/react/tools/StudySettings.tsx',
-  'src/react/tools/ThemeStudio.tsx',
   'src/react/tools/SchoolExamManager.tsx',
 ];
 for (const path of offlineEntries) {

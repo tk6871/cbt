@@ -80,7 +80,9 @@ test('382 원문·해설 이미지의2배 치수·해시·arm64 타일256', () =
   }
 });
 test.beforeEach(async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addInitScript(() => {
     localStorage.setItem('modern-cbt-qualification-industrial', 'energy-midterm');
     localStorage.setItem('unified-cbt-dynamic-ui', 'false');

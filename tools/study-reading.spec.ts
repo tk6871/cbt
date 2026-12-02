@@ -82,13 +82,13 @@ test('교재 단원 색인으로 실제 수록 쪽을 연다', async ({ page }) 
 test('시안의 기본 서체와 회차 배치가 적용되고 이전 글꼴 선택은 유지된다', async ({ page }) => {
   await page.goto('./#/study/rounds');
   const heading = page.locator('.rounds-heading h1');
-  await expect(heading).toHaveCSS('font-family', /^["']?Malgun Gothic["']?,/);
+  await expect(heading).toHaveCSS('font-family', /^["']?Nanum Gothic["']?,/);
   await heading.evaluate(async (el) => {
-    await document.fonts.load('700 20px "Noto Sans KR"', el.textContent || '기출');
+    await document.fonts.load('700 20px "Nanum Gothic"', el.textContent || '기출');
   });
   expect(
     await page.evaluate(() =>
-      [...document.fonts].some((f) => f.family.includes('Noto Sans KR') && f.status === 'loaded')
+      [...document.fonts].some((f) => f.family.includes('Nanum Gothic') && f.status === 'loaded')
     )
   ).toBe(true);
   const grid = page.locator('.round-grid');
@@ -202,7 +202,9 @@ test('계산기와 복구 화면도 기본은 클리어이고 선택한 재질�
 });
 
 test('두 번 제출한 같은 회차에서 이전 답과 이번 답을 문항별로 대조한다', async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   for (const selected of [1, 3]) {
     await page.goto('./#/study/rounds');
     await page

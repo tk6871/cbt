@@ -93,19 +93,8 @@ test('페이지 선택 초기화가 다른 쪽 답과 누적 기록을 보존한
     .toBeGreaterThanOrEqual(2);
   const history = await records();
   await expect(card.getByRole('button', { name: /이 문제 초기화|초기화 되돌리기/ })).toHaveCount(0);
-  let reset = page.locator('.session-tools .reset-button');
-  if (!(await reset.isVisible())) {
-    await page
-      .locator(
-        '.session-menu-button:visible,.native-app-tabbar button:visible,.session-bottom-bar button:visible'
-      )
-      .filter({ hasText: '메뉴' })
-      .first()
-      .click();
-    reset = page.locator('.session-drawer.open').getByRole('button', { name: '이 페이지 선택 초기화' });
-  }
-  page.once('dialog', (d) => d.accept());
-  await reset.click();
+  await page.getByRole('button', { name: '현재 페이지 초기화' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '초기화', exact: true }).click();
   expect((await saved(page)).answers).toEqual(initial.answers);
   expect((await saved(page)).page).toBe(before.page);
   await page.goto('./?safe=1');
@@ -242,13 +231,10 @@ test('회차 카드의 초기화는 확인한 회차의 학습 답과 이어풀�
     unrelated = await saved(page);
   const title = await card(target).locator('h2').innerText();
   for (const accept of [false, true]) {
-    const dialog = page.waitForEvent('dialog');
-    const click = reset.click();
-    const confirmation = await dialog;
-    expect(confirmation.message()).toContain(title);
-    if (accept) await confirmation.accept();
-    else await confirmation.dismiss();
-    await click;
+    await reset.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(title);
+    await dialog.getByRole('button', { name: accept ? '확인' : '취소', exact: true }).click();
     await expect(reset).toBeEnabled({ enabled: !accept });
   }
   await page.reload();
@@ -257,8 +243,8 @@ test('회차 카드의 초기화는 확인한 회차의 학습 답과 이어풀�
   expect((await saved(page)).answers).toEqual(unrelated.answers);
   expect(await history()).toEqual(before);
   await pick(target, 3);
-  page.once('dialog', (d) => d.accept());
   await reset.click();
+  await page.getByRole('dialog').getByRole('button', { name: '확인', exact: true }).click();
   await page.reload();
   await card(target).getByRole('button', { name: '학습모드', exact: true }).click();
   await expect.poll(async () => (await saved(page)).page).toBe(0);

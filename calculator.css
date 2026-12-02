@@ -7,6 +7,28 @@
   font-weight: 400;
   font-display: swap;
 }
+/* 같은 기기에서 고른 학습용 서체는 독립 프레임 안에서도 내려받을 수 있어야 한다. */
+@font-face {
+  font-family: 'D2Coding';
+  src: url('assets/fonts/D2Coding-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'D2Coding Bold';
+  src: url('assets/fonts/D2Coding-Bold.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nanum Gothic Bold';
+  src: url('assets/fonts/NanumGothic-Bold.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans KR';
+  src: url('assets/fonts/NotoSansKR-UI.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   font-family: 'Nanum Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;

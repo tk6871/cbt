@@ -630,3 +630,8 @@ body > .shared-menu-backdrop {
   backdrop-filter: none;
   background: var(--surface);
 }
+
+/* 겹친 창은 마우스 또는 키보드로 선택한 쪽을 맨 앞으로 보낸다. */
+.study-glass-panel[data-active='true'] {
+  z-index: 171;
+}

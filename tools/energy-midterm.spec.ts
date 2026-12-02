@@ -272,7 +272,9 @@ test('직접 대응과 추가 예상은 별도 모음으로 학습한다', async
 });
 
 test('주제별 계산On/Off·전체 제외·새로고침·기존 풀이 보존', async ({ page }, info) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.goto('./?safe=1');
   await openRounds(page);
   const sixth = page.locator('#round-card-school-energy-topic-6');
@@ -402,7 +404,9 @@ test('랜덤20문제 CBT 30분·제출과 학교 연습 점수', async ({ page }
   expect(remaining).toBeGreaterThan(1760);
   expect(remaining).toBeLessThanOrEqual(1800);
   await page.locator('.question-card').first().locator('.choice-button').nth(3).click();
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page
     .getByRole('button', { name: '시험 제출·채점', exact: true })
     .filter({ visible: true })

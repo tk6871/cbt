@@ -71,7 +71,7 @@ test('풀이 중 전체 설정은 답안을 유지하고 원래 풀이로 닫힌
   if (await settings.isVisible()) await settings.click();
   else {
     await page.locator('.session-menu-button').click();
-    await page.getByRole('button', { name: /화면·문제풀이 설정/ }).click();
+    await page.getByRole('button', { name: /전체 설정/ }).click();
   }
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('설정 찾기', { exact: true }).fill('밝기');

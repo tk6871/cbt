@@ -1,5 +1,6 @@
 /* 과목별 기말 회차와 문항 필터, 학습 진입점을 배치한다. */
 
+import { confirmStudyAction } from '../cbt/studyConfirmation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Flame, Forklift, Layers, Snowflake, Trophy, Shuffle } from 'lucide-react';
 import type { QuestionItem, StudyMode } from '../cbt/types';
@@ -332,8 +333,8 @@ function SubjectRoom({
                 </label>
                 {skip && drawnIds(subject).size > 0 && (
                   <button
-                    onClick={() => {
-                      if (window.confirm('풀이 기록을 유지하고 추첨 기록만 지울까요?')) {
+                    onClick={async () => {
+                      if (await confirmStudyAction('풀이 기록을 유지하고 추첨 기록만 지울까요?')) {
                         storeDraw(subject, []);
                         refresh((v) => v + 1);
                       }

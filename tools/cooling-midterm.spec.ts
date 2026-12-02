@@ -460,7 +460,9 @@ test('전체 범위 학습과 한솔 랜덤 CBT를 별도 학교 기록으로 �
 });
 
 test('교재 목차 보강·2023년3회 제한·안전관리는 별도 학습과 CBT', async ({ page }, info) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addInitScript(() => {
     localStorage.setItem('modern-cbt-qualification-industrial', 'school-exams');
     localStorage.setItem('unified-cbt-dynamic-ui', 'false');
@@ -544,7 +546,9 @@ test.describe('느린 원문 응답', () => {
           })
         );
     });
-    page.on('dialog', (dialog) => dialog.accept());
+    await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+      dialog.locator('button.primary').click()
+    );
     await page.goto('./?safe=1');
     if ((page.viewportSize()?.width || 1440) <= 900)
       await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
@@ -905,7 +909,9 @@ test('오래된 분리 CSS가 남아도 버전별 CSS로 필터·버튼 스타�
 });
 
 test('계산5개 포함 학습·CBT·선택 기억·미출제 순환·범위 부족 안내', async ({ page }, info) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addInitScript(() => {
     localStorage.setItem('modern-cbt-qualification-industrial', 'school-exams');
     localStorage.setItem('unified-cbt-dynamic-ui', 'false');
@@ -1025,7 +1031,9 @@ test('분류 검토 화면은 독립·검색·50개 페이지·에너지 출제 
 });
 
 test('교재 세부 목차 선택·범위 학습/랜덤/오답·이어풀기와 소과목 표기 제거', async ({ page }, info) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addInitScript(() => {
     if (!localStorage.getItem('modern-cbt-qualification-industrial'))
       localStorage.setItem('modern-cbt-qualification-industrial', 'school-exams');

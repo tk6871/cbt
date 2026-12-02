@@ -1,5 +1,6 @@
 /* 냉동공학 기말의 필답형 연습 문제와 예시 답안 화면을 구성한다. */
 
+import { confirmStudyAction } from '../cbt/studyConfirmation';
 import { useEffect, useState } from 'react';
 import { WrittenFinalSession } from './WrittenFinalSession';
 import { shuffle } from '../cbt/finalSelection';
@@ -90,8 +91,9 @@ export function CoolingFinalWritten({ back }: { back: () => void }) {
     [exclude, setExclude] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const available = exclude ? all.filter((i) => !state.seen.includes(i)) : all;
-  function draw(reset = false) {
-    if (state.answers.some(Boolean) && !window.confirm('작성한 답을 비우고 새 문제를 뽑을까요?')) return;
+  async function draw(reset = false) {
+    if (state.answers.some(Boolean) && !(await confirmStudyAction('작성한 답을 비우고 새 문제를 뽑을까요?')))
+      return;
     const ids = shuffle(reset ? all : available).slice(0, Number(count));
     set({ ids, answers: ids.map(() => ''), seen: [...new Set([...(reset ? [] : state.seen), ...ids])] });
     setAttempt((n) => n + 1);

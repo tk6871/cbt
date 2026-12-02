@@ -4,7 +4,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addLocatorHandler(page.locator('.pwa-error-notice'), async () => {
     await page.locator('.pwa-error-notice').getByRole('button', { name: '나중에', exact: true }).click();
   });

@@ -5,7 +5,9 @@ import { expect, test } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 
 test('문항·OMR 선택, 채점, 오답 복습과 기록에서 다시 풀기', async ({ page, hasTouch }) => {
-  page.on('dialog', (dialog) => dialog.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.goto('./');
   await page.getByRole('button', { name: '회차별 기출 고르기' }).click();
   const round = page.locator('#round-card-hvac-20160306');

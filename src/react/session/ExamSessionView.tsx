@@ -6,13 +6,16 @@ import { ArrowLeft, RotateCcw, Calculator, Menu, NotebookPen, Settings } from 'l
 import QuestionCard from './QuestionCard';
 import type { ExamSessionViewModel } from '../../cbt/studyController';
 import { useState } from 'react';
+import { useStudyWorkspace } from '../StudyWorkspace';
 import { SessionExitDialog } from './SessionExitDialog';
 import { motion } from 'motion/react';
 import { questionEnter, questionStart } from '../StudyMotion';
 import { StudySessionControls } from './StudySessionControls';
 
 // 확인창이 열린 페이지에서 선택한 답만 지운다.
-function PageReset({ count, reset }: { count: number; reset: () => void }) {
+function PageReset({ answeredIds, reset }: { answeredIds: string[]; reset: () => void }) {
+  const workspace = useStudyWorkspace();
+  const count = answeredIds.length;
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -33,7 +36,10 @@ function PageReset({ count, reset }: { count: number; reset: () => void }) {
           resetCount={count}
           resolve={(confirmed) => {
             setOpen(false);
-            if (confirmed) reset();
+            if (confirmed) {
+              reset();
+              for (const id of answeredIds) workspace?.close('explanation:' + id);
+            }
           }}
         />
       )}
@@ -144,7 +150,10 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           {session.mode === 'learn' && (
             <PageReset
               key={session.id + '/' + session.page}
-              count={currentItemColumns.flat().filter((item) => session.answers[item.id]).length}
+              answeredIds={currentItemColumns
+                .flat()
+                .filter((item) => session.answers[item.id])
+                .map((item) => item.id)}
               reset={resetLearning}
             />
           )}

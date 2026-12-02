@@ -43,12 +43,8 @@ test('학교 시험의 직접 입력, 암기 복습, 백업 병합과 복원이 
     buffer: Buffer.from(JSON.stringify(data)),
   });
   const files = page.locator('[data-react-view="school-exams"] input[type=file]');
-  const invalidFile = page.waitForEvent('dialog');
-  const input = files.nth(1).setInputFiles(importFile({ version: 1 }));
-  const dialog = await invalidFile;
-  expect(dialog.message()).toContain('읽지 못했습니다');
-  await dialog.accept();
-  await input;
+  await files.nth(1).setInputFiles(importFile({ version: 1 }));
+  await expect(page.getByRole('alert')).toContainText('읽지 못했습니다');
   expect(await backup()).toEqual(saved);
   await files.nth(0).setInputFiles(importFile(extra));
   await expect(page.getByRole('heading', { name: '별도 카드' })).toBeVisible();

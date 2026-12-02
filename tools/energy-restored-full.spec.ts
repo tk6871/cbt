@@ -80,7 +80,9 @@ async function rounds(page: Page) {
     .click();
 }
 test.beforeEach(async ({ page }) => {
-  page.on('dialog', (d) => d.accept());
+  await page.addLocatorHandler(page.locator('dialog[data-study-confirmation]'), (dialog) =>
+    dialog.locator('button.primary').click()
+  );
   await page.addLocatorHandler(page.locator('.pwa-error-notice'), async () => {
     await page.locator('.pwa-error-notice').getByRole('button', { name: '나중에', exact: true }).click();
   });

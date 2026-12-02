@@ -1,5 +1,6 @@
 /* 학교 시험 범위와 연습 문제 생성에 쓰는 기능을 배치한다. */
 
+import { confirmStudyAction } from '../../cbt/studyConfirmation';
 import { useState, useMemo, useLayoutEffect, useEffect, useRef, lazy } from 'react';
 import { OptionalTool } from '../OptionalTool';
 import './school-exams.css';
@@ -40,6 +41,7 @@ export default function SchoolExamManager({
   onStartSet,
   onSearch,
 }: SchoolExamProps) {
+  const [importError, setImportError] = useState('');
   const latest = useRef(data);
   useLayoutEffect(() => {
     latest.current = data;
@@ -102,8 +104,13 @@ export default function SchoolExamManager({
     return latest.current.scopes.find((scope) => scope.id === round.id);
   }
 
-  function removeQuestionSet(id: string): void {
-    if (!confirm('이 학교 시험지의 문제 목록을 삭제할까요? 원래 기출문제와 학습 기록은 유지됩니다.')) return;
+  async function removeQuestionSet(id: string): Promise<void> {
+    if (
+      !(await confirmStudyAction(
+        '이 학교 시험지의 문제 목록을 삭제할까요? 원래 기출문제와 학습 기록은 유지됩니다.'
+      ))
+    )
+      return;
     commit({ ...latest.current, questionSets: latest.current.questionSets?.filter((set) => set.id !== id) });
   }
 
@@ -260,8 +267,8 @@ export default function SchoolExamManager({
     setMemoryOpenId('');
   }
 
-  function removeRound(round: Round): void {
-    if (!confirm(`'${round.title}' 시험지를 삭제할까요?`)) return;
+  async function removeRound(round: Round): Promise<void> {
+    if (!(await confirmStudyAction(`'${round.title}' 시험지를 삭제할까요?`))) return;
     commit({
       ...latest.current,
       rounds: latest.current.rounds.filter((item) => item.id !== round.id),
@@ -270,8 +277,8 @@ export default function SchoolExamManager({
     setSelectedRoundId(latest.current.rounds.find((item) => item.id !== round.id)?.id || '');
   }
 
-  function removeMemoryCard(card: SchoolMemoryCard): void {
-    if (!confirm('이 주관식 암기카드를 삭제할까요?')) return;
+  async function removeMemoryCard(card: SchoolMemoryCard): Promise<void> {
+    if (!(await confirmStudyAction('이 주관식 암기카드를 삭제할까요?'))) return;
     commit({
       ...latest.current,
       memoryCards: latest.current.memoryCards.filter((item) => item.id !== card.id),
@@ -291,12 +298,13 @@ export default function SchoolExamManager({
   async function importData(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
+    setImportError('');
     try {
       const normalized = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
       commit(normalized);
       setSelectedRoundId(normalized.rounds[0]?.id || '');
     } catch {
-      alert('학교 시험 JSON 파일을 읽지 못했습니다.');
+      setImportError('학교 시험 JSON 파일을 읽지 못했습니다.');
     }
     (event.target as HTMLInputElement).value = '';
   }
@@ -304,6 +312,7 @@ export default function SchoolExamManager({
   async function mergeData(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
+    setImportError('');
     try {
       const incoming = normalizeSchoolExamData(schoolImportSchema.parse(JSON.parse(await file.text())));
       if (
@@ -318,12 +327,13 @@ export default function SchoolExamManager({
       commit(merged);
       setSelectedRoundId(incoming.rounds[0]?.id || selectedRoundId);
     } catch {
-      alert('학교 시험 정리본을 읽지 못했습니다. JSON 파일인지 확인해 주세요.');
+      setImportError('학교 시험 정리본을 읽지 못했습니다. JSON 파일인지 확인해 주세요.');
     }
     (event.target as HTMLInputElement).value = '';
   }
   return (
     <div style={{ display: 'contents' }} data-react-view="school-exams">
+      {importError && <p role="alert">{importError}</p>}
       <section className="school-hero">
         <div>
           <span>SCHOOL EXAM LAB</span>
