@@ -181,7 +181,29 @@
       ],
     },
   };
+  const readingRelease = {
+    date: '2026.12.02',
+    title: '모바일 해설과 반투명 도구 창',
+    summary: '문항을 옮기면 임시 해설이 사라지고, 돌아오면 다시 보입니다.',
+    changes: [
+      '해설 번호와 조작 버튼을 한 줄에 모아 모바일 창 높이를 줄였습니다. 펼치기와 축소는 제목줄에서 전환합니다.',
+      '읽던 문항으로 돌아오면 해설을 다시 표시합니다. 직접 닫은 창과 고정한 창은 각각의 선택을 따릅니다.',
+      '계산기, 메모, AI 질문 등 도구 창에 반투명 제목줄과 닫기·접기 제어점을 적용했습니다.',
+      '정식 Android 앱의 웹 업데이트 방식을 안내하며 브라우저의 첫 설치 안내는 한 번만 표시합니다.',
+    ],
+    source: {
+      base: '2c34ae42ec2353cbe0dfa09df519a93c854d8d0d',
+      commit: '51f40b937381ef7f76390cbc5c72763479dc8b68',
+      files: [
+        { path: 'src/react/session/useReadingQuestion.ts', description: '탭, 포커스와 스크롤 위치로 읽는 문항을 찾습니다.' },
+        { path: 'src/react/ToolPanels.tsx', description: '문항에 맞는 창을 복원하고 제목줄에서 본문 크기를 전환합니다.' },
+        { path: 'src/react/study-workspace.css', description: '창 재질과 제어점, 모바일 글자·버튼 크기를 적용합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...readingRelease, version: '6.8.6', scope: 'industrial' },
+    { ...readingRelease, version: '4.0.7', scope: 'jewelry' },
     { ...comparisonRelease, version: '6.8.5', scope: 'industrial' },
     { ...comparisonRelease, version: '4.0.6', scope: 'jewelry' },
     { ...panelRelease, version: '6.8.4', scope: 'industrial' },
@@ -9451,8 +9473,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.5';
-  changelog.versions.jewelry = '4.0.6';
-  changelog.currentVersion = '6.8.5';
+  changelog.versions.industrial = '6.8.6';
+  changelog.versions.jewelry = '4.0.7';
+  changelog.currentVersion = '6.8.6';
   window.CBT_CHANGELOG = changelog;
 })();
