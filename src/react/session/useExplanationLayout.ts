@@ -7,6 +7,7 @@ const selector = '[data-explanation-anchor]';
 const gridSelector = '.question-columns, .book-sheet-columns';
 const minimumWidth = 240;
 const maximumWidth = 420;
+const readablePanelHeight = 200;
 
 // 창 폭이 같아도 페이지 배치와 확대율에 따라 실제 양쪽 여백은 달라진다.
 export function useExplanationGutters(anchors: string) {
@@ -86,7 +87,10 @@ function positionPanels(root: HTMLElement) {
     const limit = Math.max(1, Math.floor((room - (group.length - 1) * gap) / group.length));
     const ordered = group.sort((a, b) => a.preferredY - b.preferredY);
     const heights = ordered.map(({ element, cardHeight }) => {
-      const maxHeight = element.style.height ? limit : Math.min(cardHeight, limit);
+      // 짧은 문항 옆에서도 여러 줄의 해설을 읽을 수 있도록 최대 높이를 확보한다.
+      const maxHeight = element.style.height
+        ? limit
+        : Math.min(Math.max(cardHeight, readablePanelHeight), limit);
       element.style.setProperty('--slot-height', maxHeight + 'px');
       return element.offsetHeight;
     });

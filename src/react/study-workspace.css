@@ -163,6 +163,16 @@
   display: none;
 }
 
+/* 채점 후에도 도구줄 높이를 유지해 아래 문항의 위치가 움직이지 않는다. */
+.question-card .question-utilities > .question-explanation-button {
+  --solve-control-border: color-mix(in srgb, var(--green) 35%, var(--line));
+  --solve-control-background: var(--green-soft);
+  color: var(--green);
+}
+.question-explanation-button:disabled {
+  visibility: hidden;
+}
+
 /* 휴대폰 도구줄을 짧게 유지하고 글씨 크기는 전체 설정에서 조절한다. */
 @media (max-width: 820px), (hover: none) and (max-height: 500px) {
   .session-topbar .session-font-control,
@@ -186,6 +196,9 @@
     min-inline-size: 44px;
     min-block-size: 44px;
     padding-inline: 5px;
+  }
+  :root:not([data-native-app='true']) .layout-standard .question-area {
+    padding-inline: 6px;
   }
   .study-glass-panel > header button,
   .study-glass-tabs button {
@@ -326,11 +339,11 @@
   color: var(--text);
 }
 
-/* 창 폭이 커져도 본문 폭은 줄지 않는다. 남는 공간에만 해설을 배치한다. */
+/* 화면이 넓어질수록 문제와 해설 영역을 함께 넓힌다. 해설을 열어도 폭은 그대로다. */
 @media (min-width: 1101px) {
   :root .session-shell.layout-standard .question-area {
     width: 100%;
-    max-width: clamp(1024px, 72vw, 1520px);
+    max-width: clamp(1024px, 68vw, 1300px);
     margin-inline: auto;
   }
 }
@@ -340,7 +353,8 @@
 }
 
 @container answer-options (max-width: 34rem) {
-  .question-card .choice-grid:not(.image-choice-grid) {
+  /* 짧은 문자 보기는 실제 두 열 줄바꿈을 측정한 결과를 사용한다. */
+  .question-card .choice-grid:not(.image-choice-grid, .compact-choice-grid) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -443,9 +457,6 @@
 }
 .session-reset-selection {
   justify-self: start;
-}
-.compact-explanation-trigger[aria-hidden='true'] {
-  visibility: hidden;
 }
 .study-glass-panel math annotation {
   display: none;

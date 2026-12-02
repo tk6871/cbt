@@ -5,6 +5,7 @@ import { removeExamProvider } from '../../cbt/examDisplayText';
 import { SourceImageStage } from '../reader/SourceImageStage';
 import { questionSubject, subjectLabel } from '../../cbt/printedSubject';
 import {
+  BookOpen,
   Check,
   Flag,
   Image as ImageIcon,
@@ -211,6 +212,18 @@ export function renderQuestionCardView(
             ) : null}
             <span className="question-utilities">
               {pageLabel && <small className="question-source-page">{pageLabel}</small>}
+              {mode === 'learn' && (
+                <button
+                  type="button"
+                  aria-label="해설 보기"
+                  title="해설 보기"
+                  onClick={() => workspace?.show(questionExplanation(m), 'manual')}
+                  disabled={!correctSelected}
+                  className="question-explanation-button"
+                >
+                  <BookOpen size={16} aria-hidden="true" />
+                </button>
+              )}
               {switchSource}
               {mode === 'learn' ? (
                 <button
@@ -500,12 +513,10 @@ export function renderQuestionCardView(
             <span>다른 보기를 선택해 보세요. 정답과 해설은 맞힌 뒤 표시됩니다.</span>
           </div>
         ) : null}
-        {mode === 'learn' && (
+        {mode === 'learn' && correctSelected && presentation === 'book' && (
           <button
             type="button"
             onClick={() => workspace?.show(questionExplanation(m), 'manual')}
-            disabled={!correctSelected}
-            aria-hidden={!correctSelected || undefined}
             className="compact-explanation-trigger"
           >
             <span>정답 {item.question.answer}번</span>

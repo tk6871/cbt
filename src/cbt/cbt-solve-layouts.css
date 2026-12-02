@@ -471,20 +471,34 @@
   box-shadow: inset 3px 0 0 var(--red);
 }
 .layout-standard .question-card {
-  padding: 11px;
+  padding: 8px 10px;
   border-radius: 8px;
   box-shadow: none;
 }
 .layout-standard .subject-divider {
-  margin: -11px -11px 8px;
-  padding: 7px 9px;
+  margin: -8px -10px 5px;
+  padding: 5px 9px;
   border-radius: 8px 8px 0 0;
 }
+.layout-standard .question-head {
+  row-gap: 4px;
+}
 .layout-standard .question-content {
-  margin-top: 7px;
+  margin-top: 4px;
 }
 .layout-standard .choice-grid {
-  margin-top: 7px;
+  margin-top: 4px;
+  row-gap: 3px;
+}
+.layout-standard :is(.question-columns, .question-column) {
+  gap: 7px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .layout-standard .choice-grid:not(.image-choice-grid) .choice-button {
+    min-height: 36px;
+    padding-block: 4px;
+  }
 }
 
 @media (min-width: 1101px) {
@@ -526,7 +540,7 @@
   .question-area
   :is(.question-text, .choice-copy, .explanation-copy, .explanation-box > .printed-study) {
   font-size: calc(var(--question-text-size, 0.96rem) / 0.96);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .subject-source-chip {

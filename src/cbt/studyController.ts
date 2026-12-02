@@ -5430,7 +5430,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         '.question-card.keyboard-active .explanation-box'
       );
       const trigger = document.querySelector<HTMLElement>(
-        '.question-card.keyboard-active .compact-explanation-trigger'
+        '.question-card.keyboard-active :is(.question-explanation-button, .compact-explanation-trigger):enabled'
       );
       if (explanation) {
         event.preventDefault();

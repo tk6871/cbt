@@ -81,6 +81,19 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
 
   await expect(page.locator('.question-columns .question-card')).toHaveCount(6);
   const second = page.locator('#session-question-2');
+  const unanswered = await second.evaluate((card) => {
+    const grid = card.querySelector<HTMLElement>('[data-react-view="answer-choices"]')!;
+    const choice = grid.querySelector('button')!;
+    return {
+      bottomSpace: card.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom,
+      choiceHeight: choice.getBoundingClientRect().height,
+    };
+  });
+  expect(unanswered.bottomSpace).toBeLessThanOrEqual(12);
+  if (info.project.name !== 'desktop') {
+    expect(unanswered.choiceHeight).toBeGreaterThanOrEqual(44);
+  }
+
   const correctChoice = first.locator('.choice-button').nth(2);
   // 모바일에서는 답을 누르기 전에 보기가 화면에 들어온 상태에서 위치를 잰다.
   await correctChoice.scrollIntoViewIfNeeded();
@@ -98,7 +111,12 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
   await expect(panel.locator('.explanation-box')).toBeVisible();
   expect(Math.abs((await second.boundingBox())!.y - previous!.y)).toBeLessThanOrEqual(1);
   await panel.getByRole('button', { name: '해설 닫기', exact: true }).click();
-  await expect(first.locator('.compact-explanation-trigger strong')).toHaveCSS('font-size', '13px');
+  const reopen = first.getByRole('button', { name: '해설 보기', exact: true });
+  await expect(reopen).toBeVisible();
+  await visibleButtonStyles(first.locator(cardTools), defaultFont, height, true);
+  await reopen.click();
+  await expect(panel).toBeVisible();
+  await panel.getByRole('button', { name: '해설 닫기', exact: true }).click();
   await expectNoOverflow(page);
 
   if (info.project.name === 'desktop') {
