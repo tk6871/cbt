@@ -2,12 +2,14 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '../../data/calculator-answers.js';
+import { problemImage, problemImageHtml } from '../cbt/problemImages';
+import { printedQuestion, printedSolutionHtml, printedExplanationFromPhotos } from '../cbt/printedStudy';
+import MathFormula from './practical/MathFormula';
 import { calculationRows, calculationStem, calculatorAnswer } from '../cbt/calculationPractice';
 import { usePrintedStudyForFilters, retryPrintedStudy } from './session/usePrintedStudy';
 import type { CalculationScope } from './CalculationPractice';
 import './question-comparison.css';
 
-const pageSize = 12;
 export default function CalculationList({
   items,
   subject,
@@ -17,20 +19,33 @@ export default function CalculationList({
 }: CalculationScope & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [priority, setPriority] = useState(false);
-  const [showAnswers, setShowAnswers] = useState(false);
-  const [page, setPage] = useState(0);
+  const [sort, setSort] = useState('answer');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const { data, waiting, failed } = usePrintedStudyForFilters(true);
   const rows = useMemo(
-    () => (waiting ? [] : calculationRows(items, subject)),
+    () =>
+      waiting
+        ? []
+        : calculationRows(items, subject).map((row) => ({
+            ...row,
+            value: calculatorAnswer(row.item),
+          })),
     [items, subject, data, waiting]
   );
   const picks = useMemo(() => rows.filter((row) => row.reason), [rows]);
-  const visible = priority ? picks : rows;
-  const last = Math.max(0, Math.ceil(visible.length / pageSize) - 1);
-  const current = Math.min(page, last);
-  const pageRows = visible.slice(current * pageSize, (current + 1) * pageSize);
+  // 단위가 다른 값도 인쇄된 숫자 그대로 비교한다. 수치 하나로 확정되지 않는 보기는 뒤에 둔다.
+  const visible = useMemo(
+    () =>
+      [...(priority ? picks : rows)].sort((a, b) => {
+        const numberOrder = a.item.question.number - b.item.question.number;
+        if (sort === 'number') return numberOrder;
+        if (a.value === undefined) return b.value === undefined ? numberOrder : 1;
+        if (b.value === undefined) return -1;
+        return Number(a.value) - Number(b.value) || numberOrder;
+      }),
+    [priority, picks, rows, sort]
+  );
   useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -87,7 +102,6 @@ export default function CalculationList({
               aria-pressed={!priority}
               onClick={() => {
                 setPriority(false);
-                setPage(0);
               }}
             >
               계산 전체 {rows.length}
@@ -96,27 +110,33 @@ export default function CalculationList({
               aria-pressed={priority}
               onClick={() => {
                 setPriority(true);
-                setPage(0);
               }}
             >
               유력 {picks.length}
             </button>
             <label>
-              <input
-                type="checkbox"
-                checked={showAnswers}
-                onChange={(event) => setShowAnswers(event.target.checked)}
-              />
-              답 표시
+              정렬
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="answer">정답값 작은 순</option>
+                <option value="number">문항 번호순</option>
+              </select>
             </label>
             <button onClick={() => void launch()} disabled={busy || !visible.length}>
               선택한 {visible.length}문제 풀기
             </button>
           </div>
-          {pageRows.length ? (
-            <ol start={current * pageSize + 1}>
-              {pageRows.map(({ item, reason }) => {
-                const value = calculatorAnswer(item);
+          {visible.length ? (
+            <ol className="calculation-entries">
+              {visible.map(({ item, reason, value }) => {
+                const print = printedQuestion(item);
+                const answerIndex = item.question.answer - 1;
+                const choice = item.question.choices[answerIndex];
+                const choiceMarkup = print?.choices[answerIndex]?.html || choice?.html;
+                const solution =
+                  printedSolutionHtml(print) ||
+                  printedExplanationFromPhotos(item) ||
+                  item.question.explanationHtml;
+                const images = print?.choiceFigures?.[answerIndex] ?? choice?.images ?? [];
                 return (
                   <li key={item.id}>
                     <small>
@@ -126,14 +146,38 @@ export default function CalculationList({
                         : ' · ' + item.question.number + '번'}
                     </small>
                     {reason && <strong className="calculation-reason">유력 · {reason}</strong>}
-                    <p>{calculationStem(item)}</p>
-                    {showAnswers && (
-                      <p>
-                        정답 {item.question.answer}번{value !== undefined ? ' · ' + value : ''}
-                      </p>
+                    {print?.stemHtml ? (
+                      <div dangerouslySetInnerHTML={{ __html: problemImageHtml(print.stemHtml) }} />
+                    ) : (
+                      <p>{calculationStem(item)}</p>
                     )}
+                    {solution ? (
+                      <div
+                        className="calculation-working printed-study"
+                        dangerouslySetInnerHTML={{ __html: problemImageHtml(solution) }}
+                      />
+                    ) : item.question.explanationFormula ? (
+                      <MathFormula {...item.question.explanationFormula} />
+                    ) : item.question.explanation ? (
+                      <p>{item.question.explanation}</p>
+                    ) : null}
+                    <div className="calculation-answer">
+                      <strong>정답 {item.question.answer}번</strong>
+                      {choiceMarkup ? (
+                        <span dangerouslySetInnerHTML={{ __html: problemImageHtml(choiceMarkup) }} />
+                      ) : (
+                        choice?.text
+                      )}
+                      {images.map((src) => (
+                        <img key={src} src={problemImage(src)} alt="정답 보기" loading="lazy" />
+                      ))}
+                    </div>
                     {value !== undefined && (
-                      <button title="정답 보기의 숫자만 저장" onClick={() => save(value)}>
+                      <button
+                        data-calculator-answer={value}
+                        title="정답 보기의 숫자만 저장"
+                        onClick={() => save(value)}
+                      >
                         계산기에 답 저장
                       </button>
                     )}
@@ -147,19 +191,6 @@ export default function CalculationList({
                 ? '이 범위에는 유력 근거가 확인된 계산 문제가 없습니다.'
                 : '이 범위에는 계산 문제가 없습니다.'}
             </p>
-          )}
-          {last > 0 && (
-            <footer>
-              <button disabled={!current} onClick={() => setPage(current - 1)}>
-                이전
-              </button>
-              <span>
-                {current + 1} / {last + 1}
-              </span>
-              <button disabled={current === last} onClick={() => setPage(current + 1)}>
-                다음
-              </button>
-            </footer>
           )}
         </>
       )}

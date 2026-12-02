@@ -13,12 +13,17 @@ test('유력 계산 문제만 풀고 정답 숫자를 계산기에서 다시 사
   const count = Number((await priority.innerText()).split(' ')[1]);
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThan(Number((await all.innerText()).split(' ')[2]));
-  const rows = dialog.locator('ol li');
+  const rows = dialog.locator('.calculation-entries > li');
+  await expect(rows).toHaveCount(count);
+  const values = await rows
+    .locator('[data-calculator-answer]')
+    .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('data-calculator-answer'))));
+  expect(values).toEqual([...values].sort((a, b) => a - b));
   expect(await rows.locator('.calculation-reason').count()).toBe(await rows.count());
   const save = page.getByRole('button', { name: '계산기에 답 저장' });
   const row = rows.filter({ has: save }).first();
-  await dialog.getByRole('checkbox', { name: '답 표시' }).check();
-  const value = (await row.getByText(/^정답 \d번 · /).innerText()).split(' · ')[1];
+  await expect(dialog.getByRole('combobox', { name: '정렬' })).toHaveValue('answer');
+  const value = (await row.locator('[data-calculator-answer]').getAttribute('data-calculator-answer')) || '';
   await row.getByRole('button', { name: '계산기에 답 저장' }).click();
   await expect(dialog.locator('output')).toHaveText('계산기에 저장한 답 · ' + value);
   await dialog.getByRole('button', { name: '선택한 ' + count + '문제 풀기' }).click();

@@ -10,7 +10,7 @@ export function BookPracticeFilterControls({
   onChange: (v: BookPracticeFilters) => void;
 }) {
   return (
-    <div className="final-inline" role="group" aria-label="문제 제외 옵션">
+    <div className="final-inline study-filters" role="group" aria-label="문제 제외 옵션">
       <label>
         <input
           type="checkbox"

@@ -1,6 +1,7 @@
 /* 웹 앱 패널의 공통 모서리, 유리 재질과 테마 기반을 정의한다. */
 
 @import './glass.css';
+@import './study-controls.css';
 
 :root {
   --study-primary-image: url('./assets/materials/C-primary.webp');

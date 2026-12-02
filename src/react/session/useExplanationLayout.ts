@@ -1,8 +1,36 @@
 /* 열린 해설들을 함께 측정해 문제 열의 너비를 따르고, 가로로 겹치는 창은 세로로 나눈다. */
-import { useLayoutEffect, type RefObject } from 'react';
+import { useLayoutEffect, useState, type RefObject } from 'react';
 
 const gap = 8;
 const selector = '[data-explanation-anchor]';
+
+const gridSelector = '.question-columns, .book-sheet-columns';
+const minimumWidth = 240;
+const maximumWidth = 420;
+
+// 창 폭이 같아도 페이지 배치와 확대율에 따라 실제 양쪽 여백은 달라진다.
+export function useExplanationGutters(anchors: string) {
+  const [available, setAvailable] = useState(false);
+  useLayoutEffect(() => {
+    if (!anchors) return;
+    const grid = document.querySelector(gridSelector);
+    function measure() {
+      const bounds = grid?.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      setAvailable(Boolean(bounds && Math.min(bounds.left, width - bounds.right) >= minimumWidth + gap * 2));
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.documentElement);
+    if (grid) observer.observe(grid);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [anchors]);
+  return available;
+}
 
 function bounded(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
@@ -13,7 +41,7 @@ type Slot = {
   left: number;
   right: number;
   preferredY: number;
-  beside: boolean;
+  cardHeight: number;
 };
 
 function positionPanels(root: HTMLElement) {
@@ -26,17 +54,18 @@ function positionPanels(root: HTMLElement) {
     const card = document.getElementById(element.dataset.explanationAnchor || '');
     const rect = (card ?? fallbackCard)?.getBoundingClientRect();
     if (!rect) continue;
-    const colWidth = Math.min(rect.width, viewport - 2 * gap);
-    element.style.setProperty('--column-width', colWidth + 'px');
-    const width = element.offsetWidth;
-    const leftColumn = card ? rect.left + rect.width / 2 <= viewport / 2 : element.dataset.column !== 'right';
+    const grid = (card ?? fallbackCard)?.closest(gridSelector)?.getBoundingClientRect() ?? rect;
+    const leftColumn = card
+      ? rect.left + rect.width / 2 <= (grid.left + grid.right) / 2
+      : element.dataset.column !== 'right';
     element.dataset.column = leftColumn ? 'left' : 'right';
-    const outer = leftColumn ? rect.left - width - gap : rect.right + gap;
-    const beside = outer >= gap && outer + width <= viewport - gap;
-    const preferredX = beside ? outer : leftColumn ? rect.left : rect.right - width;
+    const gutter = leftColumn ? grid.left : viewport - grid.right;
+    element.style.setProperty('--column-width', Math.min(maximumWidth, gutter - gap * 2) + 'px');
+    const width = element.offsetWidth;
+    const preferredX = leftColumn ? grid.left - width - gap : grid.right + gap;
     const left = bounded(Number(element.dataset.userX ?? preferredX), gap, viewport - width - gap);
-    const preferredY = Number(element.dataset.userY ?? (beside ? rect.top : rect.bottom));
-    slots.push({ element, left, right: left + width, preferredY, beside });
+    const preferredY = Number(element.dataset.userY ?? rect.top);
+    slots.push({ element, left, right: left + width, preferredY, cardHeight: rect.height });
   }
 
   // 여러 열에 걸쳐 수동 배치한 창도 같은 묶음으로 처리한다.
@@ -56,16 +85,16 @@ function positionPanels(root: HTMLElement) {
     const room = Math.max(1, bottom - top);
     const limit = Math.max(1, Math.floor((room - (group.length - 1) * gap) / group.length));
     const ordered = group.sort((a, b) => a.preferredY - b.preferredY);
-    const heights = ordered.map(({ element }) => {
-      element.style.setProperty('--slot-height', limit + 'px');
+    const heights = ordered.map(({ element, cardHeight }) => {
+      const maxHeight = element.style.height ? limit : Math.min(cardHeight, limit);
+      element.style.setProperty('--slot-height', maxHeight + 'px');
       return element.offsetHeight;
     });
     let tail = heights.reduce((total, h) => total + h, (heights.length - 1) * gap);
     let earliest = top;
     ordered.forEach((slot, index) => {
       const height = heights[index];
-      const alignBottom = !slot.beside && slot.element.dataset.userY === undefined;
-      const y = bounded(slot.preferredY - (alignBottom ? height : 0), earliest, bottom - tail);
+      const y = bounded(slot.preferredY, earliest, bottom - tail);
       slot.element.style.left = slot.left + 'px';
       slot.element.style.top = y + 'px';
       earliest = y + height + gap;

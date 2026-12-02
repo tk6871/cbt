@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
 import { useReadingQuestion } from './session/useReadingQuestion';
 import { usePagerClearance } from './session/usePagerClearance';
-import { useExplanationLayout } from './session/useExplanationLayout';
+import { useExplanationGutters, useExplanationLayout } from './session/useExplanationLayout';
 import { CalculatorFrame } from './CalculatorFrame';
 import { StudyPanel } from './StudyPanel';
 import { useStudyWorkspace, type OpenExplanation } from './StudyWorkspace';
@@ -56,7 +56,9 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   const mobile = viewport.width <= 820 || (workspace?.explanations.length ?? 0) * 60 > viewport.height - 160;
   const host = useRef<HTMLDivElement>(null);
   const anchors = workspace?.explanations.map((entry) => entry.anchor).join('|') ?? '';
-  useExplanationLayout(host, anchors, !mobile && Boolean(anchors));
+  const gutters = useExplanationGutters(anchors);
+  const tabExplanations = Boolean(anchors) && !gutters;
+  useExplanationLayout(host, anchors, !mobile && !tabExplanations && Boolean(anchors));
   const [selected, select] = useState('');
   const [readingAnchor, setReadingAnchor] = useState('');
   const lastOpened = useRef(0);
@@ -157,7 +159,12 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
     );
   }
 
-  const active = tools.find((tool) => tool.id === selected) || tools.at(-1);
+  // 중간 화면은 해설만 하단 탭에 모으고 계산기·메모는 독립 창으로 유지한다.
+  const tabTools = mobile ? tools : tabExplanations ? tools.filter((tool) => tool.explanation) : [];
+  const windows = mobile ? [] : tabExplanations ? tools.filter((tool) => !tool.explanation) : tools;
+  const activeTab = tabTools.find((tool) => tool.id === selected) ?? tabTools.at(-1);
+  const focused = tools.find((tool) => tool.id === selected) ?? tools.at(-1);
+  const active = activeTab ?? focused;
   const activeExplanation = active?.explanation;
   useReadingQuestion(mobile, (card) => {
     if (active && !active.explanation) return;
@@ -171,190 +178,185 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   });
   const visible =
     !activeExplanation || !readingAnchor || active?.anchor === readingAnchor || activeExplanation.pinned;
-  const pagerSpace = usePagerClearance(mobile && Boolean(activeExplanation), workspace?.dismissUnpinned);
+  const pagerSpace = usePagerClearance(
+    (mobile || tabExplanations) && Boolean(activeExplanation),
+    workspace?.dismissUnpinned
+  );
   const stopAutoClose =
     activeExplanation?.autoCloseAt === undefined
       ? undefined
       : () => workspace?.stopExplanationAutoClose(activeExplanation.id);
   useEffect(() => {
-    if (!active || (mobile && !visible)) return;
+    if (!focused || (mobile && !visible)) return;
     function closeActive(event: KeyboardEvent) {
       if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      active?.close();
+      focused?.close();
     }
     window.addEventListener('keydown', closeActive, true);
     return () => window.removeEventListener('keydown', closeActive, true);
-  }, [active, mobile, visible]);
+  }, [focused, mobile, visible]);
 
   return createPortal(
     <div ref={host} data-react-view="study-tools">
       <AnimatePresence initial={false}>
-        {mobile
-          ? active &&
-            visible && (
-              <motion.section
-                key="mobile-tools"
-                className="study-glass-panel"
-                data-placement="bottom"
-                data-tool={active.kind}
-                data-expanded={Boolean(activeExplanation && activeExplanation.expanded)}
-                style={
-                  pagerSpace
-                    ? { bottom: pagerSpace, maxHeight: `min(65dvh, calc(100dvh - ${pagerSpace + 16}px))` }
-                    : undefined
-                }
-                aria-label={active.title}
-                initial={!motionEnabled ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={!motionEnabled ? undefined : { opacity: 0, y: 10 }}
-                transition={{ duration: 0.18 }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    event.stopPropagation();
-                    active.close();
-                  }
+        {activeTab && active && visible && (
+          <motion.section
+            key="mobile-tools"
+            className="study-glass-panel"
+            data-placement="bottom"
+            data-tool={active.kind}
+            data-expanded={Boolean(activeExplanation && activeExplanation.expanded)}
+            style={
+              pagerSpace
+                ? { bottom: pagerSpace, maxHeight: `min(65dvh, calc(100dvh - ${pagerSpace + 16}px))` }
+                : undefined
+            }
+            aria-label={active.title}
+            initial={!motionEnabled ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={!motionEnabled ? undefined : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.18 }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.stopPropagation();
+                active.close();
+              }
+            }}
+          >
+            <header>
+              {!activeExplanation && <strong>{active.title}</strong>}
+              {active.chip && <small>{active.chip}</small>}
+              {activeExplanation && !folded && (
+                <button
+                  type="button"
+                  aria-label={activeExplanation.expanded ? '축소' : '펼치기'}
+                  title={activeExplanation.expanded ? '축소' : '펼치기'}
+                  aria-expanded={activeExplanation.expanded}
+                  onClick={() => workspace?.expand(activeExplanation.id)}
+                >
+                  {activeExplanation.expanded ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}
+                </button>
+              )}
+              {activeExplanation && stopAutoClose && (
+                <button
+                  type="button"
+                  title="자동 닫힘 멈추기"
+                  aria-label="자동 닫힘 멈추기"
+                  onClick={stopAutoClose}
+                >
+                  <TimerOff size={14} />
+                </button>
+              )}
+              {activeExplanation && (
+                <button
+                  type="button"
+                  aria-label={activeExplanation.pinned ? '해설 고정 해제' : '해설 고정'}
+                  aria-pressed={activeExplanation.pinned}
+                  onClick={() => workspace?.pin(activeExplanation.id)}
+                >
+                  <Pin size={14} />
+                </button>
+              )}
+              <button
+                type="button"
+                data-window-action="fold"
+                aria-label={folded ? '펼치기' : '접기'}
+                aria-expanded={!folded}
+                onClick={() => {
+                  if (activeExplanation) stopAutoClose?.();
+                  fold(!folded);
                 }}
               >
-                <header>
-                  {!activeExplanation && <strong>{active.title}</strong>}
-                  {active.chip && <small>{active.chip}</small>}
-                  {activeExplanation && !folded && (
-                    <button
-                      type="button"
-                      aria-label={activeExplanation.expanded ? '축소' : '펼치기'}
-                      title={activeExplanation.expanded ? '축소' : '펼치기'}
-                      aria-expanded={activeExplanation.expanded}
-                      onClick={() => workspace?.expand(activeExplanation.id)}
-                    >
-                      {activeExplanation.expanded ? (
-                        <ChevronsDownUp size={15} />
-                      ) : (
-                        <ChevronsUpDown size={15} />
-                      )}
-                    </button>
-                  )}
-                  {activeExplanation && stopAutoClose && (
-                    <button
-                      type="button"
-                      title="자동 닫힘 멈추기"
-                      aria-label="자동 닫힘 멈추기"
-                      onClick={stopAutoClose}
-                    >
-                      <TimerOff size={14} />
-                    </button>
-                  )}
-                  {activeExplanation && (
-                    <button
-                      type="button"
-                      aria-label={activeExplanation.pinned ? '해설 고정 해제' : '해설 고정'}
-                      aria-pressed={activeExplanation.pinned}
-                      onClick={() => workspace?.pin(activeExplanation.id)}
-                    >
-                      <Pin size={14} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    data-window-action="fold"
-                    aria-label={folded ? '펼치기' : '접기'}
-                    aria-expanded={!folded}
-                    onClick={() => {
-                      if (activeExplanation) stopAutoClose?.();
-                      fold(!folded);
-                    }}
-                  >
-                    {folded ? '+' : <Minus size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    data-window-action="close"
-                    aria-label={active.title + ' 닫기'}
-                    onClick={active.close}
-                  >
-                    <X size={15} />
-                  </button>
-                </header>
-                <div
-                  className="study-glass-body"
-                  hidden={folded}
-                  onFocusCapture={activeExplanation ? stopAutoClose : undefined}
-                  onPointerDown={activeExplanation ? stopAutoClose : undefined}
-                  onScrollCapture={activeExplanation ? stopAutoClose : undefined}
-                >
-                  {tools.length > 1 && (
-                    <div className="study-glass-tabs" aria-label="풀이 도구">
-                      {tools.map((tool) => (
-                        <button
-                          type="button"
-                          key={tool.id}
-                          aria-label={tool.explanation ? tool.chip + ' 해설' : tool.title}
-                          aria-pressed={active.id === tool.id}
-                          onClick={() => {
-                            if (tool.anchor) setReadingAnchor(tool.anchor);
-                            select(tool.id);
-                          }}
-                        >
-                          {tool.explanation ? tool.chip : tool.title}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {activeExplanation ? (
-                    <motion.div
-                      key={active.id}
-                      initial={motionEnabled ? { opacity: 0 } : false}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.16 }}
-                    >
-                      {activeExplanation.expanded ? (
-                        active.content
-                      ) : (
-                        <div className="study-glass-preview">{activeExplanation.preview}</div>
-                      )}
-                    </motion.div>
-                  ) : (
-                    active.content
-                  )}
-                </div>
-              </motion.section>
-            )
-          : tools.map((tool, order) => (
-              <StudyPanel
-                key={tool.id}
-                name={tool.kind}
-                active={active?.id === tool.id}
-                activate={() => select(tool.id)}
-                title={tool.title}
-                chip={tool.chip}
-                anchor={tool.anchor}
-                order={order}
-                close={tool.close}
-                pinned={tool.explanation?.pinned}
-                compact={
-                  tool.explanation && !tool.explanation.expanded ? (
-                    <>
-                      {tool.explanation.preview && (
-                        <div className="study-glass-preview">{tool.explanation.preview}</div>
-                      )}
-                      <button type="button" onClick={() => workspace?.expand(tool.id)}>
-                        펼치기
-                      </button>
-                    </>
-                  ) : undefined
-                }
-                onCompact={tool.explanation?.expanded ? () => workspace?.expand(tool.id) : undefined}
-                onPin={tool.explanation ? () => workspace?.pin(tool.id) : undefined}
-                onStopAutoClose={
-                  tool.explanation?.autoCloseAt
-                    ? () => workspace?.stopExplanationAutoClose(tool.id)
-                    : undefined
-                }
+                {folded ? '+' : <Minus size={15} />}
+              </button>
+              <button
+                type="button"
+                data-window-action="close"
+                aria-label={active.title + ' 닫기'}
+                onClick={active.close}
               >
-                {tool.content}
-              </StudyPanel>
-            ))}
+                <X size={15} />
+              </button>
+            </header>
+            <div
+              className="study-glass-body"
+              hidden={folded}
+              onFocusCapture={activeExplanation ? stopAutoClose : undefined}
+              onPointerDown={activeExplanation ? stopAutoClose : undefined}
+              onScrollCapture={activeExplanation ? stopAutoClose : undefined}
+            >
+              {tabTools.length > 1 && (
+                <div className="study-glass-tabs" aria-label="풀이 도구">
+                  {tabTools.map((tool) => (
+                    <button
+                      type="button"
+                      key={tool.id}
+                      aria-label={tool.explanation ? tool.chip + ' 해설' : tool.title}
+                      aria-pressed={active.id === tool.id}
+                      onClick={() => {
+                        if (tool.anchor) setReadingAnchor(tool.anchor);
+                        select(tool.id);
+                      }}
+                    >
+                      {tool.explanation ? tool.chip : tool.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {activeExplanation ? (
+                <motion.div
+                  key={active.id}
+                  initial={motionEnabled ? { opacity: 0 } : false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  {activeExplanation.expanded ? (
+                    active.content
+                  ) : (
+                    <div className="study-glass-preview">{activeExplanation.preview}</div>
+                  )}
+                </motion.div>
+              ) : (
+                active.content
+              )}
+            </div>
+          </motion.section>
+        )}
+        {windows.map((tool, order) => (
+          <StudyPanel
+            key={tool.id}
+            name={tool.kind}
+            active={focused?.id === tool.id}
+            activate={() => select(tool.id)}
+            title={tool.title}
+            chip={tool.chip}
+            anchor={tool.anchor}
+            order={order}
+            close={tool.close}
+            pinned={tool.explanation?.pinned}
+            compact={
+              tool.explanation && !tool.explanation.expanded ? (
+                <>
+                  {tool.explanation.preview && (
+                    <div className="study-glass-preview">{tool.explanation.preview}</div>
+                  )}
+                  <button type="button" onClick={() => workspace?.expand(tool.id)}>
+                    펼치기
+                  </button>
+                </>
+              ) : undefined
+            }
+            onCompact={tool.explanation?.expanded ? () => workspace?.expand(tool.id) : undefined}
+            onPin={tool.explanation ? () => workspace?.pin(tool.id) : undefined}
+            onStopAutoClose={
+              tool.explanation?.autoCloseAt ? () => workspace?.stopExplanationAutoClose(tool.id) : undefined
+            }
+          >
+            {tool.content}
+          </StudyPanel>
+        ))}
       </AnimatePresence>
     </div>,
     document.body

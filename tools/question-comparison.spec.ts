@@ -53,6 +53,13 @@ test('열 양쪽의 해설 폭과 충돌을 창 크기 변경 전후에 측정�
   await expect(panels).toHaveCount(3);
   for (const width of [2048, 1440, 1024, 2560]) {
     await page.setViewportSize({ width, height: 996 });
+    if (width <= 1440) {
+      const dock = page.locator('.study-glass-panel[data-placement="bottom"]');
+      await expect(dock).toBeVisible();
+      await expect(dock.locator('.study-glass-tabs button')).toHaveCount(3);
+      continue;
+    }
+    await expect(panels).toHaveCount(3);
     await expect
       .poll(() =>
         panels.evaluateAll((elements) => {
@@ -61,7 +68,11 @@ test('열 양쪽의 해설 폭과 충돌을 창 크기 변경 전후에 측정�
             const anchor = document.getElementById(el.getAttribute('data-explanation-anchor')!)!;
             const r = rects[i];
             return (
-              Math.abs(anchor.getBoundingClientRect().width - r.width) <= 1 &&
+              r.width >= 240 &&
+              r.width <= 421 &&
+              (r.right <= anchor.closest('.question-columns')!.getBoundingClientRect().left ||
+                r.left >= anchor.closest('.question-columns')!.getBoundingClientRect().right) &&
+              r.height <= anchor.getBoundingClientRect().height + 1 &&
               r.left >= 0 &&
               r.right <= innerWidth + 1 &&
               r.top >= 0 &&

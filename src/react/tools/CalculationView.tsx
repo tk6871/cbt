@@ -59,6 +59,7 @@ export function renderCalculationView(m: CalculationViewModel) {
             }
           />
           <button
+            className="study-control"
             type="button"
             disabled={!filteredCalculationRows.length}
             onClick={() => {
@@ -266,6 +267,7 @@ export function renderCalculationView(m: CalculationViewModel) {
             </select>
           </label>
           <button
+            className="study-control"
             type="button"
             disabled={!filteredCalculationRows.length}
             onClick={() => {

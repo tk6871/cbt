@@ -1,0 +1,99 @@
+/* 작은 학습 도구와 필터는 메인 테마의 글꼴·강조색·포커스를 공유한다. */
+.study-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.study-control,
+.study-filters > label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: var(--solve-control-font);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.study-control > svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+.study-control[aria-checked='true'],
+.study-control[aria-pressed='true'],
+.study-filters > label:has(:checked) {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--line));
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.study-control:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (hover: hover) {
+  .study-control:enabled:hover,
+  .study-filters > label:hover {
+    border-color: var(--primary);
+  }
+}
+.study-filters > label:has(:focus-visible),
+:where(button, a, input, select, [role='button']):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:where(#next-app, dialog, [data-react-view]) input[type='checkbox'] {
+  accent-color: var(--primary);
+}
+.study-filters input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background: var(--surface);
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0;
+}
+.study-filters input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.study-filters input:checked::before {
+  content: '';
+  width: 0.48em;
+  height: 0.24em;
+  border: solid var(--on-primary);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+@media (forced-colors: active) {
+  .study-filters input[type='checkbox'] {
+    appearance: auto;
+  }
+  .study-filters input:checked::before {
+    content: none;
+  }
+}
+.study-filters.final-inline {
+  gap: 6px;
+  padding-block: 6px;
+}
+.theme-accent-grid .study-control i {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+@media (pointer: coarse) {
+  .study-control,
+  .study-filters > label {
+    min-height: 40px;
+  }
+}

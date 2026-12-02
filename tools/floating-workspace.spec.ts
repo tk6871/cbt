@@ -85,7 +85,7 @@ for (const theme of ['light', 'dark']) {
     const grip = (await head.locator('small').boundingBox())!;
     await page.mouse.move(grip.x + 4, grip.y + grip.height / 2);
     await page.mouse.down();
-    await page.mouse.move(before.x - 70, before.y + 70, { steps: 5 });
+    await page.mouse.move(grip.x + 85, before.y + 70, { steps: 5 });
     await page.mouse.up();
     await expect.poll(async () => Math.abs((await head.boundingBox())!.x - before.x)).toBeGreaterThan(20);
     await panels.last().getByRole('button', { name: '해설 닫기' }).click();

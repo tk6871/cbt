@@ -58,6 +58,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
                 return (
                   <button
                     key={color}
+                    className="study-control"
                     type="button"
                     aria-pressed={m.values.accent === color}
                     onClick={() => m.change('accent', color)}
@@ -98,7 +99,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
           <button
             type="button"
             aria-pressed={!m.values.mobileModel}
-            className={!m.values.mobileModel ? 'active' : ''}
+            className={!m.values.mobileModel ? 'study-control active' : 'study-control'}
             onClick={() => change('mobileModel', false)}
           >
             <strong>꺼짐</strong>
@@ -107,7 +108,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
           <button
             type="button"
             aria-pressed={m.values.mobileModel}
-            className={m.values.mobileModel ? 'active' : ''}
+            className={m.values.mobileModel ? 'study-control active' : 'study-control'}
             onClick={() => change('mobileModel', true)}
           >
             <strong>눌러서 3D 보기 허용</strong>
@@ -335,6 +336,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
         <button
           type="button"
           role="switch"
+          className="study-control"
           aria-checked={highDefinitionReading}
           aria-label="고해상도 가독성"
           onClick={() => change('highDefinitionReading', !highDefinitionReading)}

@@ -67,8 +67,18 @@ export function calculatorAnswer(item: QuestionItem) {
   const choice = q.choices[index];
   if (!choice || print?.choiceFigures?.[index]?.length || (!print && choice.images?.length)) return;
   const markup = print?.choices[index]?.html || choice.html || choice.text || '';
-  if (/<(?:img|math|sup|sub)\b|class=["'][^"']*katex/i.test(markup)) return;
-  const value = text(markup)
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  if (template.content.querySelector('img,svg')) return;
+  // KaTeX의 시각 레이어는 지수와 밑을 붙여 쓴다. 원래 TeX에서 수치 하나만 추출한다.
+  for (const math of template.content.querySelectorAll('.katex')) {
+    const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent?.trim();
+    if (!tex) return;
+    math.replaceWith(tex.replace(/^\\displaystyle\s*/, '').replace(/\\times\s*10\^\{([+-]?\d+)\}/g, 'e$1'));
+  }
+  if (template.content.querySelector('math,sub,sup')) return;
+  const value = (template.content.textContent ?? '')
+    .trim()
     .replace(/^[①②③④]\s*/, '')
     .replace(/^[약≈≒]\s*/, '')
     .replace(/−/g, '-');

@@ -99,8 +99,7 @@ export function StudyPanel({
       if (explanation) {
         const target = document.getElementById(anchor || '')?.getBoundingClientRect();
         const side = target && target.left + target.width / 2 > dimensions().width / 2 ? 'right' : 'left';
-        const gutter = target ? (side === 'left' ? target.left : dimensions().width - target.right) : 0;
-        setDock(gutter < 260 ? 'bottom' : side);
+        setDock(side);
         return;
       }
       if (positioned.current) {

@@ -54,7 +54,13 @@ function ModeButtons({ go, disabled = false }: { go: (m: StudyMode) => void; dis
   return (
     <div className="final-mode-actions">
       {(['learn', 'exam'] as const).map((m) => (
-        <button className="round-mode-button" type="button" key={m} disabled={disabled} onClick={() => go(m)}>
+        <button
+          className="study-control round-mode-button"
+          type="button"
+          key={m}
+          disabled={disabled}
+          onClick={() => go(m)}
+        >
           {m === 'learn' ? '학습모드' : 'CBT 시험모드'}
         </button>
       ))}
@@ -233,11 +239,6 @@ function SubjectRoom({
           </p>
         </details>
       )}
-      {subject === 'cooling' && (
-        <button className="final-back" onClick={() => open('school-written')}>
-          주관식 연습 열기 · 문항당 5점 →
-        </button>
-      )}
       {subject === 'forklift' && (
         <>
           <button className="final-back" onClick={() => open('school-forklift-written')}>
@@ -274,18 +275,25 @@ function SubjectRoom({
         <p>준비된 문제가 없습니다.</p>
       ) : (
         <>
-          <CalculationPractice
-            items={items}
-            subject={subject}
-            start={(set, label) =>
-              start(subject, 'learn', {
-                expected: false,
-                exclude: false,
-                calculationSet: { ids: set.map(item => item.id), label },
-              })
-            }
-          />
-          <QuestionComparison items={items} scope={finalNames[subject] + ' 기말 전체'} subject={subject} />
+          <div className="study-control-row">
+            {subject === 'cooling' && (
+              <button className="study-control" onClick={() => open('school-written')}>
+                주관식 연습 열기 · 문항당 5점
+              </button>
+            )}
+            <CalculationPractice
+              items={items}
+              subject={subject}
+              start={(set, label) =>
+                start(subject, 'learn', {
+                  expected: false,
+                  exclude: false,
+                  calculationSet: { ids: set.map((item) => item.id), label },
+                })
+              }
+            />
+            <QuestionComparison items={items} scope={finalNames[subject] + ' 기말 전체'} subject={subject} />
+          </div>
           {useBookFilters && (
             <div className="final-tool">
               <BookPracticeFilterControls

@@ -3504,8 +3504,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       : undefined;
     if (options.expected && options.skipDrawn) items = items.filter((i) => !drawn.has(i.id));
     if (options.calculationSet) {
-      const ids = new Set(options.calculationSet.ids);
-      items = items.filter(item => ids.has(item.id));
+      const source = new Map(items.map(item => [item.id, item]));
+      items = options.calculationSet.ids.flatMap(id => source.get(id) ?? []);
     } else {
       items = selectFinalItems(items, subject, options);
     }

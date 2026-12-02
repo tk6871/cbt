@@ -90,3 +90,26 @@ dialog.question-comparison {
   padding: 0.5rem;
   background: var(--surface);
 }
+
+/* 전체 답을 한 목록에 두고 화면 밖 문항의 수식 배치는 읽을 때 계산한다. */
+.calculation-entries > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+  overflow-wrap: anywhere;
+}
+.calculation-working {
+  overflow-x: auto;
+  margin-block: 6px;
+}
+.calculation-list img {
+  max-width: 100%;
+  height: auto;
+}
+.calculation-answer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--primary);
+  margin-block: 6px;
+}
