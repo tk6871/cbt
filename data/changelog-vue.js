@@ -320,7 +320,40 @@
       ],
     },
   };
+  const bookmarkSubjectsRelease = {
+    date: '2026.12.02',
+    title: '즐겨찾기 과목 선택과 기말고사 목록',
+    summary: '즐겨찾기에서 원하는 과목을 고르고 기말고사 문항을 따로 모아 풉니다.',
+    changes: [
+      '즐겨찾기에 과목 선택을 추가했습니다.',
+      '기말고사를 누르면 냉동공학·에너지설비 등 기말 과목별로 볼 수 있습니다.',
+      '즐겨찾기 풀기는 현재 목록에 보이는 문항으로 시작합니다.',
+    ],
+    source: {
+      base: '7e35af533678b5100b7aa6d8f190bca8567a8cc6',
+      commit: 'c2513c66fe97ab2627aa4f4cb303912501a90ee7',
+      files: [
+        {
+          path: 'src/cbt/finalSelection.ts',
+          description: '기말 풀이와 즐겨찾기가 같은 교재 범위와 문항 번호를 사용합니다.',
+        },
+        {
+          path: 'src/react/tools/SearchView.tsx',
+          description: '즐겨찾기 범위와 과목을 선택하면 목록과 복습 범위를 갱신합니다.',
+        },
+      ],
+    },
+  };
   const entries = [
+    { ...bookmarkSubjectsRelease, version: '6.9.2', scope: 'industrial' },
+    {
+      ...bookmarkSubjectsRelease,
+      version: '4.1.3',
+      scope: 'jewelry',
+      title: '즐겨찾기 과목 선택',
+      summary: '즐겨찾기에서 원하는 과목을 골라 복습합니다.',
+      changes: ['즐겨찾기의 과목을 고르고 현재 목록에 보이는 문항을 다시 풀 수 있습니다.'],
+    },
     { ...bookmarksRelease, version: '6.9.1', scope: 'industrial' },
     { ...bookmarksRelease, version: '4.1.2', scope: 'jewelry' },
     { ...calculationAnswerRelease, version: '6.9', scope: 'industrial' },
@@ -9602,8 +9635,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.9.1';
-  changelog.versions.jewelry = '4.1.2';
-  changelog.currentVersion = '6.9.1';
+  changelog.versions.industrial = '6.9.2';
+  changelog.versions.jewelry = '4.1.3';
+  changelog.currentVersion = '6.9.2';
   window.CBT_CHANGELOG = changelog;
 })();
