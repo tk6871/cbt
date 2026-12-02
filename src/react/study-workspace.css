@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 170;
-  width: min(320px, calc(100vw - 16px));
+  width: min(var(--anchored-panel-width, 320px), calc(100vw - 16px));
   max-height: min(70svh, 720px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -479,4 +479,15 @@
     background: color-mix(in srgb, var(--surface) 96%, transparent);
     backdrop-filter: none;
   }
+}
+
+/* 미리보기는 짧은 본문을 전부 보여 주고 긴 표와 식만 전체 보기로 이어진다. */
+.study-glass-panel[data-placement='bottom'] .study-glass-preview {
+  display: block;
+  max-height: min(28dvh, 15rem);
+  overflow: hidden;
+  -webkit-line-clamp: unset;
+}
+.study-glass-panel[data-placement='bottom'][data-expanded='true'] {
+  max-height: min(68dvh, 680px);
 }

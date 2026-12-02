@@ -125,11 +125,15 @@ export function StudyPanel({
       const { width } = dimensions();
       const target = card?.getBoundingClientRect();
       const grid = card?.closest('.question-columns,.book-sheet-columns')?.getBoundingClientRect() ?? target;
-      const panelWidth = 320;
-      if (!target || !grid || (grid.left < panelWidth + 18 && width - grid.right < panelWidth + 18)) {
+      // 카드와 남은 여백에 맞춰 표·도해를 담을 수 있는 옆 창 너비를 정한다.
+      const gutter = grid ? Math.max(grid.left, width - grid.right) : 0;
+      const panelWidth = Math.round(Math.min(460, (target?.width ?? 600) * 0.8, gutter - 20));
+      if (!target || !grid || panelWidth < 240) {
+        node.current?.style.removeProperty('--anchored-panel-width');
         setDock('bottom');
         return;
       }
+      node.current?.style.setProperty('--anchored-panel-width', panelWidth + 'px');
       const fitsLeft = grid.left >= panelWidth + 18;
       const fitsRight = width - grid.right >= panelWidth + 18;
       const firstColumn = (target.left + target.right) / 2 < (grid.left + grid.right) / 2;
