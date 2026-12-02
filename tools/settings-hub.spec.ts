@@ -64,11 +64,11 @@ test('휴대폰 설정에서 문제·보기·해설 크기를 조절하고 새�
   await explanation.getByRole('button', { name: '해설 고정', exact: true }).click();
   const stem = card.locator('.question-text');
   const choice = answer.locator('.choice-copy');
-  const preview = explanation.locator('.study-glass-preview');
-  await expect(preview).toBeVisible();
+  const explanationText = explanation.locator('.explanation-copy');
+  await expect(explanationText).toBeVisible();
   const fontSize = (element: ReturnType<Page['locator']>) =>
     element.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-  const before = await Promise.all([stem, choice, preview].map(fontSize));
+  const before = await Promise.all([stem, choice, explanationText].map(fontSize));
 
   await page.getByRole('button', { name: '풀이 메뉴 열기' }).click();
   await page.locator('.sidebar').getByRole('button', { name: /전체 설정/ }).click();
@@ -80,7 +80,7 @@ test('휴대폰 설정에서 문제·보기·해설 크기를 조절하고 새�
   await page.getByRole('button', { name: '풀이로 돌아가기', exact: true }).click();
 
   await expect(answer).toHaveAttribute('aria-pressed', 'true');
-  const after = await Promise.all([stem, choice, preview].map(fontSize));
+  const after = await Promise.all([stem, choice, explanationText].map(fontSize));
   after.forEach((size, index) => expect(size / before[index]).toBeCloseTo(1.6, 1));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await page.reload();

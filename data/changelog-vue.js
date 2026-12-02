@@ -362,7 +362,28 @@
       ],
     },
   };
+  const mobileFontScaleRelease = {
+    date: '2026.12.03',
+    title: '모바일 글씨 크기 조절',
+    summary: '휴대전화와 태블릿에서 문제·보기·해설 글씨의 크기를 바꿀 수 있습니다.',
+    changes: [
+      '전체 설정의 테마·글씨에서 글씨 크기 옵션을 표시합니다.',
+      '풀이 중에는 풀이·답안에서도 글씨 크기를 고를 수 있습니다.',
+      '모바일 해설 창에도 선택한 글씨 크기를 적용합니다.',
+    ],
+    source: {
+      base: 'bbaf061a55f1ef37d562bb48bdb3a693c675883c',
+      commit: 'd447b2baa04350b524d3695bc027b630b13a379b',
+      files: [
+        { path: 'src/react/tools/StudySettings.tsx', description: '좁은 화면에도 글씨 크기 설정을 표시합니다.' },
+        { path: 'src/cbt/settingsCatalog.ts', description: '풀이·답안과 검색에서도 글씨 크기를 찾을 수 있습니다.' },
+        { path: 'src/react/study-workspace.css', description: '모바일 해설 글씨에 선택한 크기 비율을 적용합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...mobileFontScaleRelease, version: '6.9.4', scope: 'industrial' },
+    { ...mobileFontScaleRelease, version: '4.1.5', scope: 'jewelry' },
     { ...roundResetRelease, version: '6.9.3', scope: 'industrial' },
     {
       ...roundResetRelease,
@@ -9663,8 +9684,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.9.3';
-  changelog.versions.jewelry = '4.1.4';
-  changelog.currentVersion = '6.9.3';
+  changelog.versions.industrial = '6.9.4';
+  changelog.versions.jewelry = '4.1.5';
+  changelog.currentVersion = '6.9.4';
   window.CBT_CHANGELOG = changelog;
 })();
