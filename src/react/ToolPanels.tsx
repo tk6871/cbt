@@ -2,10 +2,11 @@
 
 import './study-workspace.css';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Minus, Pin, TimerOff, X } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, Minus, Pin, TimerOff, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
+import { useReadingQuestion } from './session/useReadingQuestion';
 import { usePagerClearance } from './session/usePagerClearance';
 import { useExplanationLayout } from './session/useExplanationLayout';
 import { CalculatorFrame } from './CalculatorFrame';
@@ -57,8 +58,10 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   const anchors = workspace?.explanations.map((entry) => entry.anchor).join('|') ?? '';
   useExplanationLayout(host, anchors, !mobile && Boolean(anchors));
   const [selected, select] = useState('');
+  const [readingAnchor, setReadingAnchor] = useState('');
+  const lastOpened = useRef(0);
   const [folded, fold] = useState(false);
-  const latestExplanation = workspace?.explanations.at(-1)?.id;
+  const latestExplanation = workspace?.explanations.at(-1);
   const latestTool = workspace?.tools.at(-1)?.id;
 
   useEffect(() => {
@@ -68,8 +71,12 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   }, []);
 
   useEffect(() => {
-    if (latestExplanation) {
-      select(latestExplanation);
+    // 자동 만료로 이전 탭이 목록 끝에 와도 현재 읽는 문항을 바꾸지 않는다.
+    if (!latestExplanation) lastOpened.current = 0;
+    if (latestExplanation && latestExplanation.opened > lastOpened.current) {
+      lastOpened.current = latestExplanation.opened;
+      setReadingAnchor(latestExplanation.anchor ?? '');
+      select(latestExplanation.id);
       fold(false);
     }
   }, [latestExplanation]);
@@ -152,13 +159,25 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
 
   const active = tools.find((tool) => tool.id === selected) || tools.at(-1);
   const activeExplanation = active?.explanation;
+  useReadingQuestion(mobile, (card) => {
+    if (active && !active.explanation) return;
+    setReadingAnchor(card.id);
+    const match = tools.find((tool) => tool.explanation && tool.anchor === card.id);
+    if (match) {
+      select(match.id);
+    } else {
+      card.dispatchEvent(new Event('study-resume-explanation'));
+    }
+  });
+  const visible =
+    !activeExplanation || !readingAnchor || active?.anchor === readingAnchor || activeExplanation.pinned;
   const pagerSpace = usePagerClearance(mobile && Boolean(activeExplanation), workspace?.dismissUnpinned);
   const stopAutoClose =
     activeExplanation?.autoCloseAt === undefined
       ? undefined
       : () => workspace?.stopExplanationAutoClose(activeExplanation.id);
   useEffect(() => {
-    if (!active) return;
+    if (!active || (mobile && !visible)) return;
     function closeActive(event: KeyboardEvent) {
       if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       event.preventDefault();
@@ -167,13 +186,14 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
     }
     window.addEventListener('keydown', closeActive, true);
     return () => window.removeEventListener('keydown', closeActive, true);
-  }, [active]);
+  }, [active, mobile, visible]);
 
   return createPortal(
     <div ref={host} data-react-view="study-tools">
       <AnimatePresence initial={false}>
         {mobile
-          ? active && (
+          ? active &&
+            visible && (
               <motion.section
                 key="mobile-tools"
                 className="study-glass-panel"
@@ -198,8 +218,23 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                 }}
               >
                 <header>
-                  <strong>{active.title}</strong>
+                  {!activeExplanation && <strong>{active.title}</strong>}
                   {active.chip && <small>{active.chip}</small>}
+                  {activeExplanation && !folded && (
+                    <button
+                      type="button"
+                      aria-label={activeExplanation.expanded ? '축소' : '펼치기'}
+                      title={activeExplanation.expanded ? '축소' : '펼치기'}
+                      aria-expanded={activeExplanation.expanded}
+                      onClick={() => workspace?.expand(activeExplanation.id)}
+                    >
+                      {activeExplanation.expanded ? (
+                        <ChevronsDownUp size={15} />
+                      ) : (
+                        <ChevronsUpDown size={15} />
+                      )}
+                    </button>
+                  )}
                   {activeExplanation && stopAutoClose && (
                     <button
                       type="button"
@@ -222,6 +257,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                   )}
                   <button
                     type="button"
+                    data-window-action="fold"
                     aria-label={folded ? '펼치기' : '접기'}
                     aria-expanded={!folded}
                     onClick={() => {
@@ -231,11 +267,20 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                   >
                     {folded ? '+' : <Minus size={15} />}
                   </button>
-                  <button type="button" aria-label={active.title + ' 닫기'} onClick={active.close}>
+                  <button
+                    type="button"
+                    data-window-action="close"
+                    aria-label={active.title + ' 닫기'}
+                    onClick={active.close}
+                  >
                     <X size={15} />
                   </button>
                 </header>
-                <div
+                <motion.div
+                  key={active.id}
+                  initial={motionEnabled ? { opacity: 0 } : false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
                   className="study-glass-body"
                   hidden={folded}
                   onFocusCapture={activeExplanation ? stopAutoClose : undefined}
@@ -248,34 +293,24 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                         <button
                           type="button"
                           key={tool.id}
+                          aria-label={tool.explanation ? tool.chip + ' 해설' : tool.title}
                           aria-pressed={active.id === tool.id}
-                          onClick={() => select(tool.id)}
+                          onClick={() => {
+                            if (tool.anchor) setReadingAnchor(tool.anchor);
+                            select(tool.id);
+                          }}
                         >
-                          {tool.chip ? tool.chip + ' ' + tool.title : tool.title}
+                          {tool.explanation ? tool.chip : tool.title}
                         </button>
                       ))}
                     </div>
                   )}
                   {activeExplanation && !activeExplanation.expanded ? (
-                    <>
-                      {activeExplanation.preview && (
-                        <div className="study-glass-preview">{activeExplanation.preview}</div>
-                      )}
-                      <button type="button" onClick={() => workspace?.expand(activeExplanation.id)}>
-                        펼치기
-                      </button>
-                    </>
+                    <div className="study-glass-preview">{activeExplanation.preview}</div>
                   ) : (
-                    <>
-                      {active.content}
-                      {activeExplanation && (
-                        <button type="button" onClick={() => workspace?.expand(activeExplanation.id)}>
-                          축소
-                        </button>
-                      )}
-                    </>
+                    active.content
                   )}
-                </div>
+                </motion.div>
               </motion.section>
             )
           : tools.map((tool, order) => (

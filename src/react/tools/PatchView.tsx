@@ -78,7 +78,7 @@ export function renderPatchView(m: PatchViewModel) {
           <div>
             <span>ANDROID APP</span>
             <strong id="patch-apk-download-title">휴대폰·태블릿용 정식 APK</strong>
-            <small>Android 7.0 이상 · 기존 앱에서 업데이트할 수 있습니다.</small>
+            <small>문제와 화면 업데이트는 정식 앱에서 웹으로 받습니다. APK는 첫 설치와 앱 자체 업데이트에 사용합니다.</small>
           </div>
           <a
             href={problemImage(androidApkUrl)}

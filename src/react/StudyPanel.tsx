@@ -278,7 +278,7 @@ export function StudyPanel({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
-        <strong>{title}</strong>
+        {!explanation && <strong>{title}</strong>}
         {chip && <small>{chip}</small>}
         {onStopAutoClose && (
           <button
@@ -303,6 +303,7 @@ export function StudyPanel({
         )}
         <button
           type="button"
+          data-window-action="fold"
           aria-label={folded ? '펼치기' : '접기'}
           aria-expanded={!folded}
           onClick={() => {
@@ -312,7 +313,7 @@ export function StudyPanel({
         >
           {folded ? <MonitorUp size={15} /> : <Minus size={15} />}
         </button>
-        <button type="button" aria-label={title + ' 닫기'} onClick={close}>
+        <button type="button" data-window-action="close" aria-label={title + ' 닫기'} onClick={close}>
           <X size={15} />
         </button>
       </header>

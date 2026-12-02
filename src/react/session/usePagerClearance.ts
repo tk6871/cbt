@@ -14,8 +14,9 @@ export function usePagerClearance(enabled: boolean, dismiss?: () => void) {
     let lastY = window.scrollY;
     const measure = () => {
       const rect = pager.getBoundingClientRect();
-      const bottom = window.visualViewport?.height ?? window.innerHeight;
-      const visible = rect.top < bottom && rect.bottom > 0;
+      const visual = window.visualViewport;
+      const bottom = visual ? visual.offsetTop + visual.height : window.innerHeight;
+      const visible = rect.top < bottom && rect.bottom > (visual?.offsetTop ?? 0);
       setClearance(visible ? Math.max(0, bottom - rect.top + 6) : 0);
       if (visible && window.scrollY > lastY && rect.bottom <= bottom + 2) dismiss?.();
       lastY = window.scrollY;
@@ -29,11 +30,13 @@ export function usePagerClearance(enabled: boolean, dismiss?: () => void) {
     observer.observe(pager);
     window.addEventListener('scroll', schedule, { passive: true });
     window.visualViewport?.addEventListener('resize', schedule);
+    window.visualViewport?.addEventListener('scroll', schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', schedule);
       window.visualViewport?.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('scroll', schedule);
     };
   }, [enabled, dismiss]);
   return enabled ? clearance : 0;

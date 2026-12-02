@@ -1,7 +1,7 @@
 /* 현재 문제의 전사, 이미지, 답안과 해설 표시 상태를 구성한다. */
 
 import { usePrintedStudy, usePrintedStudyFailure } from './usePrintedStudy';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStudyWorkspace } from '../StudyWorkspace';
 import { readStudyPreference } from '../../cbt/studyInputPreferences';
 import { questionExplanation } from './QuestionExplanation';
@@ -135,6 +135,17 @@ function QuestionCardBody(props: QuestionCardProps) {
   useEffect(() => {
     if (card.printedSolution) workspace?.refreshExplanation(questionExplanation(card));
   }, [card.printedSolution, workspace?.refreshExplanation]);
+  // 돌아온 문항은 현재 채점 상태와 최신 본문으로 해설을 연다. 직접 닫은 창은 기억에서 빠진다.
+  const resume = useEffectEvent(() => {
+    if (!card.correctSelected || props.mode !== 'learn') return;
+    const entry = questionExplanation(card);
+    if (workspace?.canResume(entry.id)) workspace.show(entry, 'temporary');
+  });
+  useEffect(() => {
+    const node = document.getElementById(card.anchorId);
+    node?.addEventListener('study-resume-explanation', resume);
+    return () => node?.removeEventListener('study-resume-explanation', resume);
+  }, [card.anchorId]);
   return renderQuestionCardView(card, workspace);
 }
 

@@ -82,7 +82,8 @@ for (const theme of ['light', 'dark']) {
     expect(await appearance(panels.first().getByRole('button', { name: '해설 닫기' }))).toEqual(base);
     const head = panels.first().locator('header');
     const before = (await head.boundingBox())!;
-    await page.mouse.move(before.x + 20, before.y + 12);
+    const grip = (await head.locator('small').boundingBox())!;
+    await page.mouse.move(grip.x + 4, grip.y + grip.height / 2);
     await page.mouse.down();
     await page.mouse.move(before.x - 70, before.y + 70, { steps: 5 });
     await page.mouse.up();

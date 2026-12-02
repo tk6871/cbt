@@ -5,6 +5,14 @@ name: Android signed APK
 on:
   push:
     branches: [main]
+    # 정식 WebView는 운영 사이트를 읽는다. 네이티브 셸·의존성·패키징 변경만 자동 발행한다.
+    paths:
+      - 'android/**'
+      - 'capacitor.config.*'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tools/*android*'
+      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 permissions:

@@ -2595,8 +2595,8 @@ export function renderStudy(m: StudyController['model']) {
                   </div>
                   <span>{'ANDROID 전용'}</span>
                   <h2 id={'android-apk-popup-title'}>{'CBT 앱으로 더 편하게 풀어보세요'}</h2>
-                  <p>{'휴대폰·태블릿 전용 화면과 터치 메뉴를 사용할 수 있습니다.'}</p>
-                  <small>{'Android 7.0 이상 · 약 8MB'}</small>
+                  <p>{'정식 앱은 실행할 때 운영 사이트를 엽니다. 문제와 풀이 화면은 웹 업데이트로 반영됩니다.'}</p>
+                  <small>{'APK는 처음 설치하거나 앱 자체를 업데이트할 때 받으세요.'}</small>
                   <div className={'android-apk-popup-actions'}>
                     <button
                       type={'button'}

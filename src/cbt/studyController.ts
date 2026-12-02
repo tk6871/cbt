@@ -768,7 +768,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     /iPad|iPhone|iPod/i.test(platformUserAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroidDevice = /Android/i.test(platformUserAgent);
-  const showAndroidApkPopup = isAndroidDevice && !isNativeApp;
+  const installedWebApp = matchMedia('(display-mode: standalone)').matches;
+  const showAndroidApkPopup = isAndroidDevice && !isNativeApp && !installedWebApp;
   const showAndroidApkPatchDownload = !isIosDevice;
   const androidApkPopupOpen = ref(false);
   const androidApkPopupSeenKey = 'unified-cbt-android-apk-popup-seen-v351';
@@ -6532,12 +6533,13 @@ ${savedExplanation}
     document.documentElement.dataset.dynamicUi = 'on';
     if (showAndroidApkPopup) {
       try {
-        if (sessionStorage.getItem(androidApkPopupSeenKey) !== 'true') {
-          androidApkPopupOpen.value = true;
-          sessionStorage.setItem(androidApkPopupSeenKey, 'true');
-        }
+        const alreadySeen = localStorage.getItem(androidApkPopupSeenKey) === 'true' ||
+          sessionStorage.getItem(androidApkPopupSeenKey) === 'true';
+        androidApkPopupOpen.value = !alreadySeen;
+        localStorage.setItem(androidApkPopupSeenKey, 'true');
       } catch {
-        androidApkPopupOpen.value = true;
+        // 저장소가 잠겨 있어도 앱 받기 버튼으로 안내를 열 수 있다.
+        androidApkPopupOpen.value = false;
       }
     }
     restartSunjaeRotation();

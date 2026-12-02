@@ -561,6 +561,7 @@ body > .shared-menu-backdrop {
     .study-glass-panel,
     .android-apk-popup,
     dialog.settings-hub,
+    dialog.question-comparison,
     dialog.subject-dialog,
     dialog.book-navigator,
     dialog.library-page-dialog,
@@ -571,14 +572,16 @@ body > .shared-menu-backdrop {
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(14px) saturate(125%);
+  background: linear-gradient(145deg, rgb(255 255 255 / 9%), transparent 40%),
+    color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
   box-shadow:
     0 12px 38px rgb(0 0 0 / 19%),
     inset 0 1px rgb(255 255 255 / 14%);
 }
 :root .study-glass-panel > header {
-  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 14%), transparent);
   border-radius: 15px 15px 0 0;
 }
 :root .study-glass-panel :is(button, select),
@@ -587,6 +590,7 @@ body > .shared-menu-backdrop {
 :root
   :is(
     dialog.settings-hub,
+    dialog.question-comparison,
     dialog.subject-dialog,
     dialog.book-navigator,
     dialog.library-page-dialog,
@@ -655,5 +659,68 @@ body > .shared-menu-backdrop {
     min-height: 0;
     max-height: min(70svh, var(--slot-height, 70svh));
     box-sizing: border-box;
+  }
+}
+
+
+/* macOS 창 제어점은 실제 닫기·접기 버튼이다. 작은 원 둘레도 눌러 조작할 수 있다. */
+:root .study-glass-panel header > [data-window-action] {
+  order: -1;
+  color: var(--text);
+  border-color: transparent;
+  background: radial-gradient(circle, var(--window-dot) 0 5px, transparent 6px);
+  --window-dot: #edb847;
+}
+:root .study-glass-panel header > [data-window-action='close'] {
+  order: -2;
+  --window-dot: #ed736a;
+}
+.study-glass-panel header > [data-window-action] svg {
+  opacity: 0;
+}
+.study-glass-panel header > [data-window-action]:is(:hover, :focus-visible) svg {
+  opacity: 1;
+  width: 11px;
+}
+.study-glass-panel[data-tool='explanation'] > header small {
+  margin-inline-end: auto;
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  /* 본문이 있으면 홈 표시기 위의 여백 일부를 쓰고, 접힌 조작줄은 안전 영역 안에 둔다. */
+  .study-glass-panel[data-tool='explanation'][data-placement='bottom']:has(.study-glass-body:not([hidden])) {
+    bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 8px));
+  }
+  :root .study-glass-panel[data-tool='explanation'] > header {
+    gap: 3px;
+    padding: 2px 7px;
+  }
+  :root .study-glass-panel[data-tool='explanation'] > header button {
+    min-block-size: 32px;
+    min-inline-size: 32px;
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .study-glass-panel[data-tool='explanation'] .study-glass-body {
+    padding: 5px 10px 7px;
+  }
+  .study-glass-panel[data-tool='explanation'] :is(.study-glass-preview, .explanation-copy, .printed-study) {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .study-glass-panel[data-tool='explanation'] .study-glass-tabs button {
+    min-height: 30px;
+    min-block-size: 30px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root .study-glass-panel {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+  .study-glass-panel header > [data-window-action] svg {
+    opacity: 1;
   }
 }
