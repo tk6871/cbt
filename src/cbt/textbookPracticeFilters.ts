@@ -84,8 +84,10 @@ export function isTextbookCalculation(i: QuestionItem) {
     )
   )
     return true;
-  const { stem: raw, choices, formulaChoices } = wording(i, print);
+  const { stem: raw, choices, formulaChoices, visual } = wording(i, print);
+  // 보기 대신 지문에 단위가 붙은 '열량[kJ/h]은?'과 '속도(m/s)는?'도 같은 물음이다.
   const stem = raw
+    .replace(/(?:\[[^\]]{1,24}\]|\([a-zA-Z℃°%²³·/\d -]{1,24}\))(?=\s*[은는을를])/g, '')
     .replace(/얼\s*마/g, '얼마')
     .replace(/계\s*산/g, '계산')
     .replace(/일\s*때/g, '일 때');
@@ -94,16 +96,16 @@ export function isTextbookCalculation(i: QuestionItem) {
       stem
     );
   if (asksForFormula) return true;
-  if (formulaChoices >= 2 && /식|관계|비례|표현|옳|맞|값|얼마|구하/.test(stem)) return true;
+  if (formulaChoices >= 2 && /계산법|식|관계|비례|표현|옳|맞|값|얼마|구하/.test(stem)) return true;
   const data =
-    /\d\s*(?:℃|°C|K\b|kW|kJ|kcal|Wh|MPa|kPa|Pa\b|kg|g\b|ton|t\b|L\b|mm|cm|m[²³23]?\b|h\b|s\b|초|분|시간|%|rpm|회전)/i.test(
+    /\d\s*\[?\s*(?:℃|°C|K\b|kW|kJ|kcal|Wh|MPa|kPa|Pa\b|kg|g\b|ton|t\b|L\b|mm|cm|m[²³23]?\b|h\b|s\b|초|분|시간|%|rpm|회전)/i.test(
       stem
     );
   const inputCount = (stem.match(/[-+]?\d+(?:[.,]\d+)*/g) || []).length;
   const numerical =
     choices.filter((x) => !/^[1-4]번$/.test(x) && /^[~≈±+\-(]*\d|^[~≈]*√/.test(x)).length >= 3;
   const goal =
-    /계산(?:하|하면|값|결과)|산출|구하|(?:값|열량|동력|유량|효율|압력|온도|능력|성적계수|부하|부피|질량|지름|길이|비율)(?:\s*[은는을를]|\s*(?:\?|으로))|얼마|몇\s*(?:배|회|%|[a-z])/i.test(
+    /계산(?:하|하면|값|결과)|산출|구하|구한|(?:값|열량|일량|속도|냉동효과|동력|유량|효율|압력|온도|능력|성적계수|부하|부피|질량|지름|길이|비율)(?:\s*[은는을를]|\s*(?:\?|으로))|얼마|몇\s*(?:배|회|%|[a-z])/i.test(
       stem
     );
   if (
@@ -113,6 +115,8 @@ export function isTextbookCalculation(i: QuestionItem) {
     return false;
   if (/(?:환산|단위\s*변환)/.test(stem) && inputCount > 0 && numerical) return true;
   if (numerical && goal && (data || inputCount >= 2)) return true;
+  // 도면에 주어진 수치는 지문의 숫자 개수에 포함되지 않는다.
+  if (numerical && visual && /그림|선도|그래프|도표/.test(stem) && /얼마|구하|구한/.test(stem)) return true;
   if (data && goal && inputCount >= 2 && /일 때|인 경우|이라면|이면|가정|얼마|계산/.test(stem)) return true;
   if (/계산하면|계산한\s*값|계산하시오/.test(stem) && inputCount > 0) return true;
   if (numerical && inputCount > 0 && /얼마|환산|구하|몇\s*배/.test(stem) && !/기준|법령|규정/.test(stem)) {

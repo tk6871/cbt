@@ -158,8 +158,9 @@ export function StudySessionControls({ model }: { model: ExamSessionViewModel })
   }, [session?.page, session?.pageSize, workspace?.dismissUnpinned]);
 
   if (!session) return null;
-  const first = session.page * session.pageSize;
-  const last = Math.min(first + session.pageSize, session.items.length);
+  const compact = session.calculationReview?.compact;
+  const first = compact ? 0 : session.page * session.pageSize;
+  const last = compact ? session.items.length : Math.min(first + session.pageSize, session.items.length);
   const cloudBusy =
     syncPhase === 'reading' ||
     syncPhase === 'merging' ||
@@ -198,7 +199,7 @@ export function StudySessionControls({ model }: { model: ExamSessionViewModel })
       >
         {first + 1}–{last}번 / 총 {session.items.length}문제
       </button>
-      {session.mode === 'learn' && (
+      {session.mode === 'learn' && !compact && (
         <label className="study-page-size">
           문제 표시
           <select

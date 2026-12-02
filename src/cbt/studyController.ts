@@ -4495,6 +4495,48 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     try {
       await ensureItemSources(saved.calculationReview?.answerOrder ?? saved.itemIds);
+      const previous = saved.calculationReview;
+      if (previous && !previous.numericAnswersOnly) {
+        // 구버전 목록에 표시된 번호는 정렬에 따라 바뀐다. 저장한 답과 킵은 ID로 옮긴다.
+        await loadPrintedStudy();
+        if (!window.CBT_PRINTED_STUDY) throw new Error('인쇄 자료 로드 대기');
+        const subject = (Object.keys(finalNames) as FinalSubject[]).find(
+          (key) => saved?.title === '기말고사 · ' + finalNames[key] + ' · 계산 문제 모아보기'
+        );
+        const pool = subject ? await loadFinalPool(subject) : previous.answerOrder.flatMap(
+          (id) => itemMap.value.get(id) ?? targetItemMap.get(id) ?? []
+        );
+        if (!subject && pool.length !== previous.answerOrder.length) throw new Error('회차 자료 로드 대기');
+        const { prepareCalculationReview } = await import('./calculationPractice');
+        const selection = prepareCalculationReview(pool, subject);
+        const review = selection.review;
+        review.compact = previous.compact;
+        review.sort = previous.sort;
+        review.priority = previous.priority && Object.keys(review.reasons).length > 0;
+        selectedItems = selection.items.filter((item) => !review.priority || review.reasons[item.id]);
+        if (!selectedItems.length) {
+          showToast('이 범위에는 수치 답을 구하는 계산 문제가 없습니다.');
+          return;
+        }
+        if (review.sort === 'number') selectedItems.sort((a, b) => a.question.number - b.question.number);
+        const ids = selectedItems.map((item) => item.id);
+        const visible = new Set(ids);
+        const answers = Object.entries({ ...previous.hiddenAnswers, ...saved.answers });
+        const kept = [...new Set([...previous.hiddenKept, ...saved.kept])];
+        review.hiddenAnswers = Object.fromEntries(answers.filter(([id]) => !visible.has(id)));
+        review.hiddenKept = kept.filter((id) => !visible.has(id));
+        const index = Math.max(0, ids.indexOf(saved.activeItemId ?? ''));
+        saved = {
+          ...saved,
+          calculationReview: review,
+          itemIds: ids,
+          answers: Object.fromEntries(answers.filter(([id]) => visible.has(id))),
+          kept: kept.filter((id) => visible.has(id)),
+          activeItemId: ids[index],
+          page: Math.floor(index / saved.pageSize),
+          scrollY: 0,
+        };
+      }
     } catch {
       showToast('이어풀기 문제를 불러오지 못했습니다. 저장 기록은 유지됩니다.');
       return;
@@ -5086,6 +5128,24 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return [...new Set(session.value.items.map((entry) => entry.subject))].indexOf(item.subject) + 1;
   }
 
+  // 연속 보기에는 페이지가 없다. 풀이로 돌아갈 때 상단 도구줄 아래에서 읽던 카드를 찾는다.
+  function visibleCalculationIndex() {
+    const top = document.querySelector('.session-topbar')?.getBoundingClientRect().bottom ?? 0;
+    const cards = document.querySelectorAll<HTMLElement>('.calculation-entry-grid > .question-card');
+    for (const [index, card] of cards.entries()) {
+      if (card.getBoundingClientRect().bottom > top + 4) return index;
+    }
+    return Math.max(0, cards.length - 1);
+  }
+
+  function scrollToCalculation(index: number) {
+    requestAnimationFrame(() => {
+      if (index === 0) window.scrollTo({ top: 0, behavior: 'instant' });
+      else document.getElementById('session-question-' + (index + 1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      scheduleLearningSessionSave();
+    });
+  }
+
   // 전체/유력 전환은 현재 세션 안에서 처리해 풀이 이력과 브라우저 뒤로가기를 유지한다.
   let calculationReviewItems = new Map<string, QuestionItem>();
   function updateCalculationReview(change: Partial<Pick<CalculationReview, 'compact' | 'sort' | 'priority'>>) {
@@ -5117,6 +5177,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       explicitSessionItemId = '';
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
+    if (change.compact !== undefined && change.compact !== review.compact) {
+      const index = review.compact
+        ? visibleCalculationIndex()
+        : Math.max(0, active.items.findIndex((item) => item.id === activeSessionItem.value?.id));
+      active.page = Math.floor(index / active.pageSize);
+      activeSessionItemId.value = active.items[index]?.id ?? '';
+      scrollToCalculation(index);
+    }
     active.calculationReview = next;
     saveActiveLearningSession();
   }
@@ -5124,6 +5192,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function goToPage(page: number): void {
     if (!session.value) return;
     const nextPage = Math.max(0, Math.min(pageCount.value - 1, page));
+    if (session.value.calculationReview?.compact) {
+      window.scrollBy({ top: Math.sign(page - session.value.page) * window.innerHeight * 0.8, behavior: 'auto' });
+      return;
+    }
     if (nextPage === session.value.page) return;
     questionDirection.value = nextPage > session.value.page ? 1 : -1;
     session.value.page = nextPage;
@@ -5137,7 +5209,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function goToQuestion(index: number): void {
     if (!session.value) return;
     const targetIndex = Math.max(0, Math.min(session.value.items.length - 1, index));
-    goToPage(Math.floor(targetIndex / session.value.pageSize));
+    if (session.value.calculationReview?.compact) {
+      session.value.page = Math.floor(targetIndex / session.value.pageSize);
+    } else {
+      goToPage(Math.floor(targetIndex / session.value.pageSize));
+    }
     activeSessionItemId.value = session.value.items[targetIndex]?.id || '';
     scheduleLearningSessionSave();
     requestAnimationFrame(() => {

@@ -104,6 +104,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
     unansweredCount,
   } = m;
   if (!session) return null;
+  const review = session.calculationReview;
   return (
     <>
       <header className={normalizeClass(['session-topbar', { 'learn-topbar': session.mode === 'learn' }])}>
@@ -148,7 +149,12 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           ) : null}
         </div>
         <div className="session-tools">
-          {session.mode === 'learn' && (
+          {review?.compact && (
+            <button type="button" onClick={() => m.updateCalculationReview({ compact: false })}>
+              CBT 풀이로
+            </button>
+          )}
+          {session.mode === 'learn' && !review?.compact && (
             <PageReset
               key={session.id + '/' + session.page}
               answeredIds={currentItemColumns
@@ -293,7 +299,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
       </header>
       <main className="session-main">
         <StudySessionControls model={m} />
-        <section className="question-area">
+        <section className={normalizeClass('question-area', { 'calculation-sheet': review?.compact })}>
           {selectedKey === 'energy-midterm' || coolingSessionActive ? (
             <details className="midterm-question-map">
               <summary>
@@ -332,33 +338,37 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                 change={m.updateCalculationReview}
               />
             )}
-            <div
-              key={`${session.page}-${session.pageSize}`}
-              className={normalizeClass(['question-columns', { 'reading-one': session.pageSize === 1 }])}
-            >
-              {currentItemColumns.map((column, columnIndex) => (
-                <div key={columnIndex} className="question-column">
-                  {column.map((item) => (
-                    <motion.div
-                      key={item.id}
-                      variants={questionEnter}
-                      initial={
-                        questionTransitionName
-                          ? questionStart(questionTransitionName === 'question-backward' ? -1 : 1)
-                          : false
-                      }
-                      animate={questionTransitionName ? 'ready' : undefined}
-                      custom={session.items.indexOf(item) % session.pageSize}
-                      className="study-question-motion"
-                    >
-                      {session.calculationReview?.compact ? (
-                        <CalculationReading
-                          item={item}
-                          number={session.items.indexOf(item) + 1}
-                          review={session.calculationReview}
-                          space={m.spaceScope}
-                        />
-                      ) : (
+            {review?.compact ? (
+              <div className="calculation-entry-grid">
+                {session.items.map((item, index) => (
+                  <CalculationReading
+                    key={item.id}
+                    item={item}
+                    number={index + 1}
+                    review={review}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div
+                key={`${session.page}-${session.pageSize}`}
+                className={normalizeClass(['question-columns', { 'reading-one': session.pageSize === 1 }])}
+              >
+                {currentItemColumns.map((column, columnIndex) => (
+                  <div key={columnIndex} className="question-column">
+                    {column.map((item) => (
+                      <motion.div
+                        key={item.id}
+                        variants={questionEnter}
+                        initial={
+                          questionTransitionName
+                            ? questionStart(questionTransitionName === 'question-backward' ? -1 : 1)
+                            : false
+                        }
+                        animate={questionTransitionName ? 'ready' : undefined}
+                        custom={session.items.indexOf(item) % session.pageSize}
+                        className="study-question-motion"
+                      >
                         <QuestionCard
                           {...{
                             id: `session-question-${session.items.indexOf(item) + 1}`,
@@ -368,7 +378,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                                 item={item}
                                 number={session.items.indexOf(item) + 1}
                                 review={session.calculationReview}
-                                space={m.spaceScope}
                               />
                             ),
                             mode: session.mode,
@@ -410,61 +419,68 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                             },
                           }}
                         />
-                      )}
-                    </motion.div>
-                  ))}
-                </div>
-              ))}
-            </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </>
-          <footer className={normalizeClass(['pager', { 'has-unanswered': unansweredCount }])}>
-            <button
-              type="button"
-              disabled={session.page === 0}
-              aria-keyshortcuts="ArrowLeft"
-              onClick={() => {
-                goToPage(session.page - 1);
-              }}
-              className="pager-prev"
-            >
-              ← 이전
+          {review?.compact && (
+            <button type="button" className="study-control" onClick={() => m.updateCalculationReview({ compact: false })}>
+              CBT 풀이로
             </button>
-            <span className="pager-position">
-              <strong>{session.page + 1}</strong>
-              {' / '}
-              {pageCount}
-            </span>
-            {unansweredCount ? (
-              <button type="button" onClick={goToNextUnanswered} className="pager-unanswered-button">
-                다음 미응답
-              </button>
-            ) : null}
-            <button
-              type="button"
-              disabled={session.page >= pageCount - 1}
-              onClick={() => {
-                goToPage(session.page + 1);
-              }}
-              className="pager-next"
-            >
-              다음 →
-            </button>
-            {session.mode === 'learn' ? (
-              <button type="button" onClick={submitLearning} className="learning-result-button">
-                학습 결과 보기
-              </button>
-            ) : (
+          )}
+          {!review?.compact && (
+            <footer className={normalizeClass(['pager', { 'has-unanswered': unansweredCount }])}>
               <button
                 type="button"
+                disabled={session.page === 0}
+                aria-keyshortcuts="ArrowLeft"
                 onClick={() => {
-                  submitExam(false);
+                  goToPage(session.page - 1);
                 }}
-                className="exam-submit-button"
+                className="pager-prev"
               >
-                시험 제출·채점
+                ← 이전
               </button>
-            )}
-          </footer>
+              <span className="pager-position">
+                <strong>{session.page + 1}</strong>
+                {' / '}
+                {pageCount}
+              </span>
+              {unansweredCount ? (
+                <button type="button" onClick={goToNextUnanswered} className="pager-unanswered-button">
+                  다음 미응답
+                </button>
+              ) : null}
+              <button
+                type="button"
+                disabled={session.page >= pageCount - 1}
+                onClick={() => {
+                  goToPage(session.page + 1);
+                }}
+                className="pager-next"
+              >
+                다음 →
+              </button>
+              {session.mode === 'learn' ? (
+                <button type="button" onClick={submitLearning} className="learning-result-button">
+                  학습 결과 보기
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    submitExam(false);
+                  }}
+                  className="exam-submit-button"
+                >
+                  시험 제출·채점
+                </button>
+              )}
+            </footer>
+          )}
         </section>
         {session.mode === 'exam' ? (
           <aside className="omr-sheet">
@@ -598,6 +614,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
       </main>
       <nav
         aria-label="Android 풀이 도구"
+        hidden={review?.compact}
         className={normalizeClass(['native-session-bar', { 'has-unanswered': unansweredCount }])}
       >
         <button
@@ -678,7 +695,7 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           <strong>다음</strong>
         </button>
       </nav>
-      {solveLayoutMode === 'comcbt' ? (
+      {solveLayoutMode === 'comcbt' && !review?.compact ? (
         <nav aria-label="문제 페이지 이동" className="compact-session-pager">
           <button
             type="button"

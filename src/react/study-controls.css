@@ -136,3 +136,61 @@
   border-top: 1px solid var(--line);
   padding-top: 8px;
 }
+
+/* 계산기에 옮겨 적을 때는 카드가 왼쪽에서 오른쪽으로 정답값 순서대로 이어진다. */
+/* 연속 보기에서는 해설 창을 위한 좌우 여백까지 문제에 사용한다. */
+:root .session-shell .session-main:has(> .calculation-sheet),
+:root .session-shell.layout-standard .question-area.calculation-sheet {
+  max-width: none;
+}
+
+.calculation-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(242px, calc(25% - 9px))), 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: start;
+  margin-inline: auto;
+}
+
+.calculation-entry-grid .calculation-compact-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  gap: 6px;
+}
+
+.calculation-entry-grid .question-text {
+  font-size: 1em;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.calculation-entry-grid .calculation-reason {
+  margin: 0;
+}
+
+.calculation-entry-grid .calculation-answer {
+  margin: 0;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+}
+
+.calculation-answer-label {
+  font-size: 0.85em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.native-session-bar[hidden] {
+  display: none;
+}
+
+.calculation-sheet > button:last-child {
+  margin-block: 12px;
+}
