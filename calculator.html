@@ -90,7 +90,7 @@
       <button data-value="*" data-shift="/" data-shift-label="÷"><small>÷</small><span>×</span></button>
       <button data-value="E" data-shift="*10^(" data-shift-label="×10ˣ"><small>×10ˣ</small><span>ENG</span></button>
       <button data-value="ans" data-shift="M" data-shift-label="M"><small>M</small><span>Ans</span></button>
-      <button data-action="history"><small>HISTORY</small><span>↑↓</span></button>
+      <button data-action="history" aria-label="저장한 답"><small>저장한 답</small><span>↑↓</span></button>
     </section>
 
     <section class="number-grid">
@@ -120,13 +120,14 @@
     </section>
 
     <aside id="historyPanel" class="history-panel" hidden>
-      <div><strong>계산 기록</strong><button data-action="history-clear">지우기</button></div>
+      <div><strong>저장한 답</strong><button data-action="history-clear">지우기</button></div>
       <ol id="historyList"></ol>
     </aside>
 
     <footer>독립형 CBT 공학용 계산기 · DEG/RAD · SHIFT · MEMORY</footer>
   </main>
   <script src="vendor/math.js?v=194"></script>
-  <script src="calculator.js?v=253"></script>
+  <script src="data/calculator-answers.js?v=858"></script>
+  <script src="calculator.js?v=858"></script>
 </body>
 </html>

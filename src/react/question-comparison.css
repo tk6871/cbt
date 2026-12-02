@@ -68,3 +68,25 @@ dialog.question-comparison {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 계산 문항은 원본 순서대로 읽고 우선 학습 근거를 번호 옆에서 확인한다. */
+.calculation-list li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.65rem;
+}
+.calculation-list li p {
+  margin-block: 0.35rem;
+}
+.calculation-reason {
+  display: inline-block;
+  margin-inline-start: 0.6rem;
+  color: var(--primary);
+  font-size: 0.85em;
+}
+.calculation-list output:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  display: block;
+  padding: 0.5rem;
+  background: var(--surface);
+}

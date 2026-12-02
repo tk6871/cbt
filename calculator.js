@@ -25,7 +25,14 @@
   let alpha = false;
   let answer = 0;
   let memory = 0;
-  let history = [];
+  let history = readAnswers();
+  function readAnswers() {
+    try {
+      return window.CBTCalculatorAnswers.read(CALCULATOR_SPACE);
+    } catch {
+      return [];
+    }
+  }
   let fractionMode = false;
 
   function savedVisualStyle() {
@@ -145,8 +152,15 @@
       const rendered = format(value);
       resultNode.textContent = rendered;
       resultNode.classList.remove('error');
-      history.unshift({ expression: input.value, result: rendered });
-      history = history.slice(0, 20);
+      // 분수 모드의 대분수도 다시 입력할 수 있도록 결과값을 계산기 표기로 보관한다.
+      if (typeof value === 'function') return;
+      const stored = window.math.format(value, { precision: 14 });
+      try {
+        window.CBTCalculatorAnswers.add(CALCULATOR_SPACE, stored);
+        history = readAnswers();
+      } catch {
+        history = [stored, ...history.filter((item) => item !== stored)].slice(0, 20);
+      }
       renderHistory();
     } catch (error) {
       resultNode.textContent = 'Math ERROR';
@@ -182,29 +196,28 @@
   }
 
   function renderHistory() {
-    historyList.innerHTML = history.length
-      ? history
-          .map(
-            (item, index) =>
-              `<li data-history="${index}">${escapeHtml(item.expression)} = <b>${escapeHtml(item.result)}</b></li>`
-          )
-          .join('')
-      : '<li>아직 계산 기록이 없습니다.</li>';
-  }
-
-  function escapeHtml(value) {
-    return String(value)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;');
+    historyList.replaceChildren();
+    if (!history.length) {
+      const message = document.createElement('li');
+      message.textContent = '저장한 답이 없습니다.';
+      historyList.append(message);
+    }
+    history.forEach((value, index) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.history = String(index);
+      button.textContent = value;
+      row.append(button);
+      historyList.append(row);
+    });
   }
 
   document.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     const historyItem = event.target.closest('[data-history]');
     if (historyItem) {
-      input.value = history[Number(historyItem.dataset.history)]?.expression || '';
+      input.value = history[Number(historyItem.dataset.history)] || '';
       historyPanel.hidden = true;
       input.focus();
       return;
@@ -256,6 +269,11 @@
       historyPanel.hidden = !historyPanel.hidden;
       renderHistory();
     } else if (action === 'history-clear') {
+      try {
+        window.CBTCalculatorAnswers.clear(CALCULATOR_SPACE);
+      } catch {
+        // 저장소를 사용할 수 없을 때는 창 안의 기록을 비운다.
+      }
       history = [];
       renderHistory();
     } else if (action === 'visual-style') {
@@ -271,11 +289,15 @@
       clearAll();
     } else if (event.key === 'ArrowUp' && history.length) {
       event.preventDefault();
-      input.value = history[0].expression;
+      input.value = history[0];
     }
   });
 
   window.addEventListener('storage', (event) => {
+    if (window.CBTCalculatorAnswers.changed(CALCULATOR_SPACE, event.key)) {
+      history = readAnswers();
+      renderHistory();
+    }
     if (event.key === VISUAL_STYLE_KEY) applyVisualStyle(event.newValue);
     if (event.key === DYNAMIC_UI_KEY) applyDynamicUiPreference(event.newValue);
   });

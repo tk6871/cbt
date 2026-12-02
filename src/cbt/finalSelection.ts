@@ -64,7 +64,7 @@ const norm = (s = '') =>
 function stem(i: QuestionItem) {
   return norm((i.question.ocrText || i.question.text || '').replace(/^\s*\d+\s*[.)]\s*/, ''));
 }
-function curated(i: QuestionItem, subject: FinalSubject) {
+export function curated(i: QuestionItem, subject?: FinalSubject) {
   const authored = authoredMeta.get(i.id);
   if (authored) return authored.pick ? authored.group : undefined;
   if (subject === 'cooling')
@@ -73,6 +73,7 @@ function curated(i: QuestionItem, subject: FinalSubject) {
 export const finalRangeSizes = ['actual', '20', '30', '40', '50', '60', '70', '80'] as const;
 export type FinalRangeSize = (typeof finalRangeSizes)[number];
 export type FinalOptions = {
+  calculationSet?: { ids: string[]; label: string };
   expected: boolean;
   exclude: boolean;
   count?: number;

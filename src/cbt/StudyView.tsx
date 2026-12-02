@@ -1,5 +1,6 @@
 /* 학습 앱의 공통 레이아웃과 화면별 렌더러를 연결한다. */
 
+import { CalculationPractice } from '../react/CalculationPractice';
 import { QuestionComparison } from '../react/QuestionComparison';
 import { StudyConfirmationHost } from '../react/session/StudyConfirmationHost';
 import { GemLighting } from '../react/GemLighting';
@@ -2485,6 +2486,14 @@ export function renderStudy(m: StudyController['model']) {
                                 filterControl={
                                   <>
                                     {calculationToggle}
+                                    <CalculationPractice
+                                      key={selectedKey}
+                                      items={m.selectedItems}
+                                      space={spaceScope}
+                                      start={(items, label) =>
+                                        beginSession('learn', selectedCatalog.name + ' · ' + label, items, {}, { calculationMode: true })
+                                      }
+                                    />
                                     <QuestionComparison
                                       includeRandomPool={selectedKey === 'hvac'}
                                       items={m.selectedItems}

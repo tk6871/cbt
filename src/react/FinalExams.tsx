@@ -1,5 +1,6 @@
 /* 과목별 기말 회차와 문항 필터, 학습 진입점을 배치한다. */
 
+import { CalculationPractice } from './CalculationPractice';
 import { QuestionComparison } from './QuestionComparison';
 import { confirmStudyAction } from '../cbt/studyConfirmation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -273,6 +274,17 @@ function SubjectRoom({
         <p>준비된 문제가 없습니다.</p>
       ) : (
         <>
+          <CalculationPractice
+            items={items}
+            subject={subject}
+            start={(set, label) =>
+              start(subject, 'learn', {
+                expected: false,
+                exclude: false,
+                calculationSet: { ids: set.map(item => item.id), label },
+              })
+            }
+          />
           <QuestionComparison items={items} scope={finalNames[subject] + ' 기말 전체'} subject={subject} />
           {useBookFilters && (
             <div className="final-tool">

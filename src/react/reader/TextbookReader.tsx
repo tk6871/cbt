@@ -1,5 +1,6 @@
 /* 교재 쪽의 로딩, 탐색과 문항 표시를 조합한다. */
 
+import { CalculationPractice } from '../CalculationPractice';
 import { QuestionComparison } from '../QuestionComparison';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { HansolRecovery } from '../../cbt/hansolRecovery';
@@ -354,6 +355,12 @@ export default function TextbookReader(p: Props) {
               {!p.loading && (
                 <details className="final-tool">
                   <summary>범위 풀이 설정</summary>
+                  <CalculationPractice
+                    items={reviewItems}
+                    start={(items, label) =>
+                      p.onStart({ items, mode: 'learn', label: textbookNames[book] + ' · ' + label })
+                    }
+                  />
                   <QuestionComparison items={reviewItems} scope={book === 'energy' ? '에너지 교재 전체' : '공조 교재 전체'} />
                   <BookPracticeFilterControls value={filters} onChange={setFilters} />
                   {filterWaiting && <small role="status">전사 확인 중…</small>}

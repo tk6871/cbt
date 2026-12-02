@@ -3503,7 +3503,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       ? 'final-card-' + subject + '-' + (options.rangeSize || 'base') + ':' + range.index
       : undefined;
     if (options.expected && options.skipDrawn) items = items.filter((i) => !drawn.has(i.id));
-    items = selectFinalItems(items, subject, options);
+    if (options.calculationSet) {
+      const ids = new Set(options.calculationSet.ids);
+      items = items.filter(item => ids.has(item.id));
+    } else {
+      items = selectFinalItems(items, subject, options);
+    }
     if (!items.length) {
       showToast('이 범위에 풀 수 있는 문제가 없습니다.');
       return;
@@ -3512,6 +3517,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const title =
       '기말고사 · ' +
       finalNames[subject] +
+      (options.calculationSet ? ' · ' + options.calculationSet.label : '') +
       (options.expected ? ' · 예상 랜덤' : range ? ' · ' + range.title + ' 연습' : '') +
       (options.paper ? ' · ' + options.paper : '') +
       (f?.similar || options.exclude ? ' · 유사 제외' : f?.duplicates ? ' · 중복 제외' : '') +
@@ -3534,6 +3540,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         : {};
     await beginSession(mode, title, items, answers, {
       qualificationKey: SCHOOL_EXAM_CATALOG_KEY,
+      calculationMode: Boolean(options.calculationSet),
       anchor,
     });
     if (options.expected && session.value?.title === title)
@@ -6856,6 +6863,8 @@ ${savedExplanation}
 
   const calculationViewModel = proxyRefs({
     beginSession,
+    selectedItems,
+    spaceScope,
     calculationPage,
     calculationPagination,
     calculationResultFilter,
