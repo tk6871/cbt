@@ -260,7 +260,41 @@
       ],
     },
   };
+  const calculationAnswerRelease = {
+    date: '2026.12.02',
+    title: '계산 문제 전체 보기와 냉동공학 계산 목록 수정',
+    summary: '문제와 숫자 답을 한 화면에서 여러 열로 이어 봅니다.',
+    changes: [
+      '문제와 답만 보기에서 답 저장 버튼을 없애고, 정답을 각 카드 맨 위에 배치했습니다.',
+      '화면 폭에 따라 최대 4열로 전체 목록을 읽고, CBT 풀이로 돌아가면 기존 문제 표시 수와 읽던 위치가 복원됩니다.',
+      '냉동공학 기말 480문항을 다시 확인해 개념·문자식 선택 26문항을 빼고 55,008 kJ/h 응축기 문제 등 수치 계산 10문항을 추가했습니다.',
+    ],
+    source: {
+      base: '6aa412ec26aa9c7ad14ebae56ba484699fcb7348',
+      commit: '7dde1ae6279454bb01812624c10ea23f82890e5a',
+      files: [
+        {
+          path: 'src/cbt/calculationAnswer.ts',
+          description: '채점 키가 가리키는 보기에서 단위, 숫자 분수, 복수 결과를 읽고 문자로 된 공식은 제외합니다.',
+        },
+        {
+          path: 'src/cbt/textbookPracticeFilters.ts',
+          description: '지문 뒤에 붙은 단위와 도면에서 값을 읽는 계산 문항을 찾습니다.',
+        },
+        {
+          path: 'src/react/session/ExamSessionView.tsx',
+          description: '간단 보기에서 현재 범위 전체를 한 목록으로 배치합니다.',
+        },
+        {
+          path: 'src/cbt/studyController.ts',
+          description: '기존 계산 목록을 갱신하고 연속 보기와 CBT 사이에서 읽던 위치를 복원합니다.',
+        },
+      ],
+    },
+  };
   const entries = [
+    { ...calculationAnswerRelease, version: '6.9', scope: 'industrial' },
+    { ...calculationAnswerRelease, version: '4.1.1', scope: 'jewelry' },
     { ...calculationSessionRelease, version: '6.8.9', scope: 'industrial' },
     { ...calculationSessionRelease, version: '4.1', scope: 'jewelry' },
     { ...studyControlsRelease, version: '6.8.8', scope: 'industrial' },
@@ -9538,8 +9572,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.9';
-  changelog.versions.jewelry = '4.1';
-  changelog.currentVersion = '6.8.9';
+  changelog.versions.industrial = '6.9';
+  changelog.versions.jewelry = '4.1.1';
+  changelog.currentVersion = '6.9';
   window.CBT_CHANGELOG = changelog;
 })();
