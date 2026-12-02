@@ -222,7 +222,28 @@
     },
   };
 
+  const studyControlsRelease = {
+    date: '2026.12.02',
+    title: '해설 창 배치와 계산식 목록',
+    summary: 'PC 해설이 좌우 여백에 열리고 계산 문제의 식과 답을 함께 확인할 수 있습니다.',
+    changes: [
+      '좌우 여백에 따라 해설 폭을 정하고, 여백이 좁으면 하단에서 문제 번호 탭으로 전환합니다.',
+      '계산식을 정답값 작은 순이나 문항 번호순으로 정렬하고 인쇄 해설과 답을 함께 봅니다.',
+      '기말 연습, 모아보기, 제외 필터와 설정 버튼에 공통 글꼴과 테마 강조색을 적용했습니다.',
+    ],
+    source: {
+      base: 'da78570c8283804ff541344dbf60328d772d8231',
+      commit: '3b8f2a4ba2565537b1d2481f173d455fab7b2b70',
+      files: [
+        { path: 'src/react/study-controls.css', description: '학습 버튼·필터의 크기와 상태별 색상을 공유합니다.' },
+        { path: 'src/react/session/useExplanationLayout.ts', description: '문제 열의 바깥 공간을 측정해 해설 위치와 높이를 정합니다.' },
+        { path: 'src/react/CalculationList.tsx', description: '전사한 식과 답을 표시하고 숫자 답 또는 문항 번호로 정렬합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...studyControlsRelease, version: '6.8.8', scope: 'industrial' },
+    { ...studyControlsRelease, version: '4.0.9', scope: 'jewelry' },
     { ...calculationRelease, version: '6.8.7', scope: 'industrial' },
     { ...calculationRelease, version: '4.0.8', scope: 'jewelry' },
     { ...readingRelease, version: '6.8.6', scope: 'industrial' },
@@ -9496,8 +9517,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.7';
-  changelog.versions.jewelry = '4.0.8';
-  changelog.currentVersion = '6.8.7';
+  changelog.versions.industrial = '6.8.8';
+  changelog.versions.jewelry = '4.0.9';
+  changelog.currentVersion = '6.8.8';
   window.CBT_CHANGELOG = changelog;
 })();
