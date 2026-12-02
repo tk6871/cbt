@@ -326,13 +326,28 @@
   color: var(--text);
 }
 
-/* Reserve the side gutters before a question opens an explanation. */
-@media (min-width: 1820px) {
+/* 창 폭이 커져도 본문 폭은 줄지 않는다. 남는 공간에만 해설을 배치한다. */
+@media (min-width: 1101px) {
   :root .session-shell.layout-standard .question-area {
     width: 100%;
-    max-width: min(1600px, calc(100vw - 682px));
+    max-width: clamp(1024px, 72vw, 1520px);
     margin-inline: auto;
   }
+}
+
+.question-card .choice-grid-shell {
+  container: answer-options / inline-size;
+}
+
+@container answer-options (max-width: 34rem) {
+  .question-card .choice-grid:not(.image-choice-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.question-card :is(.printed-study, .question-text) img {
+  max-inline-size: 100%;
+  height: auto;
 }
 
 .study-question-motion {
