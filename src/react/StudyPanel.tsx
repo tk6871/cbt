@@ -61,6 +61,7 @@ export function StudyPanel({
   const [folded, fold] = useState(false);
   const [dock, setDock] = useState<'left' | 'right' | 'bottom'>('right');
   const node = useRef<HTMLElement>(null);
+  const explanation = name === 'explanation';
   const resizable = !anchor && ['calculator', 'notes', 'ai'].includes(name);
   const positioned = useRef(false);
   const drag = useRef<{ start: Point; origin: Point } | null>(null);
@@ -93,6 +94,13 @@ export function StudyPanel({
       if (drag.current) return;
       if (dimensions().width <= 820) {
         setDock('bottom');
+        return;
+      }
+      if (explanation) {
+        const target = document.getElementById(anchor || '')?.getBoundingClientRect();
+        const side = target && target.left + target.width / 2 > dimensions().width / 2 ? 'right' : 'left';
+        const gutter = target ? (side === 'left' ? target.left : dimensions().width - target.right) : 0;
+        setDock(gutter < 260 ? 'bottom' : side);
         return;
       }
       if (positioned.current) {
@@ -198,7 +206,7 @@ export function StudyPanel({
     positioned.current = true;
     if (node.current) delete node.current.dataset.dragging;
     const rect = node.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || explanation) return;
     const { width } = dimensions();
     if (rect.left < 32) move({ x: 8, y: y.get() });
     if (width - rect.right < 32) move({ x: width - rect.width - 8, y: y.get() });
@@ -219,13 +227,14 @@ export function StudyPanel({
       className="study-glass-panel"
       data-placement={dock}
       data-tool={name}
+      data-explanation-anchor={explanation ? anchor : undefined}
       data-active={active}
       onFocusCapture={activate}
       onPointerDownCapture={activate}
-      data-resizable={resizable}
+      data-resizable={resizable || explanation}
       data-folded={folded}
       aria-label={title}
-      style={dock === 'bottom' ? undefined : { x, y }}
+      style={explanation || dock === 'bottom' ? undefined : { x, y }}
       initial={!motionEnabled ? false : { opacity: 0, scale: 0.985 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={!motionEnabled ? undefined : { opacity: 0, scale: 0.985 }}
@@ -239,22 +248,32 @@ export function StudyPanel({
     >
       <header
         onPointerDown={(event) => {
-          if (dock === 'bottom' || (event.target as HTMLElement).closest('button')) return;
+          if ((!explanation && dock === 'bottom') || (event.target as HTMLElement).closest('button')) return;
           onStopAutoClose?.();
           if (node.current) node.current.dataset.dragging = 'true';
           drag.current = {
             start: { x: event.clientX, y: event.clientY },
-            origin: { x: x.get(), y: y.get() },
+            origin:
+              explanation && node.current
+                ? { x: node.current.offsetLeft, y: node.current.offsetTop }
+                : { x: x.get(), y: y.get() },
           };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
           if (!drag.current) return;
           const { origin, start } = drag.current;
-          move({
+          const point = {
             x: origin.x + event.clientX - start.x,
             y: origin.y + event.clientY - start.y,
-          });
+          };
+          if (explanation && node.current) {
+            node.current.dataset.userX = String(point.x);
+            node.current.dataset.userY = String(point.y);
+            node.current.dispatchEvent(new Event('explanation-move', { bubbles: true }));
+          } else {
+            move(point);
+          }
         }}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}

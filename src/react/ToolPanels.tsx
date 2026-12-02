@@ -3,10 +3,11 @@
 import './study-workspace.css';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Minus, Pin, TimerOff, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
 import { usePagerClearance } from './session/usePagerClearance';
+import { useExplanationLayout } from './session/useExplanationLayout';
 import { CalculatorFrame } from './CalculatorFrame';
 import { StudyPanel } from './StudyPanel';
 import { useStudyWorkspace, type OpenExplanation } from './StudyWorkspace';
@@ -49,17 +50,21 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
     !reduced &&
     document.documentElement.dataset.dynamicUi === 'on' &&
     document.documentElement.dataset.uiMotion === 'full';
-  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 820px)').matches);
+  const [viewport, setViewport] = useState(() => ({ width: innerWidth, height: innerHeight }));
+  // 고정한 창의 제목줄조차 다 들어갈 수 없으면 같은 도구 탭에서 전환한다.
+  const mobile = viewport.width <= 820 || (workspace?.explanations.length ?? 0) * 60 > viewport.height - 160;
+  const host = useRef<HTMLDivElement>(null);
+  const anchors = workspace?.explanations.map((entry) => entry.anchor).join('|') ?? '';
+  useExplanationLayout(host, anchors, !mobile && Boolean(anchors));
   const [selected, select] = useState('');
   const [folded, fold] = useState(false);
   const latestExplanation = workspace?.explanations.at(-1)?.id;
   const latestTool = workspace?.tools.at(-1)?.id;
 
   useEffect(() => {
-    const media = matchMedia('(max-width: 820px)');
-    const change = () => setMobile(media.matches);
-    media.addEventListener('change', change);
-    return () => media.removeEventListener('change', change);
+    const change = () => setViewport({ width: innerWidth, height: innerHeight });
+    window.addEventListener('resize', change);
+    return () => window.removeEventListener('resize', change);
   }, []);
 
   useEffect(() => {
@@ -165,7 +170,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   }, [active]);
 
   return createPortal(
-    <div data-react-view="study-tools">
+    <div ref={host} data-react-view="study-tools">
       <AnimatePresence initial={false}>
         {mobile
           ? active && (

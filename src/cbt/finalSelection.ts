@@ -101,7 +101,7 @@ export const rangeSize = 60;
 export function printedPage(i: QuestionItem) {
   return /^textbook-(?:hansol|energy)-(.+)$/.exec(i.round.id)?.[1] || '';
 }
-function originalRound(i: QuestionItem) {
+export function originalRound(i: QuestionItem) {
   const r = i.round,
     q = i.question;
   if (r.id.startsWith('textbook-hansol-')) {
@@ -218,7 +218,12 @@ export function metalBlock(i: QuestionItem) {
     return 'materials';
   return thermalGroups.has(group) ? 'thermal' : tttGroups.has(group) ? 'ttt' : 'phase';
 }
-export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, options: FinalOptions, onMatch?: (match: ReviewMatch) => void) {
+export function selectFinalItems(
+  all: QuestionItem[],
+  subject: FinalSubject,
+  options: FinalOptions,
+  onMatch?: (match: ReviewMatch) => void
+) {
   if (subject === 'forklift' && options.expected) {
     const paper: QuestionItem[] = [];
     for (const [topic, count] of Object.entries(forkliftQuota)) {
@@ -334,19 +339,29 @@ export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, opt
         first: keys.get(key)!,
         other: i,
         kind: grouped ? '유사' : '중복',
-        reason: grouped ? '같은 출제 유형으로 등록된 문항' :
-          key.startsWith('source:') ? '같은 원문 문항 ID' : '지문과 정답 내용 일치',
+        reason: grouped
+          ? '같은 출제 유형으로 등록된 문항'
+          : key.startsWith('source:')
+            ? '같은 원문 문항 ID'
+            : '지문과 정답 내용 일치',
       });
       continue;
     }
-    const similar = grams && peers.find(({ grams: old }) => {
-      if (Math.min(old.size, grams.size) < 0.84 * Math.max(old.size, grams.size)) return false;
-      let n = 0;
-      for (const g of grams) if (old.has(g)) n++;
-      return n / (old.size + grams.size - n) >= 0.82;
-    });
+    const similar =
+      grams &&
+      peers.find(({ grams: old }) => {
+        if (Math.min(old.size, grams.size) < 0.84 * Math.max(old.size, grams.size)) return false;
+        let n = 0;
+        for (const g of grams) if (old.has(g)) n++;
+        return n / (old.size + grams.size - n) >= 0.82;
+      });
     if (similar) {
-      onMatch?.({ first: similar.item, other: i, kind: '유사', reason: '지문 표현·수치·질문 방향과 정답 내용이 유사' });
+      onMatch?.({
+        first: similar.item,
+        other: i,
+        kind: '유사',
+        reason: '지문 표현·수치·질문 방향과 정답 내용이 유사',
+      });
       continue;
     }
     if (grams) {

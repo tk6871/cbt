@@ -643,3 +643,17 @@ body > .shared-menu-backdrop {
   background: var(--primary);
   box-shadow: none;
 }
+
+/* PC 해설은 카드와 같은 폭으로 열고, 직접 늘리거나 줄인 폭은 해당 창에만 적용한다. */
+@media (min-width: 821px) {
+  .study-glass-panel[data-explanation-anchor][data-resizable='true'] {
+    inset: auto;
+    margin: 0;
+    width: var(--column-width);
+    min-width: min(250px, var(--column-width));
+    max-width: calc(100vw - 16px);
+    min-height: 0;
+    max-height: min(70svh, var(--slot-height, 70svh));
+    box-sizing: border-box;
+  }
+}

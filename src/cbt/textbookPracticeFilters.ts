@@ -194,7 +194,7 @@ export function filterBookPractice(
   items: QuestionItem[],
   f: BookPracticeFilters,
   decorate = true,
-  onMatch?: (match: ReviewMatch) => void,
+  onMatch?: (match: ReviewMatch) => void
 ) {
   const filtered = f.calculations ? items.filter((i) => !isTextbookCalculation(i)) : items;
   if (!f.duplicates && !f.similar) return filtered;
@@ -225,8 +225,11 @@ export function filterBookPractice(
       const exact = winners.get(key)!;
       if (onMatch) {
         const first = witnesses?.get(key) ?? exact;
-        const reason = key.startsWith('source:') ? '같은 원문 문항 ID' :
-          key.startsWith('verified:') ? '교재에서 확인된 반복 출제 문항' : '지문·보기 구성·정답 내용 일치';
+        const reason = key.startsWith('source:')
+          ? '같은 원문 문항 ID'
+          : key.startsWith('verified:')
+            ? '교재에서 확인된 반복 출제 문항'
+            : '지문·보기 구성·정답 내용 일치';
         onMatch({ first, other: i, kind: '중복', reason });
       }
       append(exact, i);
@@ -244,7 +247,12 @@ export function filterBookPractice(
         return shared / (data.grams.size + p.grams.size - shared) >= 0.72;
       });
       if (similar) {
-        onMatch?.({ first: similar.i, other: i, kind: '유사', reason: '지문 표현이 비슷하고 정답 내용·숫자 조건·보기 3개 이상 일치' });
+        onMatch?.({
+          first: similar.i,
+          other: i,
+          kind: '유사',
+          reason: '지문 표현이 비슷하고 정답 내용·숫자 조건·보기 3개 이상 일치',
+        });
         append(similar.i, i);
         for (const k of keys) {
           winners.set(k, similar.i);

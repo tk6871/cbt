@@ -4,7 +4,12 @@ import type { QuestionItem } from '../cbt/types';
 import type { FinalSubject } from '../cbt/finalCourseBank';
 
 const ComparisonDialog = lazy(() => import('./QuestionComparisonDialog'));
-export type ComparisonScope = { items: QuestionItem[]; scope: string; subject?: FinalSubject };
+export type ComparisonScope = {
+  items: QuestionItem[];
+  scope: string;
+  includeRandomPool?: boolean;
+  subject?: FinalSubject;
+};
 
 export function QuestionComparison(props: ComparisonScope) {
   const [open, setOpen] = useState(false);

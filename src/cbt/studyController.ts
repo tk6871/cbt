@@ -1,5 +1,6 @@
 /* 학습 화면 이동, 문제은행 선택, 풀이 상태와 기록 관리의 진입점을 연결한다. */
 
+import { deduplicateRandomPool, stripMarkup } from './randomPoolDuplicates';
 import { confirmStudyAction } from './studyConfirmation';
 import { photoStyle, roundPhoto, workspacePhoto } from '../react/themePhotos';
 import { finalAuthoredItems, finalNames, type FinalSubject } from './finalCourseBank';
@@ -3123,12 +3124,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return attempt.at + intervalDays * 86_400_000;
   }
 
-  function stripMarkup(value?: string): string {
-    const node = document.createElement('div');
-    node.innerHTML = value || '';
-    return (node.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-
   async function refreshExamHistory(): Promise<void> {
     const key = selectedKey.value;
     const [records, coolingRecords] = await Promise.all([
@@ -4714,28 +4709,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     wrongRoundFilter.value = round.id;
     openView('wrong');
-  }
-
-  function randomQuestionSignature(item: QuestionItem): string {
-    return [
-      stripMarkup(item.question.text || item.question.html),
-      ...item.question.choices.map((choice) => stripMarkup(choice.text || choice.html)),
-    ]
-      .join('|')
-      .replace(/^\d+[.)\s-]*/, '')
-      .replace(/[\s'"“”‘’]+/g, '')
-      .toLocaleLowerCase('ko');
-  }
-
-  function deduplicateRandomPool(items: QuestionItem[]): QuestionItem[] {
-    const seen = new Set<string>();
-    return items.filter((item) => {
-      const signature = randomQuestionSignature(item);
-      if (!signature || signature.length < 8) return true;
-      if (seen.has(signature)) return false;
-      seen.add(signature);
-      return true;
-    });
   }
 
   function randomSessionPool(): QuestionItem[] {

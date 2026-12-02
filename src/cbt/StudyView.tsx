@@ -2482,10 +2482,16 @@ export function renderStudy(m: StudyController['model']) {
                                 key={selectedKey}
                                 rows={roundCards}
                                 theme={visualStyle}
-                                filterControl={<>
-                                  {calculationToggle}
-                                  <QuestionComparison items={m.selectedItems} scope={selectedCatalog.name + ' · 선택한 범위'} />
-                                </>}
+                                filterControl={
+                                  <>
+                                    {calculationToggle}
+                                    <QuestionComparison
+                                      includeRandomPool={selectedKey === 'hvac'}
+                                      items={m.selectedItems}
+                                      scope={selectedCatalog.name + ' · 선택한 범위'}
+                                    />
+                                  </>
+                                }
                               />
                             </div>
                           </Fragment>

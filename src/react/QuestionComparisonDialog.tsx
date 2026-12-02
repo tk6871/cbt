@@ -2,9 +2,10 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { QuestionItem } from '../cbt/types';
-import { selectFinalItems, printedPage } from '../cbt/finalSelection';
+import { selectFinalItems, printedPage, originalRound } from '../cbt/finalSelection';
 import { filterBookPractice, type ReviewMatch } from '../cbt/textbookPracticeFilters';
 import { printedQuestion } from '../cbt/printedStudy';
+import { deduplicateRandomPool } from '../cbt/randomPoolDuplicates';
 import { problemImage, problemImageHtml } from '../cbt/problemImages';
 import { usePrintedStudyForFilters, retryPrintedStudy } from './session/usePrintedStudy';
 import type { ComparisonScope } from './QuestionComparison';
@@ -30,6 +31,7 @@ function ReviewQuestion({ item }: { item: QuestionItem }) {
   const q = item.question;
   const print = printedQuestion(item);
   const page = printedPage(item);
+  const round = page ? originalRound(item) : undefined;
   const source = print?.image || q.sourceImage;
   const stem = print?.stemHtml || q.html;
   const images = print ? (print.figures ?? (print.visual && source ? [source] : [])) : q.images || [];
@@ -38,6 +40,7 @@ function ReviewQuestion({ item }: { item: QuestionItem }) {
       <h3>
         {item.round.title} · {q.number}번
       </h3>
+      {round && round.kind !== 'unknown' && <small>{round.label} · </small>}
       {page && !item.round.title.includes(page + '쪽') && <small>{page}쪽</small>}
       {stem ? (
         <div dangerouslySetInnerHTML={{ __html: problemImageHtml(stem) }} />
@@ -75,6 +78,7 @@ export default function QuestionComparisonDialog({
   items,
   scope,
   subject,
+  includeRandomPool,
   onClose,
 }: ComparisonScope & { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -98,11 +102,23 @@ export default function QuestionComparisonDialog({
     } else {
       filterBookPractice(items, allMatches, false, collect);
     }
+    if (includeRandomPool) {
+      const seen = new Set(out.map(pairKey));
+      deduplicateRandomPool(items, (first, other) => {
+        const match: ReviewMatch = {
+          first,
+          other,
+          kind: '중복',
+          reason: '랜덤 출제에서 지문과 보기 순서 일치',
+        };
+        if (!seen.has(pairKey(match))) out.push(match);
+      });
+    }
     return out.map((match) => {
       const key = pairKey(match);
       return { match, key, saved: readVerdict(key) };
     });
-  }, [items, subject, data, waiting]);
+  }, [items, subject, includeRandomPool, data, waiting]);
   const filtered = pairs.filter(
     (row) =>
       (kind === '전체' || row.match.kind === kind) &&
