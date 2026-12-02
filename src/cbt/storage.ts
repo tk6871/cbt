@@ -13,7 +13,6 @@ const LEGACY_VISUAL_STYLE_KEY = 'unified-cbt-visual-style';
 const VISUAL_STYLE_KEY = IS_JEWELRY
   ? 'unified-jewelry-cbt-visual-style'
   : 'unified-industrial-cbt-visual-style';
-const DYNAMIC_UI_KEY = 'unified-cbt-dynamic-ui';
 export type VisualStyle = 'default' | 'simpsons' | 'sunjae';
 
 type AttemptRow = AttemptRecord & { id: string };
@@ -232,11 +231,4 @@ export function applyVisualStyle(style: VisualStyle): void {
   document.documentElement.dataset.visualStyle = style;
 }
 
-export function currentDynamicUiEnabled(): boolean {
-  return localStorage.getItem(DYNAMIC_UI_KEY) !== 'false';
-}
 
-export function applyDynamicUiPreference(enabled: boolean): void {
-  localStorage.setItem(DYNAMIC_UI_KEY, String(enabled));
-  document.documentElement.dataset.dynamicUi = enabled ? 'on' : 'off';
-}

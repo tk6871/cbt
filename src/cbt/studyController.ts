@@ -167,7 +167,7 @@ import {
 import { qualificationRuleFor } from './qualificationRules';
 import { scoreSession, type ExamResult } from './scoreSession';
 import {
-  applyDynamicUiPreference,
+
   applyTheme,
   applyVisualStyle,
   currentTheme,
@@ -4365,7 +4365,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       return;
     }
     if (experienceTransitionPhase.value || visualTransitionPhase.value) return;
-    const animateEntry = motionAllowed.value && !matchMedia('(max-width:820px), (pointer:coarse)').matches;
+    const animateEntry = motionAllowed.value && options.scrollY === undefined && !options.restoreHistoryEntry && !matchMedia('(max-width:820px), (pointer:coarse)').matches;
     sessionReturnState = {
       view: view.value,
       scrollY: window.scrollY,
@@ -4448,17 +4448,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         { opacity: [0, 1], y: [-32, 0] },
         { duration: 0.46, ease: [0.2, 0.8, 0.2, 1] }
       );
-      animate(
-        '.question-card',
-        visualStyle.value === 'simpsons'
-          ? { opacity: [0, 1], scale: [0.94, 1], y: [30, 0], rotate: [-1, 0] }
-          : { opacity: [0, 1], scale: [0.975, 1], y: [22, 0] },
-        {
-          duration: visualStyle.value === 'simpsons' ? 0.58 : 0.44,
-          delay: stagger(0.065),
-          ease: [0.2, 0.85, 0.2, 1],
-        }
-      );
+      // 문항의 등장은 React 문항 모션 한 곳에서 처리한다.
+
     });
     scheduleLearningSessionSave();
     if (animateEntry) await waitForMotion(620);
@@ -5111,10 +5102,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     explicitSessionItemId = '';
     activeSessionItemId.value = session.value.items[nextPage * session.value.pageSize]?.id || '';
     scheduleLearningSessionSave();
-    window.scrollTo({
-      top: 0,
-      behavior: motionAllowed.value ? 'smooth' : 'auto',
-    });
+    // 페이지 전환 모션과 긴 스크롤 애니메이션이 동시에 재생되지 않게 한다.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function goToQuestion(index: number): void {
@@ -6568,7 +6557,7 @@ ${savedExplanation}
     if (view.value === 'guide' || practicalSessionActive.value) void requestStudyGuide();
     applyTheme(theme.value);
     applyVisualStyle(visualStyle.value);
-    applyDynamicUiPreference(dynamicUiEnabled.value);
+    document.documentElement.dataset.dynamicUi = 'on';
     if (showAndroidApkPopup) {
       try {
         if (sessionStorage.getItem(androidApkPopupSeenKey) !== 'true') {

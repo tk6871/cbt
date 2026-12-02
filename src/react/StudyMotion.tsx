@@ -45,7 +45,7 @@ export function StudyEntranceContent({ children, className }: { children: ReactN
 }
 
 export function questionStart(direction: number) {
-  return { opacity: 0, x: direction * 9, y: 5 };
+  return { opacity: 0, x: direction * 14, y: 4 };
 }
 
 export const questionEnter: Variants = {
@@ -54,7 +54,7 @@ export const questionEnter: Variants = {
     x: 0,
     y: 0,
     transition: {
-      duration: 0.24,
+      duration: 0.22,
       delay: Math.min(index, 5) * 0.025,
       ease: easeOut,
     },
