@@ -93,6 +93,13 @@ test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타�
   if (info.project.name !== 'desktop') {
     expect(unanswered.choiceHeight).toBeGreaterThanOrEqual(44);
   }
+  if (info.project.name === 'iphone-14-pro') {
+    const choices = (number: number) =>
+      page.locator(`#session-question-${number} [data-react-view="answer-choices"]`);
+    const columnCount = (el: Element) => getComputedStyle(el).gridTemplateColumns.split(' ').length;
+    await expect.poll(() => choices(2).evaluate(columnCount)).toBe(1);
+    await expect.poll(() => choices(4).evaluate(columnCount)).toBe(2);
+  }
 
   const correctChoice = first.locator('.choice-button').nth(2);
   // 모바일에서는 답을 누르기 전에 보기가 화면에 들어온 상태에서 위치를 잰다.

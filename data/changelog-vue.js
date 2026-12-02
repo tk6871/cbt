@@ -381,7 +381,29 @@
       ],
     },
   };
+  const compactQuestionSpacingRelease = {
+    date: '2026.12.03',
+    title: '문제 카드와 해설 배치',
+    summary: 'PC와 휴대전화에서 문제 카드의 빈 공간을 줄였습니다.',
+    changes: [
+      '지문, 보기, 카드 사이의 간격을 줄이고 해설 다시 열기 버튼을 문항 도구줄에 배치합니다.',
+      '화면이 넓으면 문항 양옆에 해설을 읽을 공간을 더 확보합니다.',
+      '휴대전화는 보기 터치 영역을 유지하며 짧은 보기를 두 열로 보여 줍니다.',
+    ],
+    source: {
+      base: '8e64bab4117bd49a7a4753f643550ed2b6b238ca',
+      commit: 'b40c2effb75eb8bb1aa8de50b842508fed46cf26',
+      files: [
+        { path: 'src/react/session/QuestionCardView.tsx', description: '해설 다시 열기 버튼을 도구줄에서 활성화합니다.' },
+        { path: 'src/cbt/cbt-solve-layouts.css', description: '카드 안쪽과 지문·보기 사이 간격을 조절합니다.' },
+        { path: 'src/react/study-workspace.css', description: '화면 너비에 맞춰 문제 열과 좌우 여백을 배치합니다.' },
+        { path: 'src/react/session/useExplanationLayout.ts', description: '짧은 문제 옆에서도 해설을 읽을 높이를 확보합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...compactQuestionSpacingRelease, version: '6.9.5', scope: 'industrial' },
+    { ...compactQuestionSpacingRelease, version: '4.1.6', scope: 'jewelry' },
     { ...mobileFontScaleRelease, version: '6.9.4', scope: 'industrial' },
     { ...mobileFontScaleRelease, version: '4.1.5', scope: 'jewelry' },
     { ...roundResetRelease, version: '6.9.3', scope: 'industrial' },
@@ -9684,8 +9706,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.9.4';
-  changelog.versions.jewelry = '4.1.5';
-  changelog.currentVersion = '6.9.4';
+  changelog.versions.industrial = '6.9.5';
+  changelog.versions.jewelry = '4.1.6';
+  changelog.currentVersion = '6.9.5';
   window.CBT_CHANGELOG = changelog;
 })();
