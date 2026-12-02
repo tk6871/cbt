@@ -39,6 +39,40 @@ test('메인 메뉴에서 저장한 문제만 열고 새로고침 후에도 복�
   await expect(favorites.getByRole('heading', { name: '즐겨찾기에 저장한 문제가 없습니다' })).toBeVisible();
 });
 
+test('기출과 기말 즐겨찾기를 과목별로 고르고 선택 범위만 푼다', async ({ page }) => {
+  const savedIds = [
+    'hvac-20160306:1',
+    'hansol-direct-4-100-23',
+    'book-study::energy::395::1::energy-book-earlier-2019-4:1',
+    'school-final-sports:1',
+  ];
+  await page.addInitScript((bookmarks) => {
+    localStorage.setItem('unified-industrial-cbt-v1', JSON.stringify({ bookmarks }));
+  }, savedIds);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?safe=1#/study/bookmarks');
+  const favorites = page.locator('[data-react-view="bookmarks"]');
+  const cards = favorites.locator('.question-library article');
+  const subject = favorites.getByRole('combobox', { name: '즐겨찾기 과목' });
+  await expect(cards).toHaveCount(4);
+  await subject.selectOption({ label: '공기조화설비' });
+  await expect(cards).toHaveCount(1);
+
+  const finals = favorites.getByRole('button', { name: '기말고사', exact: true });
+  await finals.click();
+  await expect(finals).toHaveAttribute('aria-pressed', 'true');
+  await expect(subject.locator('option')).toHaveText(['전체 과목', '냉동공학', '스포츠리더십', '에너지설비']);
+  await expect(cards).toHaveCount(3);
+  await subject.selectOption({ label: '냉동공학' });
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('4-100쪽');
+  await favorites.getByRole('button', { name: '즐겨찾기 풀기' }).click();
+  const savedSessionKey = 'unified-cbt-learning-session-industrial';
+  await expect.poll(() =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').itemIds, savedSessionKey)
+  ).toEqual([savedIds[1]]);
+});
+
 test('검색·복수 출처·계산 연습과 보조 화면의 정상 진입', async ({ page }) => {
   await open(page, 'search');
   const query = page.getByPlaceholder(/냉동사이클/);

@@ -10,6 +10,7 @@ import {
   printedPage,
   selectFinalItems,
   finalRanges,
+  finalSubjectForQuestion,
   type FinalOptions,
 } from './finalSelection';
 import { questionSubject, subjectLabel } from './printedSubject';
@@ -20,7 +21,6 @@ import { shallow } from 'deepsignal/core';
 import { pageNavigationStep } from './pageNavigationKey';
 import {
   emptyBookPracticeFilters,
-  energyFinalInScope,
   filterBookPractice,
   isTextbookCalculation,
   type BookPracticeFilters,
@@ -1413,6 +1413,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     searchableCatalogItems.value.filter((item) => studyStore.bookmarks.includes(item.id))
   );
   const savedBookmarkIds = computed(() => [...new Set(studyStore.bookmarks)].reverse());
+  const bookmarkFinalsOnly = ref(false);
+  const bookmarkSubjectFilter = ref('');
   const savedBookmarkItems = computed(() =>
     savedBookmarkIds.value.flatMap((id) => itemMap.value.get(id) ?? targetItemMap.get(id) ?? [])
   );
@@ -3452,28 +3454,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   });
 
   async function loadFinalPool(subject: FinalSubject) {
-    let items: QuestionItem[];
-    if (subject === 'energy') {
-      await Promise.all([loadTextbookModule(), ensureBookSources('energy')]);
-      items = textbookItems.value.filter(
-        (item) => bookForStudyId(item.id) === 'energy' && energyFinalInScope(item)
-      );
-    } else if (subject === 'sports' || subject === 'metal' || subject === 'forklift') {
-      items = finalAuthoredItems.filter((i) => i.round.id === 'school-final-' + subject);
-    } else {
-      await Promise.all([loadTextbookModule(), ensureBookSources('hansol')]);
-      // Printed numbers, NOT the number/subject of the matched source CBT:
-      // in each of the 24 appendix sets, the second subject occupies 21–40.
-      items = textbookItems.value.filter(({ round, question }) => {
-        const page = /^textbook-hansol-([45])-(\d+)$/.exec(round.id);
-        return (
-          !!page &&
-          (page[1] === '4' ? +page[2] >= 7 : +page[2] <= 108) &&
-          question.number >= 21 &&
-          question.number <= 40
-        );
-      });
+    let source = finalAuthoredItems;
+    if (subject === 'energy' || subject === 'cooling') {
+      await Promise.all([loadTextbookModule(), ensureBookSources(subject === 'energy' ? 'energy' : 'hansol')]);
+      source = textbookItems.value;
     }
+    let items = source.filter((item) => finalSubjectForQuestion(item) === subject);
     if (subject === 'energy')
       items = selectFinalItems(items, subject, {
         expected: false,
@@ -6987,8 +6973,10 @@ ${savedExplanation}
   const searchViewModel = proxyRefs({
     addSearchItemToSchool,
     beginSession,
+    bookmarkFinalsOnly,
     bookmarkRoundFilter,
     bookmarkRounds,
+    bookmarkSubjectFilter,
     bookmarkedCatalogItems,
     bookmarksLoading,
     catalogs,

@@ -2,6 +2,8 @@
 
 import type { SearchViewModel } from '../../cbt/studyController';
 import type { QuestionItem } from '../../cbt/types';
+import { finalNames } from '../../cbt/finalCourseBank';
+import { finalSubjectForQuestion } from '../../cbt/finalSelection';
 import { Star } from 'lucide-react';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 
@@ -76,20 +78,85 @@ function QuestionResults({
 }
 
 export function renderBookmarksView(model: SearchViewModel) {
-  const { beginSession, bookmarksLoading, loadBookmarks, missingBookmarkCount, savedBookmarkItems } = model;
+  const {
+    beginSession,
+    bookmarkFinalsOnly,
+    bookmarksLoading,
+    bookmarkSubjectFilter,
+    isJewelry,
+    loadBookmarks,
+    missingBookmarkCount,
+    normalizedSchoolSubject,
+    savedBookmarkItems,
+  } = model;
+  const scoped = savedBookmarkItems.flatMap((item) => {
+    const subject = normalizedSchoolSubject(item);
+    if (!bookmarkFinalsOnly) return [{ item, subject }];
+    const finalSubject = finalSubjectForQuestion(item);
+    if (finalSubject) return [{ item, subject: finalNames[finalSubject] }];
+    return item.round.examKind === 'final' ? [{ item, subject }] : [];
+  });
+  const subjects = [...new Set(scoped.map((row) => row.subject))].sort((a, b) => a.localeCompare(b, 'ko'));
+  const subject = subjects.includes(bookmarkSubjectFilter) ? bookmarkSubjectFilter : '';
+  const visibleItems = scoped.filter((row) => !subject || row.subject === subject).map((row) => row.item);
+
+  function showScope(finalsOnly: boolean) {
+    if (bookmarkFinalsOnly === finalsOnly) return;
+    model.bookmarkFinalsOnly = finalsOnly;
+    model.bookmarkSubjectFilter = '';
+  }
+
   return (
     <>
       <section className="search-command">
         <h1>즐겨찾기</h1>
+        <section className="study-control-row bookmark-filters" aria-label="즐겨찾기 범위">
+          {!isJewelry && (
+            <div className="study-control-row" role="group" aria-label="문제 범위">
+              <button
+                type="button"
+                className="study-control"
+                aria-pressed={!bookmarkFinalsOnly}
+                onClick={() => showScope(false)}
+              >
+                전체
+              </button>
+              <button
+                type="button"
+                className="study-control"
+                aria-pressed={bookmarkFinalsOnly}
+                onClick={() => showScope(true)}
+              >
+                기말고사
+              </button>
+            </div>
+          )}
+          <select
+            aria-label="즐겨찾기 과목"
+            className="study-control"
+            value={subject}
+            disabled={!subjects.length}
+            onChange={(event) => {
+              model.bookmarkSubjectFilter = event.currentTarget.value;
+            }}
+          >
+            <option value="">전체 과목</option>
+            {subjects.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </section>
         <p role="status">
-          {bookmarksLoading ? '저장한 문제를 불러오는 중입니다…' : `저장한 문제 ${savedBookmarkItems.length}개`}
+          {bookmarksLoading ? '저장한 문제를 불러오는 중입니다…' : `저장한 문제 ${visibleItems.length}개`}
         </p>
-        {savedBookmarkItems.length > 0 && (
+        {visibleItems.length > 0 && (
           <button
             type="button"
             className="study-control"
             disabled={bookmarksLoading}
-            onClick={() => void beginSession('learn', '즐겨찾기 복습', savedBookmarkItems)}
+            onClick={() => void beginSession('learn', '즐겨찾기 복습', visibleItems)}
           >
             즐겨찾기 풀기
           </button>
@@ -103,13 +170,17 @@ export function renderBookmarksView(model: SearchViewModel) {
           </p>
         )}
       </section>
-      {savedBookmarkItems.length > 0 && <QuestionResults model={model} items={savedBookmarkItems} />}
-      {!bookmarksLoading && !missingBookmarkCount && !savedBookmarkItems.length && (
+      {visibleItems.length > 0 && <QuestionResults model={model} items={visibleItems} />}
+      {!bookmarksLoading && !missingBookmarkCount && !visibleItems.length && (
         <section className="empty-state">
           <span>
             <Star aria-hidden="true" />
           </span>
-          <h2>즐겨찾기에 저장한 문제가 없습니다</h2>
+          <h2>
+            {bookmarkFinalsOnly
+              ? '즐겨찾기에 저장한 기말고사 문제가 없습니다'
+              : '즐겨찾기에 저장한 문제가 없습니다'}
+          </h2>
           <p>풀이 화면에서 별표를 눌러 문제를 저장할 수 있어요.</p>
         </section>
       )}

@@ -5,6 +5,13 @@
   align-items: center;
   gap: 6px;
 }
+.bookmark-filters {
+  justify-content: center;
+}
+.bookmark-filters select {
+  min-width: 0;
+  max-width: 100%;
+}
 .study-control,
 .study-filters > label {
   display: inline-flex;

@@ -1,12 +1,38 @@
 /* 기말 선택에서 공유하는 자료와 처리 규칙을 정의한다. */
 
-import { authoredMeta, type FinalSubject } from './finalCourseBank';
+import { authoredMeta, finalNames, type FinalSubject } from './finalCourseBank';
 import type { CalculationReview, QuestionItem } from './types';
 import { energyKey, energyPick, energyPool } from './energyFinal';
 import { forkliftQuota } from './forkliftFinal';
-import { filterBookPractice, type BookPracticeFilters, type ReviewMatch } from './textbookPracticeFilters';
+import {
+  energyFinalInScope,
+  filterBookPractice,
+  type BookPracticeFilters,
+  type ReviewMatch,
+} from './textbookPracticeFilters';
 import { questionSubject } from './printedSubject';
+import { bookForStudyId } from './textbookRoutes';
 import { coolingAppendixRound } from './textbookRoundInfo';
+
+const finalSubjects = Object.keys(finalNames) as FinalSubject[];
+
+// 기말 풀이와 기존 즐겨찾기에서 같은 교재 범위와 인쇄 문항 번호를 사용한다.
+export function finalSubjectForQuestion(item: QuestionItem): FinalSubject | undefined {
+  const authored = finalSubjects.find((subject) => item.round.id === 'school-final-' + subject);
+  if (authored) return authored;
+  if (bookForStudyId(item.id) === 'energy' && energyFinalInScope(item)) return 'energy';
+
+  // 각 부록 회차의 21~40번이 냉동냉장설비다. 원 기출의 번호는 교재 번호와 다를 수 있다.
+  const page = /^textbook-hansol-([45])-(\d+)$/.exec(item.round.id);
+  if (
+    page &&
+    (page[1] === '4' ? Number(page[2]) >= 7 : Number(page[2]) <= 108) &&
+    item.question.number >= 21 &&
+    item.question.number <= 40
+  ) {
+    return 'cooling';
+  }
+}
 
 // Printed page:number -> tested skill. An allow-list, not a random sample of the book.
 const coolingPicks: Record<string, string> = {
