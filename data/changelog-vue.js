@@ -201,7 +201,30 @@
       ],
     },
   };
+  const calculationRelease = {
+    date: '2026.12.02',
+    title: '계산 문제 모아보기와 계산기 답 저장',
+    summary: '계산 문제를 따로 풀고 반복 출제와 기말 예상 근거를 확인할 수 있습니다.',
+    changes: [
+      '회차·교재·기말에서 계산 전체와 유력 문항을 골라 풉니다.',
+      '답 표시로 정답을 확인하고, 숫자로 읽히는 답을 계산기에 저장합니다.',
+      '계산기에서 최근 답 20개를 다시 불러옵니다.',
+    ],
+    source: {
+      base: '434ba0c5c2296aa594567581838a9a54629ae5a6',
+      commit: 'cd6bd0917d493d429817e1e76028da3f49da70c7',
+      files: [
+        { path: 'src/cbt/calculationPractice.ts', description: '계산 문제와 반복·예상 문항을 판별하고 정답의 수치를 읽습니다.' },
+        { path: 'src/react/CalculationList.tsx', description: '범위별 목록, 유력 근거와 선택한 문제 풀기를 표시합니다.' },
+        { path: 'data/calculator-answers.js', description: '풀이와 계산기 사이에서 공간별 최근 답을 공유합니다.' },
+        { path: 'calculator.js', description: '저장한 결과값을 다시 계산에 사용합니다.' },
+      ],
+    },
+  };
+
   const entries = [
+    { ...calculationRelease, version: '6.8.7', scope: 'industrial' },
+    { ...calculationRelease, version: '4.0.8', scope: 'jewelry' },
     { ...readingRelease, version: '6.8.6', scope: 'industrial' },
     { ...readingRelease, version: '4.0.7', scope: 'jewelry' },
     { ...comparisonRelease, version: '6.8.5', scope: 'industrial' },
@@ -9473,8 +9496,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.6';
-  changelog.versions.jewelry = '4.0.7';
-  changelog.currentVersion = '6.8.6';
+  changelog.versions.industrial = '6.8.7';
+  changelog.versions.jewelry = '4.0.8';
+  changelog.currentVersion = '6.8.7';
   window.CBT_CHANGELOG = changelog;
 })();
