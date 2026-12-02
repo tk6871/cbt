@@ -51,9 +51,12 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
   useEffect(() => {
     const deadline = Math.min(...explanations.map((entry) => entry.autoCloseAt ?? Infinity));
     if (!Number.isFinite(deadline)) return;
-    const timeout = window.setTimeout(() => {
-      setExplanations((entries) => entries.filter((entry) => (entry.autoCloseAt ?? Infinity) > Date.now()));
-    }, Math.max(0, deadline - Date.now()));
+    const timeout = window.setTimeout(
+      () => {
+        setExplanations((entries) => entries.filter((entry) => (entry.autoCloseAt ?? Infinity) > Date.now()));
+      },
+      Math.max(0, deadline - Date.now())
+    );
     return () => window.clearTimeout(timeout);
   }, [explanations]);
 
@@ -68,8 +71,12 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
             const previous = entries.find((item) => item.id === entry.id);
             return [
               ...entries.filter((item) => item.id !== entry.id && item.pinned),
-              { ...entry, pinned: previous?.pinned ?? false, expanded: manual || Boolean(previous?.pinned),
-                autoCloseAt: previous?.pinned ? undefined : autoCloseAt },
+              {
+                ...entry,
+                pinned: previous?.pinned ?? false,
+                expanded: manual || Boolean(previous?.pinned),
+                autoCloseAt: previous?.pinned ? undefined : autoCloseAt,
+              },
             ];
           });
           return;
@@ -77,25 +84,36 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
         setTools((current) => [...current.filter((tool) => tool.tool !== entry.tool), entry]);
       },
       refreshExplanation(entry: FloatingEntry) {
-        setExplanations((entries) => entries.some((item) => item.id === entry.id)
-          ? entries.map((item) => item.id === entry.id ? { ...item, content: entry.content, preview: entry.preview } : item)
-          : entries);
+        setExplanations((entries) =>
+          entries.some((item) => item.id === entry.id)
+            ? entries.map((item) =>
+                item.id === entry.id ? { ...item, content: entry.content, preview: entry.preview } : item
+              )
+            : entries
+        );
       },
       stopExplanationAutoClose(id: string) {
-        setExplanations((entries) => entries.map((item) =>
-          item.id === id ? { ...item, autoCloseAt: undefined } : item));
+        setExplanations((entries) =>
+          entries.map((item) => (item.id === id ? { ...item, autoCloseAt: undefined } : item))
+        );
       },
       close(id: string) {
         setExplanations((entries) => entries.filter((item) => item.id !== id));
         setTools((current) => current.filter((tool) => tool.id !== id));
       },
       pin(id: string) {
-        setExplanations((entries) => entries.map((item) =>
-          item.id === id ? { ...item, pinned: !item.pinned, expanded: true, autoCloseAt: undefined } : item));
+        setExplanations((entries) =>
+          entries.map((item) =>
+            item.id === id ? { ...item, pinned: !item.pinned, expanded: true, autoCloseAt: undefined } : item
+          )
+        );
       },
       expand(id: string) {
-        setExplanations((entries) => entries.map((item) =>
-          item.id === id ? { ...item, expanded: !item.expanded, autoCloseAt: undefined } : item));
+        setExplanations((entries) =>
+          entries.map((item) =>
+            item.id === id ? { ...item, expanded: !item.expanded, autoCloseAt: undefined } : item
+          )
+        );
       },
       dismissUnpinned() {
         setExplanations((entries) => entries.filter((item) => item.pinned));

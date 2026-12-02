@@ -537,13 +537,96 @@ body > .shared-menu-backdrop {
 }
 
 /* 풀이 본문의 기본 크기 규칙보다 읽기 설정을 먼저 적용한다. */
-:root[data-high-definition-reading='on'] .session-shell .question-area .question-card :is(.question-text, .choice-copy, .printed-study),
+:root[data-high-definition-reading='on']
+  .session-shell
+  .question-area
+  .question-card
+  :is(.question-text, .choice-copy, .printed-study),
 :root[data-high-definition-reading='on'] .textbook-reader :is(.question-text, .choice-copy, .printed-study),
-:root[data-high-definition-reading='on'] .study-glass-panel .study-glass-body :is(.explanation-copy, .printed-study, .study-glass-preview) {
+:root[data-high-definition-reading='on']
+  .study-glass-panel
+  .study-glass-body
+  :is(.explanation-copy, .printed-study, .study-glass-preview) {
   font-size: calc(var(--question-text-size, 0.96rem) * 1.18);
   line-height: 1.86;
   letter-spacing: 0.012em;
 }
 .theme-accent-grid button[aria-pressed='true'] {
   outline: 2px solid var(--primary);
+}
+
+/* 포털에 열린 창도 문제 도구와 똑같은 크기·글꼴 토큰을 사용한다. */
+:root
+  :is(
+    .study-glass-panel,
+    dialog.settings-hub,
+    dialog.subject-dialog,
+    dialog.book-navigator,
+    dialog.library-page-dialog,
+    dialog.study-image-dialog,
+    dialog.session-exit-dialog
+  ) {
+  font-family: var(--app-font-family);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(125%);
+  box-shadow:
+    0 12px 38px rgb(0 0 0 / 19%),
+    inset 0 1px rgb(255 255 255 / 14%);
+}
+:root .study-glass-panel > header {
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+  border-radius: 15px 15px 0 0;
+}
+:root .study-glass-panel :is(button, select),
+:root dialog.session-exit-dialog button,
+:root
+  :is(
+    dialog.settings-hub,
+    dialog.subject-dialog,
+    dialog.book-navigator,
+    dialog.library-page-dialog,
+    dialog.study-image-dialog
+  )
+  :is(header, footer)
+  button {
+  font: var(--solve-control-font);
+  min-block-size: var(--solve-control-height);
+  border-radius: 8px;
+}
+:root .study-glass-panel button,
+:root dialog.session-exit-dialog button:not(.primary) {
+  border: 1px solid var(--line);
+  padding-inline: 8px;
+  color: var(--text);
+  background: var(--surface-2);
+}
+:root .study-glass-panel > header button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  inline-size: var(--solve-control-height);
+  flex: none;
+}
+:root .study-glass-panel button[aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+:root .study-glass-panel :is(textarea, input:not([type='checkbox']), select) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: var(--text);
+  background: var(--surface-2);
+  font-family: var(--app-font-family);
+}
+:root .study-glass-panel textarea {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+:root .study-glass-panel[data-dragging='true'] {
+  backdrop-filter: none;
+  background: var(--surface);
 }

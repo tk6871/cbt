@@ -101,19 +101,19 @@ test('문제·해설 OCR/이미지 전환·같은 선택 유지·설정 저장·
   const figure = card.locator('.transcription-figure').first();
   await expect(figure.locator('.transcription-text')).toContainText('연료소비량이 증가한다');
   await expect(figure.locator('img')).toHaveCount(0);
-  await figure.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await expect(figure.locator('img')).toBeVisible();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
-  await figure.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await card
     .locator('.question-transcription-control')
-    .getByRole('button', { name: '이미지로 보기', exact: true })
+    .getByRole('button', { name: '이미지 보기', exact: true })
     .click();
   await expect(card.locator('.source-question-image')).toBeVisible();
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
   await card
     .locator('.question-transcription-control')
-    .getByRole('button', { name: '텍스트로 보기', exact: true })
+    .getByRole('button', { name: '텍스트 보기', exact: true })
     .click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   const settings = page.locator('[data-setting="explanationDisplay"]');
@@ -168,7 +168,7 @@ test('공조 임시 OCR·원문 복귀·교재 데이터 첫 화면 분리', asy
   await card.locator('.choice-button').first().click();
   await card
     .locator('.question-transcription-control')
-    .getByRole('button', { name: '이미지로 보기', exact: true })
+    .getByRole('button', { name: '이미지 보기', exact: true })
     .click();
   await expect(card.locator('.source-question-image')).toHaveAttribute('src', /assets\/problem-webp90\//);
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
@@ -229,9 +229,9 @@ test('대조한 지문과 보기 표시, 사진 전환 후 선택 유지', async
   const choice = card.locator('.choice-button').nth(3);
   await expect(choice.locator('.choice-number')).toHaveText('③');
   await choice.click();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await expect(card.locator('.source-question-image')).toHaveAttribute('src', 'assets/icons/icon-192.png');
   await expect(card.locator('.image-answer-hotspot')).toHaveCount(0);
-  await card.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(choice).toHaveAttribute('aria-pressed', 'true');
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Monitor, Palette, ListChecks, BookOpen, Wrench, Database } from 'lucide-react';
+import { Monitor, Palette, ListChecks, BookOpen, Database } from 'lucide-react';
 import {
   settingsCategories,
   visibleSettings,
@@ -20,7 +20,6 @@ const icons = {
   device: Monitor,
   solving: ListChecks,
   explanation: BookOpen,
-  tools: Wrench,
   data: Database,
 };
 const sectionKey = 'cbt-settings-section';
@@ -162,8 +161,7 @@ export default function StudySettings({
       </footer>
     </>
   );
-  const cls =
-    'settings-panel settings-hub' + (embedded ? ' settings-page' : '');
+  const cls = 'settings-panel settings-hub' + (embedded ? ' settings-page' : '');
   if (embedded)
     return (
       <section

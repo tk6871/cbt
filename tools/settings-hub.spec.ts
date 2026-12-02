@@ -10,34 +10,13 @@ async function home(page: Page) {
 }
 async function quick(page: Page) {
   await page.getByRole('button', { name: '설정 열기', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '화면과 학습 데이터', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '전체 설정', exact: true })).toBeVisible();
 }
 
 test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에서 찾는다', async ({ page }) => {
   await home(page);
   await quick(page);
-  const popupKeys = await page
-    .locator('[data-setting]')
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-setting')));
-  expect(popupKeys).toEqual(
-    expect.arrayContaining([
-      'display',
-      'dynamic',
-      'experimental',
-      'judgment',
-      'solveLayout',
-      'visualStyle',
-      'theme',
-      'fontScale',
-      'fontFamily',
-      'imageTheme',
-      'answerLayout',
-      'indicator',
-      'data',
-      'backup',
-    ])
-  );
-  await expect(page.locator('.settings-category-nav button')).toHaveCount(6);
+  await expect(page.locator('.settings-category-nav button')).toHaveCount(5);
   await page.getByRole('button', { name: '기기·모션', exact: true }).click();
   await expect(page.locator('.display-mode-options button').first()).toContainText('기기 자동 인식');
   await expect(page.locator('[data-setting=fontScale]')).toBeHidden();
@@ -53,15 +32,9 @@ test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에
       'true'
     );
   }
-  await page.getByRole('button', { name: /전체 설정 열기/ }).click();
   await expect(page.locator('.settings-page')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.patch-timeline')).toHaveCount(0);
-  expect(
-    await page
-      .locator('[data-setting]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-setting')))
-  ).toEqual(popupKeys);
   await page.getByRole('button', { name: '풀이·답안', exact: true }).click();
   await expect(page.locator('[data-setting="answerLayout"]')).toBeVisible();
   await expect(page.locator('[data-setting="display"]')).toBeHidden();
@@ -100,7 +73,6 @@ test('풀이 중 전체 설정은 답안을 유지하고 원래 풀이로 닫힌
     await page.locator('.session-menu-button').click();
     await page.getByRole('button', { name: /화면·문제풀이 설정/ }).click();
   }
-  await page.getByRole('button', { name: /전체 설정 열기/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('설정 찾기', { exact: true }).fill('밝기');
   await page.getByRole('button', { name: /라이트.*밝은 화면/ }).click();
@@ -115,7 +87,6 @@ test('960px와 4K 크기에서 전체 설정의 읽기 폭을 제한한다', asy
   test.skip(testInfo.project.name !== 'desktop');
   await home(page);
   await quick(page);
-  await page.getByRole('button', { name: /전체 설정 열기/ }).click();
   for (const width of [960, 3840]) {
     await page.setViewportSize({ width, height: width === 3840 ? 2160 : 1080 });
     const panel = page.locator('.settings-page');
@@ -168,7 +139,7 @@ test('4K 전체·절반과 모바일 두 폭에서 두 모드 버튼과 설정 �
     }
     await page.goto('./?safe=1#/study/settings');
     const nav = page.getByRole('navigation', { name: '설정 목차' });
-    await expect(nav.getByRole('button')).toHaveCount(6);
+    await expect(nav.getByRole('button')).toHaveCount(5);
     for (const button of await nav.getByRole('button').all()) {
       await button.focus();
       await button.press('Enter');
@@ -182,25 +153,16 @@ test('4K 전체·절반과 모바일 두 폭에서 두 모드 버튼과 설정 �
   }
 });
 
-test('테마 실험실 선택값이 저장되고 Escape로 닫으면 설정 버튼에 포커스가 돌아온다', async ({ page }) => {
-  await page.goto('./');
-  const opener = page.getByRole('button', { name: '설정 열기', exact: true });
-  await opener.click();
-  await page.getByRole('button', { name: '기기·모션', exact: true }).click();
-  const panel = page.locator('.theme-studio');
-  await panel.getByRole('switch').click();
-  await panel.getByRole('button', { name: '세부 설정 열기' }).click();
-  await panel.getByRole('button', { name: '바이올렛' }).click();
-  await panel.getByRole('button', { name: '고밀도' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-ui-density', 'compact');
+test('선택한 강조색을 다른 화면과 새로고침 뒤에도 유지한다', async ({ page }) => {
+  await home(page);
+  await quick(page);
+  await expect(page.locator('html')).toHaveAttribute('data-ui-accent', 'blue');
+  await page.getByRole('button', { name: '테마·글씨', exact: true }).click();
+  await page.getByRole('button', { name: '바이올렛', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-ui-accent', 'violet');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(opener).toBeFocused();
   await page.reload();
-  await opener.click();
-  await page.getByRole('button', { name: '기기·모션', exact: true }).click();
-  await expect(panel.getByRole('switch')).toBeChecked();
-  await panel.getByRole('button', { name: '세부 설정 열기' }).click();
-  await expect(panel.getByRole('button', { name: '바이올렛' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '바이올렛', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 });

@@ -60,7 +60,7 @@ async function expectNoOverflow(page: Page) {
 const cardTools = '.question-utilities > button:visible';
 const topTools = ':is(.session-leading, .session-tools) > button:not(.timer-button):visible';
 const buttonHeight = (project: string) => (project === 'desktop' ? 32 : 44);
-const defaultFont = 'Malgun Gothic';
+const defaultFont = 'Nanum Gothic';
 
 test('스포츠리더십 문항 도구·상단·이동은 같은 글자 스타일과 작은 버튼을 사용한다', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 2048, height: 996 });

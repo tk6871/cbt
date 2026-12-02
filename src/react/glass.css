@@ -6,8 +6,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-:root[data-font-family='clear-sans'],
-:root[data-glass]:not([data-font-family]) {
+:root[data-font-family='clear-sans'] {
   /* 기기에 설치된 맑은 고딕을 우선 사용하고, 빠진 글자는 웹 글꼴에서 가져온다. */
   --app-font-family:
     'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Nanum Gothic', system-ui, sans-serif;

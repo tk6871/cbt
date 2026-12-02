@@ -100,11 +100,11 @@ test('새 전사·부분 전사 표기·원문 전환과 선택 보존', async (
   await expect(figure.locator('.transcription-text')).toContainText('핵심 부분 전사');
   await expect(figure.locator('.transcription-text')).toContainText('압력 손실이 적다');
   await expect(figure.locator('img')).toHaveCount(0);
-  await figure.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await expect(figure.locator('img')).toBeVisible();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
-  await figure.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(figure.locator('.transcription-text')).toContainText('90~99.5%');
   await expect
     .poll(() =>
@@ -145,11 +145,11 @@ for (const [key, round, number] of [
       await expect(choices.nth(i)).toHaveText(text);
     await card.locator('.choice-button').nth(1).click();
     const control = card.locator('.question-transcription-control');
-    await control.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+    await control.getByRole('button', { name: '이미지 보기', exact: true }).click();
     await expect(card.locator('.source-question-image')).toBeVisible();
     await card.locator('.source-question-image').evaluate((el: HTMLImageElement) => el.decode());
     await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
-    await control.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+    await control.getByRole('button', { name: '텍스트 보기', exact: true }).click();
     await expect(card.locator('.choice-button.selected')).toHaveCount(1);
     await expect
       .poll(() =>
@@ -235,10 +235,10 @@ test('474쪽 종합 집진율 대입식·인쇄값·답안 저장', async ({ pag
   await expect(formula.locator('.katex-html .mfrac')).toBeVisible();
   await expect(formula).toHaveAttribute('aria-label', /99.5퍼센트/);
   await expect(card.locator('.transcription-text')).toContainText('99.473[%]');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await card.locator('.textbook-explanation-image img').evaluate((img: HTMLImageElement) => img.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
-  await card.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   expect(await formula.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await expect
     .poll(() =>
@@ -262,10 +262,7 @@ test('636쪽 동일 문제 텍스트·습식 정답·원본 선택 영역', asyn
   await expect(card.locator('.choice-copy').nth(3)).toHaveText('벤튜리스크러버식');
   await card.locator('.choice-button').nth(3).click();
   await expect(card.locator('.beginner-primary-explanation')).toContainText('습식이므로 이 문항의 정답');
-  await card
-    .locator('.question-transcription-control')
-    .getByRole('button', { name: '이미지로 보기' })
-    .click();
+  await card.locator('.question-transcription-control').getByRole('button', { name: '이미지 보기' }).click();
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
 });
 
@@ -286,11 +283,11 @@ test('급수처리 원문 반응식과 교정식·답안 저장', async ({ page 
   const explanation = card.locator('.explanation-box');
   await expect(explanation.locator('.beginner-primary-explanation')).toContainText('N₂H₄ + O₂ → N₂ + 2H₂O');
   await expect(explanation.locator('.transcription-text')).toContainText('N₂H₄ + O₂ → 2H₂O');
-  await explanation.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await explanation.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await explanation
     .locator('.textbook-explanation-image img')
     .evaluate((img: HTMLImageElement) => img.decode());
-  await explanation.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await explanation.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -581,7 +578,7 @@ test('한솔 동결매체 교재 온도 원문과 환산 교정', async ({ page 
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.transcription-figure');
   await expect(figure.locator('.transcription-text')).toContainText('−77.33℃(−100℉)');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('cryogenic-book.png') });
@@ -618,7 +615,7 @@ test('쇠고기 교재 인쇄 소수점과 교정 해설', async ({ page }, info
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('71.5+234.5+22.8=328.88');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('beef-heat.png') });
@@ -658,7 +655,7 @@ test('교재 냉각수 열수지와 인쇄 결론', async ({ page }, info) => {
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('출입구의 온도차가 커지고');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('water-heat-balance.png') });
@@ -710,7 +707,7 @@ test('냉동 교재 절대압력과 두 단의 압축비', async ({ page }, info
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('1.601325');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await box.screenshot({ path: info.outputPath('two-stage-pressure.png') });
 });
@@ -762,7 +759,7 @@ test('교재 브라인 유량과 음수 출구온도', async ({ page }, info) =>
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('냉동부하[kW]');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('brine-balance.png') });
@@ -784,7 +781,7 @@ test('냉매 잠열 원본의 비교 온도와 교정값', async ({ page }, info
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('R-114 : 144 kJ/kg');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('refrigerant-properties.png') });
@@ -809,7 +806,7 @@ test('교재 코일 자기 에너지의 분수와 전사된 전류', async ({ pa
   await box.locator('.original-textbook-explanation summary').click();
   const figure = box.locator('.original-textbook-explanation').getByRole('figure');
   await expect(figure.getByRole('paragraph')).toContainText('1.25 [J]');
-  await figure.getByRole('button', { name: '이미지로 보기' }).click();
+  await figure.getByRole('button', { name: '이미지 보기' }).click();
   await figure.locator('img').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   await box.screenshot({ path: info.outputPath('coil-energy.png') });
@@ -992,10 +989,10 @@ test('급탕 순환수두 원문 두 판본의 분수와 답안 유지', async (
   await expect(card.locator('.explanation-box')).toContainText('11.25 kg/m³');
   await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
   const control = card.locator('.question-transcription-control');
-  await control.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await control.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await card.locator('.source-question-image').evaluate((img: HTMLImageElement) => img.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
-  await control.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await control.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toContainText('112.5');
   await expect
     .poll(() =>
@@ -1065,7 +1062,7 @@ test('공조 자료 냉수코일 원본 전환 및 분수 계산', async ({ page
   await expect(explanation.locator('.katex-html .mfrac').first()).toBeVisible();
   await explanation.screenshot({ path: info.outputPath('coil-flow-rate.png') });
   const toggle = card.locator('.question-transcription-control');
-  await toggle.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await toggle.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await card.locator('.source-question-image').evaluate((im: HTMLImageElement) => im.decode());
   await expect(card.locator('.image-answer-hotspot.selected')).toHaveCount(1);
   await expect
@@ -1109,9 +1106,9 @@ test('교재 단열압축 예제의 교정 수식·인쇄 전사·원본 복귀'
   await expect(example).toContainText('595.94');
   const figure = example.locator('.transcription-figure');
   await expect(figure.locator('.transcription-text')).toContainText('308.67 K');
-  await figure.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await figure.locator('img').evaluate((img: HTMLImageElement) => img.decode());
-  await figure.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await figure.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(figure.locator('.transcription-text')).toContainText('−78.71 kJ');
   await example.screenshot({ path: info.outputPath('adiabatic-worked-example.png') });
 });
@@ -1199,7 +1196,7 @@ test('공조 입원실 외기량 원문과 분수식', async ({ page }) => {
   await card.locator('button.choice-button').nth(3).click();
   await expect(card.locator('.explanation-box')).toContainText('12,857');
   await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).first().click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).first().click();
   await expect(page.getByRole('img', { name: '6번 문제 원문', exact: true })).toBeVisible();
 });
 
@@ -1999,12 +1996,12 @@ test('공조 복원 열유속 원문 전환과 단위 오류', async ({ page }) 
   await card.locator('.choice-button').nth(3).click();
   await expect(card.locator('.explanation-box')).toContainText('20.04 ℃');
   await expect(card.locator('.explanation-box .mfrac').first()).toBeVisible();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2046,12 +2043,12 @@ test('공조 복원 터보압축기 보기 전사와 전환', async ({ page }) =
   await expect(card.locator('.question-text')).toContainText('속도에너지');
   await card.locator('.choice-button').first().click();
   await expect(card.locator('.explanation-box')).toContainText('디퓨저');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2067,12 +2064,12 @@ test('공조 복원 비열 중복 보기 원문 대조', async ({ page }) => {
   await expect(card.getByRole('button', { name: /^[③④] 비열$/ })).toHaveCount(2);
   await card.getByRole('button', { name: '④ 비열', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('③과 ④');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2101,12 +2098,12 @@ test('공조 복원 중앙식 전공기 문제 대조와 원도 전환', async (
   await expect(card.locator('.question-text')).toContainText('특징에 관한 설명');
   await card.getByRole('button', { name: '③ 개별제어가 용이하다.', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('변풍량 단말');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2121,12 +2118,12 @@ test('공조 복원 흡수식 압축기 비교 원도와 해설 대조', async (
   await expect(card.locator('.question-text')).toContainText('압축기와 같은 역할');
   await card.getByRole('button', { name: '① 발생기', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('용액펌프');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2159,12 +2156,12 @@ test('공조 교재 절점주파수 원도와 분수 대조', async ({ page }) =
   await card.getByRole('button', { name: '② 0.2', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('시정수');
   await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2182,12 +2179,12 @@ test('공조 교재 시간에 따른 전류와 전하량 대조', async ({ page 
   await expect(card.locator('.question-text')).toContainText('5초 동안');
   await card.getByRole('button', { name: '④ 200', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('125+75=200');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2222,12 +2219,12 @@ test('공조 교재 정현파 주파수 분수와 원도 대조', async ({ page 
   await card.getByRole('button', { name: '④ 100', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('각주파수');
   await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2278,12 +2275,12 @@ test('공조 교재 전하량 적분 원도와 분수', async ({ page }) => {
   await card.getByRole('button', { name: '③ 54', exact: true }).click();
   await expect(card.locator('.explanation-box')).toContainText('36 C');
   await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
 });
 
@@ -2417,12 +2414,12 @@ for (const sample of [
     if (sample.round !== '2022-2' || sample.number !== '55') {
       await expect(card.locator('.explanation-box .katex-html .mfrac').first()).toBeVisible();
     }
-    await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+    await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
     const selected = page
       .locator('.question-card')
       .filter({ has: page.locator('.image-answer-hotspot.selected') });
     await expect(selected.locator('.source-question-image')).toBeVisible();
-    await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+    await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
     await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   });
 }
@@ -2439,12 +2436,12 @@ test('공조 교재 직렬 용량 분수와 저항 원도', async ({ page }) => 
     .locator('.question-card')
     .filter({ has: page.locator('.question-text').filter({ hasText: '300 W의 전력' }) });
   await card.getByRole('button', { name: '① 3', exact: true }).click();
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const selected = page
     .locator('.question-card')
     .filter({ has: page.locator('.image-answer-hotspot.selected') });
   await expect(selected.locator('.source-question-image')).toBeVisible();
-  await selected.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await selected.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await expect(card.locator('.choice-button.selected')).toHaveCount(1);
   await page.getByRole('spinbutton', { name: '이동할 문제 번호' }).fill('63');
   await page.locator('.session-jump-form').getByRole('button', { name: '이동', exact: true }).click();

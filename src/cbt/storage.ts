@@ -230,5 +230,3 @@ export function applyVisualStyle(style: VisualStyle): void {
   localStorage.setItem(VISUAL_STYLE_KEY, style);
   document.documentElement.dataset.visualStyle = style;
 }
-
-

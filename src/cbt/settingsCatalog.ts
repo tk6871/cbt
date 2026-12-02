@@ -26,14 +26,8 @@ export interface SettingsValues {
 export type SettingChange = {
   [K in keyof SettingsValues]: { key: K; value: SettingsValues[K] };
 }[keyof SettingsValues];
-export type SettingsCategory = 'device' | 'appearance' | 'solving' | 'explanation' | 'tools' | 'data';
-export type SettingsAction =
-  | 'close'
-  | 'recovery'
-  | 'export'
-  | 'import'
-  | 'reset'
-  | 'omr';
+export type SettingsCategory = 'device' | 'appearance' | 'solving' | 'explanation' | 'data';
+export type SettingsAction = 'close' | 'recovery' | 'export' | 'import' | 'reset' | 'omr';
 export interface SettingsContext {
   pwaRegistrationError?: boolean;
   jewelry: boolean;
@@ -62,7 +56,6 @@ export const settingsCategories: Array<{
   { id: 'device', label: '기기·모션' },
   { id: 'solving', label: '풀이·답안' },
   { id: 'explanation', label: '해설·이미지' },
-  { id: 'tools', label: '학습 도구' },
   { id: 'data', label: '기록·동기화' },
 ];
 export const settingsHelp: Record<keyof SettingsValues, string> = {
@@ -78,8 +71,7 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '글씨가 작은 FHD 반쪽 창이나 큰 모니터에서는 120~130%부터 비교해 보세요. 사진에 인쇄된 글자는 글꼴 설정으로 바뀌지 않으므로 문제의 크게보기를 이용하세요.',
   answerLayout:
     '기존 번호 버튼은 사진 아래에서 1~4번을 고릅니다. 이미지 직접 선택은 좌표가 준비된 문제의 보기를 바로 누릅니다. 답안 문구는 추출된 보기 내용을 버튼으로 표시합니다. 지원하지 않는 문제는 번호 버튼을 사용합니다.',
-  visualStyle:
-    '색상과 캐릭터 표현을 바꿉니다. 정답·해설·학습 기록에는 영향을 주지 않습니다. 동적 UI를 켠 테마는 메뉴 배치와 전환 연출도 달라질 수 있습니다.',
+  visualStyle: '색상과 캐릭터 표현을 바꿉니다. 정답·해설·학습 기록에는 영향을 주지 않습니다.',
   fontFamily:
     '기본 글꼴은 나눔고딕입니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 사진 속 글씨는 이미지 확대에서 확인할 수 있습니다.',
   display:
@@ -102,8 +94,11 @@ export const settingGroups: SettingGroup[] = [
     description: '버튼과 선택한 항목의 색상을 고릅니다.',
     category: 'appearance',
     options: [
-      { value: 'blue', label: '블루' }, { value: 'emerald', label: '에메랄드' },
-      { value: 'violet', label: '바이올렛' }, { value: 'pink', label: '핑크' }, { value: 'yellow', label: '옐로' },
+      { value: 'blue', label: '블루' },
+      { value: 'emerald', label: '에메랄드' },
+      { value: 'violet', label: '바이올렛' },
+      { value: 'pink', label: '핑크' },
+      { value: 'yellow', label: '옐로' },
     ],
   },
   {
@@ -111,7 +106,10 @@ export const settingGroups: SettingGroup[] = [
     title: '트랙패드로 문항 넘기기',
     category: 'solving',
     description: 'Mac에서 가로로 밀어 문항 페이지를 이동합니다.',
-    options: [{ value: true, label: '켬' }, { value: false, label: '끔' }],
+    options: [
+      { value: true, label: '켬' },
+      { value: false, label: '끔' },
+    ],
   },
   {
     key: 'highDefinitionReading',

@@ -107,7 +107,6 @@ export function renderStudy(m: StudyController['model']) {
     loadCurrentScope,
     loadTextbookPages,
     mobileMenuOpen,
-    nativeCalculatorOpen,
     nativeMoreOpen,
     officialExamQuestionCount,
     officialRule,
@@ -3145,27 +3144,6 @@ export function renderStudy(m: StudyController['model']) {
         hidden={true}
         onChange={(e) => importLearningData(e.nativeEvent)}
       />
-      <StudyTransition name={'modal-fade'} stageKey={undefined}>
-        {nativeCalculatorOpen ? (
-          <section className={'native-calculator-shell'}>
-            <header>
-              <div>
-                <span>{'ANDROID TOOL'}</span>
-                <strong>{'공학용 계산기'}</strong>
-              </div>
-              <button
-                type={'button'}
-                onClick={() => {
-                  m.nativeCalculatorOpen = false;
-                }}
-              >
-                {'풀이로 돌아가기'}
-              </button>
-            </header>
-            <iframe src={'calculator.html?native=1'} title={'공학용 계산기'} />
-          </section>
-        ) : null}
-      </StudyTransition>
       <StudyTransition name={'toast'} stageKey={undefined}>
         {updateAvailable && !session && !practicalSolving && !textbookReaderOpen ? (
           <aside className={'update-notice'}>

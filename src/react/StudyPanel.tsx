@@ -35,6 +35,7 @@ export function StudyPanel({
   pinned,
   onPin,
   onStopAutoClose,
+  onCompact,
   order,
   children,
   compact,
@@ -47,6 +48,7 @@ export function StudyPanel({
   pinned?: boolean;
   onPin?: () => void;
   onStopAutoClose?: () => void;
+  onCompact?: () => void;
   order: number;
   children: ReactNode;
   compact?: ReactNode;
@@ -297,6 +299,11 @@ export function StudyPanel({
         onScrollCapture={onStopAutoClose}
       >
         {dock === 'bottom' && compact ? compact : children}
+        {dock === 'bottom' && onCompact && (
+          <button type="button" onClick={onCompact}>
+            축소
+          </button>
+        )}
       </div>
     </motion.section>
   );

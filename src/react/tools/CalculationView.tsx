@@ -20,7 +20,6 @@ export function renderCalculationView(m: CalculationViewModel) {
     calculationWrongRows,
     filteredCalculationRows,
     formulaRenderSamples,
-    formulaWorkbenchOpen,
     hvacCalculatorMemory,
     hvacCalculatorMemoryGroups,
     hvacCalculatorSheetNotes,

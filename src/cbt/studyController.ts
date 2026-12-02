@@ -167,7 +167,6 @@ import {
 import { qualificationRuleFor } from './qualificationRules';
 import { scoreSession, type ExamResult } from './scoreSession';
 import {
-
   applyTheme,
   applyVisualStyle,
   currentTheme,
@@ -684,13 +683,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const predictionRange = ref<PredictionRange>('selected');
   const includeHansolInRandom = ref(localStorage.getItem('unified-cbt-random-include-hansol') !== 'false');
   const settingsOpen = ref(false);
-  const settingsExpanded = ref(false);
+  // 풀이와 교재는 현재 위치 위에 설정을 열고 홈에서는 바로 전체 설정으로 이동한다.
   watch(settingsOpen, (open) => {
-    if (!open) settingsExpanded.value = false;
+    if (open && !session.value && !textbookReaderOpen.value && view.value !== 'settings') {
+      openView('settings');
+    }
   });
   const nativeMoreOpen = ref(false);
-  const nativeCalculatorOpen = ref(false);
-  const formulaWorkbenchOpen = ref(false);
   const learningImportInput = ref<HTMLInputElement | null>(null);
   const updateAvailable = ref(Boolean(window.CBT_UPDATE_AVAILABLE));
   const pwaRegistrationError = ref(Boolean(window.CBT_PWA_REGISTRATION_ERROR));
@@ -1494,11 +1493,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       theme.value === 'dark' ||
       (theme.value === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   );
-  const motionAllowed = computed(
-    () =>
-      dynamicUiEnabled.value &&
-      !prefersReducedMotion.value
-  );
+  const motionAllowed = computed(() => dynamicUiEnabled.value && !prefersReducedMotion.value);
   const viewTransitionName = computed(() =>
     motionAllowed.value ? (navigationDirection.value > 0 ? 'view-forward' : 'view-backward') : ''
   );
@@ -4365,7 +4360,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       return;
     }
     if (experienceTransitionPhase.value || visualTransitionPhase.value) return;
-    const animateEntry = motionAllowed.value && options.scrollY === undefined && !options.restoreHistoryEntry && !matchMedia('(max-width:820px), (pointer:coarse)').matches;
+    const animateEntry =
+      motionAllowed.value &&
+      options.scrollY === undefined &&
+      !options.restoreHistoryEntry &&
+      !matchMedia('(max-width:820px), (pointer:coarse)').matches;
     sessionReturnState = {
       view: view.value,
       scrollY: window.scrollY,
@@ -4449,7 +4448,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         { duration: 0.46, ease: [0.2, 0.8, 0.2, 1] }
       );
       // 문항의 등장은 React 문항 모션 한 곳에서 처리한다.
-
     });
     scheduleLearningSessionSave();
     if (animateEntry) await waitForMotion(620);
@@ -5189,7 +5187,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       settingsOpen.value ||
       aiPromptOpen.value ||
       androidApkPopupOpen.value ||
-      nativeCalculatorOpen.value ||
+      panelCalculator.value ||
       nativeMoreOpen.value ||
       mobileMenuOpen.value ||
       examResult.value
@@ -5523,25 +5521,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   }
 
   function openCalculator(): void {
-    if (session.value) {
-      panelCalculator.value = true;
-      sessionMenuOpen.value = false;
-      return;
-    }
-    if (document.documentElement.dataset.nativeApp === 'true') {
-      nativeCalculatorOpen.value = true;
-      nativeMoreOpen.value = false;
-      return;
-    }
-    const calculatorUrl = new URL('calculator.html', location.href);
-    calculatorUrl.searchParams.set('space', isJewelry ? 'jewelry' : 'industrial');
-    const calculator = window.open(
-      calculatorUrl.href,
-      'cbtScientificCalculator',
-      'popup=yes,width=470,height=820,resizable=yes,scrollbars=yes'
-    );
-    if (calculator) calculator.focus();
-    else showToast('브라우저에서 이 사이트의 팝업을 허용해 주세요.');
+    panelCalculator.value = true;
+    sessionMenuOpen.value = false;
+    nativeMoreOpen.value = false;
   }
 
   function openFeatureAiDemo(): void {
@@ -6394,8 +6376,8 @@ ${savedExplanation}
   }
 
   function closeNativeOverlays(): boolean {
-    if (nativeCalculatorOpen.value) {
-      nativeCalculatorOpen.value = false;
+    if (panelCalculator.value) {
+      panelCalculator.value = false;
       return true;
     }
     if (settingsOpen.value) {
@@ -6893,7 +6875,6 @@ ${savedExplanation}
     calculationWrongRows,
     filteredCalculationRows,
     formulaRenderSamples,
-    formulaWorkbenchOpen,
     hvacCalculatorMemory,
     hvacCalculatorMemoryGroups,
     hvacCalculatorSheetNotes,
@@ -7132,7 +7113,6 @@ ${savedExplanation}
       loadCurrentScope,
       loadTextbookPages,
       mobileMenuOpen,
-      nativeCalculatorOpen,
       nativeMoreOpen,
       officialExamQuestionCount,
       officialRule,
@@ -7205,7 +7185,6 @@ ${savedExplanation}
       setAllEnergyCalculations,
       settingsAction,
       settingsContext,
-      settingsExpanded,
       settingsOpen,
       settingsValues,
       shareAiQuestion,

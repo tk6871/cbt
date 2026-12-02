@@ -40,8 +40,12 @@ async function openFinal(page: Page, course: 'cooling' | 'energy', bookId: strin
     await jump.fill(String(index));
     await jump.press('Enter');
   } else {
-    await page.locator('.study-session-controls').getByRole('button', { name: /번 \/ 총 .*문제/ }).click();
-    await page.getByRole('region', { name: '문제 번호', exact: true })
+    await page
+      .locator('.study-session-controls')
+      .getByRole('button', { name: /번 \/ 총 .*문제/ })
+      .click();
+    await page
+      .getByRole('region', { name: '문제 번호', exact: true })
       .getByRole('button', { name: `${index}번 미응답`, exact: true })
       .click();
   }
@@ -89,9 +93,9 @@ async function verifyExplanation(page: Page, choice: Locator, text: string) {
 }
 
 async function verifyOriginal(card: Locator) {
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   await expectLoadedImage(card.locator('.source-question-image'));
-  await card.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '텍스트 보기', exact: true }).click();
 }
 
 test('공조 기말 4-27쪽 36번 지문·분수 보기·선도·해설', async ({ page }) => {
@@ -189,14 +193,18 @@ test('에너지 398쪽 20번 카르노 해설은 고정해도 선도만 본문 �
 test('이전한 원문 사진을 열고 해설 표의 행과 열을 읽는다', async ({ page }) => {
   const card = await openFinal(page, 'energy', 'energy::398::19');
   await verifyStudyText(card, '실제공기량과 이론공기량');
-  await card.getByRole('button', { name: '이미지로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '이미지 보기', exact: true }).click();
   const original = card.locator('.source-question-image');
   await expectLoadedImage(original);
   await expect(original).toHaveAttribute('src', /\/study-assets\/bank-media\//);
-  await card.getByRole('button', { name: '텍스트로 보기', exact: true }).click();
+  await card.getByRole('button', { name: '텍스트 보기', exact: true }).click();
   await verifyExplanation(page, card.locator('.choice-button:visible').nth(2), '수분식');
   const table = page.getByRole('region', { name: '해설', exact: true }).locator('.explanation-box table');
-  await expect(table.locator('tr').first().locator('th, td')).toHaveText(['기체연료', '액체연료', '고체연료']);
+  await expect(table.locator('tr').first().locator('th, td')).toHaveText([
+    '기체연료',
+    '액체연료',
+    '고체연료',
+  ]);
   await expect(table.locator('tr').nth(1).locator('th, td').first()).toHaveText('1.1~1.3');
 });
 
@@ -207,7 +215,9 @@ test('511쪽 팽창탱크 해설은 전체 사진 대신 팽창수관까지 재�
     card.locator('.choice-button:visible').nth(3),
     '개방식 팽창탱크의 구조 및 명칭'
   );
-  const figure = page.getByRole('region', { name: '해설', exact: true }).locator('.explanation-box .printed-study img');
+  const figure = page
+    .getByRole('region', { name: '해설', exact: true })
+    .locator('.explanation-box .printed-study img');
   await expect(figure).toHaveCount(1);
   await expectLoadedImage(figure);
   await expect(figure).toHaveAttribute('src', /0e15bfb2fafce827bdc8d2bb1e93eee78/);

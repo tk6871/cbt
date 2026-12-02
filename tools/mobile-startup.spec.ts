@@ -184,7 +184,7 @@ test('회차 주소에서 느린 문제은행을 기다리는 동안 재시도�
   await expect(page.locator('#round-card-hvac-20160306')).toBeVisible();
 });
 
-test('모바일 기본 글꼴은 맑은 고딕을 우선하고 드문 한글도 표시한다', async ({ page }, info) => {
+test('모바일 기본 글꼴은 나눔고딕을 우선하고 드문 한글도 표시한다', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone-14-pro');
   const fontRequests: string[] = [];
   page.on('request', (request) => {
@@ -192,7 +192,7 @@ test('모바일 기본 글꼴은 맑은 고딕을 우선하고 드문 한글도 
   });
   await page.goto('./');
   await expect(page.getByRole('button', { name: '교재에서 풀기', exact: true })).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('font-family', /^["']?Malgun Gothic["']?,/);
+  await expect(page.locator('body')).toHaveCSS('font-family', /^["']?Nanum Gothic["']?,/);
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
@@ -224,17 +224,13 @@ test('모바일 기본 글꼴은 맑은 고딕을 우선하고 드문 한글도 
         const used = fonts.filter((font) => font.glyphCount > 0);
         return (
           used.length > 0 &&
-          used.every(({ familyName, isCustomFont }) =>
-            isCustomFont ? /^Noto Sans KR/.test(familyName) : /^(Malgun Gothic|맑은 고딕)$/.test(familyName)
+          used.every(
+            ({ familyName, isCustomFont }) =>
+              isCustomFont && /Nanum\s*Gothic|나눔고딕|Noto Sans KR/i.test(familyName)
           )
         );
       })
       .toBe(true);
   }
-  if (process.platform === 'linux') {
-    expect(fontRequests.some((path) => path.includes('NotoSansKR-UI'))).toBe(true);
-  }
-  expect(
-    fontRequests.some((path) => /CBT-UI-Variable|CBTStudySans-Regular|NanumGothic-Regular/.test(path))
-  ).toBe(false);
+  expect(fontRequests.some((path) => /CBTHomeSans|CBTStudySans|NanumGothic/.test(path))).toBe(true);
 });

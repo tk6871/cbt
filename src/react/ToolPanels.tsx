@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
 import { usePagerClearance } from './session/usePagerClearance';
+import { CalculatorFrame } from './CalculatorFrame';
 import { StudyPanel } from './StudyPanel';
 import { useStudyWorkspace, type OpenExplanation } from './StudyWorkspace';
 
@@ -114,9 +115,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
       id: 'calculator',
       kind: 'calculator',
       title: '계산기',
-      content: (
-        <iframe src={'calculator.html?native=1&space=' + encodeURIComponent(scope)} title="공학용 계산기" />
-      ),
+      content: <CalculatorFrame scope={scope} />,
       close: () => close('calculator'),
     });
   }
@@ -150,7 +149,9 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   const activeExplanation = active?.explanation;
   const pagerSpace = usePagerClearance(mobile && Boolean(activeExplanation), workspace?.dismissUnpinned);
   const stopAutoClose =
-    activeExplanation?.autoCloseAt === undefined ? undefined : () => workspace?.stopExplanationAutoClose(activeExplanation.id);
+    activeExplanation?.autoCloseAt === undefined
+      ? undefined
+      : () => workspace?.stopExplanationAutoClose(activeExplanation.id);
   useEffect(() => {
     if (!active) return;
     function closeActive(event: KeyboardEvent) {
@@ -174,7 +175,11 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                 data-placement="bottom"
                 data-tool={active.kind}
                 data-expanded={Boolean(activeExplanation && activeExplanation.expanded)}
-                style={pagerSpace ? { bottom: pagerSpace, maxHeight: `min(65dvh, calc(100dvh - ${pagerSpace + 16}px))` } : undefined}
+                style={
+                  pagerSpace
+                    ? { bottom: pagerSpace, maxHeight: `min(65dvh, calc(100dvh - ${pagerSpace + 16}px))` }
+                    : undefined
+                }
                 aria-label={active.title}
                 initial={!motionEnabled ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -256,7 +261,14 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                       </button>
                     </>
                   ) : (
-                    active.content
+                    <>
+                      {active.content}
+                      {activeExplanation && (
+                        <button type="button" onClick={() => workspace?.expand(activeExplanation.id)}>
+                          축소
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </motion.section>
@@ -283,8 +295,13 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                     </>
                   ) : undefined
                 }
+                onCompact={tool.explanation?.expanded ? () => workspace?.expand(tool.id) : undefined}
                 onPin={tool.explanation ? () => workspace?.pin(tool.id) : undefined}
-                onStopAutoClose={tool.explanation?.autoCloseAt ? () => workspace?.stopExplanationAutoClose(tool.id) : undefined}
+                onStopAutoClose={
+                  tool.explanation?.autoCloseAt
+                    ? () => workspace?.stopExplanationAutoClose(tool.id)
+                    : undefined
+                }
               >
                 {tool.content}
               </StudyPanel>

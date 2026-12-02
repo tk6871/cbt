@@ -103,7 +103,7 @@ for (const book of ['hansol', 'energy'] as const) {
     }
     const card = page.locator('.question-columns [data-react-view="question-card"]').first();
     const image = card.locator('.source-image-stage img').first();
-    const original = card.getByRole('button', { name: '이미지로 보기', exact: true });
+    const original = card.getByRole('button', { name: '이미지 보기', exact: true });
     const choice = card.getByRole('button', { name: '이미지에서 3번 선택', exact: true });
     await expect(async () => {
       if (await original.isVisible()) await original.click();

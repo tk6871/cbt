@@ -6,8 +6,9 @@ export function usePagerClearance(enabled: boolean, dismiss?: () => void) {
   const [clearance, setClearance] = useState(0);
   useLayoutEffect(() => {
     if (!enabled) return;
-    const pager = [...document.querySelectorAll<HTMLElement>('.pager, .compact-session-pager')]
-      .find((element) => element.offsetHeight > 0);
+    const pager = [...document.querySelectorAll<HTMLElement>('.pager, .compact-session-pager')].find(
+      (element) => element.offsetHeight > 0
+    );
     if (!pager) return;
     let frame = 0;
     let lastY = window.scrollY;

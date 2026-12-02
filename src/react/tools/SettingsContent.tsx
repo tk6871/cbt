@@ -5,7 +5,8 @@ import { type ReactNode } from 'react';
 import { GlassPicker } from '../GlassPicker';
 import { accentColors, type StudyAccent } from '../../cbt/studyAccent';
 import {
-  settingsHelp, settingGroups,
+  settingsHelp,
+  settingGroups,
   type SettingsValues,
   type SettingsContext,
   type SettingsAction,
@@ -46,21 +47,37 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   } = m;
   return (
     <>
-      {matches('accent') && <section data-setting="accent" className="setting-group">
-        <span>강조 색상</span>
-        <div className="theme-accent-grid">
-          {settingGroups.find((group) => group.key === 'accent')?.options.map((option) => {
-            const color = option.value as StudyAccent;
-            return <button key={color} type="button" aria-pressed={m.values.accent === color} onClick={() => m.change('accent', color)}>
-              <i style={{backgroundColor: accentColors[color]}} />{option.label}
-            </button>;
-          })}
-        </div>
-      </section>}
+      {matches('accent') && (
+        <section data-setting="accent" className="setting-group">
+          <span>강조 색상</span>
+          <div className="theme-accent-grid">
+            {settingGroups
+              .find((group) => group.key === 'accent')
+              ?.options.map((option) => {
+                const color = option.value as StudyAccent;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-pressed={m.values.accent === color}
+                    onClick={() => m.change('accent', color)}
+                  >
+                    <i style={{ backgroundColor: accentColors[color] }} />
+                    {option.label}
+                  </button>
+                );
+              })}
+          </div>
+        </section>
+      )}
       {matches('trackpadPaging') && (
         <label className="setting-group">
           <span>트랙패드로 문항 넘기기</span>
-          <input type="checkbox" checked={m.values.trackpadPaging} onChange={(event) => m.change('trackpadPaging', event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={m.values.trackpadPaging}
+            onChange={(event) => m.change('trackpadPaging', event.target.checked)}
+          />
         </label>
       )}
       {matches('glass') && (
@@ -539,8 +556,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
       >
         <span>답안 선택 방식</span>
         <p className="setting-description">
-          복원 이미지 문제의 답안 표시만 바뀌며 학습 기록에는 영향을 주지
-          않습니다.
+          복원 이미지 문제의 답안 표시만 바뀌며 학습 기록에는 영향을 주지 않습니다.
         </p>
         <div className="answer-layout-options">
           <button

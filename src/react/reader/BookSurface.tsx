@@ -240,7 +240,8 @@ export function BookSurface(p: BookSurfaceProps) {
               <div className="book-play">
                 {p.fullRound && (
                   <button onClick={p.fullRound.open}>
-                    {p.fullRound.title} {p.fullRound.filtered ? '기출 · 제외 적용 후 풀기' : '한솔 기출 60문제 전체 풀기'}
+                    {p.fullRound.title}{' '}
+                    {p.fullRound.filtered ? '기출 · 제외 적용 후 풀기' : '한솔 기출 60문제 전체 풀기'}
                   </button>
                 )}
                 <button disabled={!p.matched || p.invalid} onClick={() => p.play('learn')}>

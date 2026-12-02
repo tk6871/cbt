@@ -49,7 +49,8 @@
   --topbar-control-bg: #ffffff;
   --topbar-control-text: #10243f;
   --topbar-control-border: #b9c9db;
-  --app-font-family: 'Nanum Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --app-font-family:
+    'Nanum Gothic', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --theme-photo-veil: 0.68;
 }
 :root[data-font-family='bold'] {

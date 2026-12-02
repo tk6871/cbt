@@ -605,3 +605,35 @@ button {
     box-shadow: none;
   }
 }
+
+/* 풀이에서 연 계산기는 부모 창이 전달한 색과 글꼴을 사용한다. */
+:root[data-embedded='study'] body,
+:root[data-embedded='study'] .calculator-case {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--app-font-family);
+  box-shadow: none;
+}
+:root[data-embedded='study'] .calculator-case button {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  text-shadow: none;
+  box-shadow: none;
+  font-family: var(--app-font-family);
+}
+:root[data-embedded='study'] .calculator-case button :is(span, small) {
+  font-family: inherit;
+  color: inherit;
+}
+:root[data-embedded='study'] .calculator-case .equals-key {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+:root[data-embedded='study'] .calculator-brand {
+  color: var(--text);
+}
+:root[data-embedded='study'] .calculator-style-toggle {
+  display: none;
+}

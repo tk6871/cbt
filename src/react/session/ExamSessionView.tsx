@@ -16,14 +16,27 @@ function PageReset({ count, reset }: { count: number; reset: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="page-reset-tool" aria-label="현재 페이지 초기화" title="현재 페이지 초기화" disabled={!count} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="page-reset-tool"
+        aria-label="현재 페이지 초기화"
+        title="현재 페이지 초기화"
+        disabled={!count}
+        onClick={() => setOpen(true)}
+      >
         <RotateCcw size={14} aria-hidden="true" />
         <span>현재 페이지 초기화</span>
       </button>
-      {open && <SessionExitDialog mode="learn" resetCount={count} resolve={(confirmed) => {
-        setOpen(false);
-        if (confirmed) reset();
-      }} />}
+      {open && (
+        <SessionExitDialog
+          mode="learn"
+          resetCount={count}
+          resolve={(confirmed) => {
+            setOpen(false);
+            if (confirmed) reset();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -128,7 +141,13 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
           ) : null}
         </div>
         <div className="session-tools">
-          {session.mode === 'learn' && <PageReset key={session.id + '/' + session.page} count={currentItemColumns.flat().filter((item) => session.answers[item.id]).length} reset={resetLearning} />}
+          {session.mode === 'learn' && (
+            <PageReset
+              key={session.id + '/' + session.page}
+              count={currentItemColumns.flat().filter((item) => session.answers[item.id]).length}
+              reset={resetLearning}
+            />
+          )}
           <button
             type="button"
             onClick={() => {
