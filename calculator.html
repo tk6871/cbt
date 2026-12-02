@@ -12,13 +12,12 @@
       const visualStyle = localStorage.getItem('unified-cbt-visual-style');
       document.documentElement.dataset.visualStyle =
         visualStyle === 'simpsons' || visualStyle === 'sunjae' ? visualStyle : 'default';
-      document.documentElement.dataset.dynamicUi =
-        localStorage.getItem('unified-cbt-dynamic-ui') === 'false' ? 'off' : 'on';
+      document.documentElement.dataset.dynamicUi = 'on';
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="calculator.css?v=321">
-  <script defer src="data/glass-standalone.js?v=853"></script>
-  <link rel="stylesheet" href="modern/materials-v853.css">
+  <link rel="stylesheet" href="calculator.css?v=854">
+  <script defer src="data/glass-standalone.js?v=854"></script>
+  <link rel="stylesheet" href="modern/materials-v854.css">
 </head>
 <body>
   <main class="calculator-case" aria-label="공학용 계산기">

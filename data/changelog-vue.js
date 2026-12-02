@@ -142,7 +142,30 @@
     },
   };
 
+  const panelRelease = {
+    date: '2026.12.02',
+    title: '문제 옆 해설과 풀이 도구',
+    summary: '여러 해설을 고정해 나란히 읽고, 휴대폰에서는 탭으로 바꿀 수 있습니다.',
+    changes: [
+      '화면 너비에 따라 문제와 해설 폭이 조절됩니다. 휴대폰에서는 해설을 펼치거나 다시 축소할 수 있습니다.',
+      '계산기, 메모, AI 질문, 신고와 확인 창이 같은 글꼴과 버튼을 사용합니다.',
+      '상단에서 현재 페이지의 답만 초기화하고, 설정에서 트랙패드 넘김을 선택할 수 있습니다.',
+      '기본 글꼴은 나눔고딕이며 전체 설정에서 강조색과 고해상도 가독성을 바꿀 수 있습니다.',
+      '문항에서 이미지 보기와 텍스트 보기를 전환합니다. 저장한 풀이로 돌아갈 때는 위치를 그대로 복원합니다.',
+    ],
+    source: {
+      base: '2505c7bd245b7efb036a1bde5932a2fc209c89cc',
+      commit: '319db66f3db9691f18734ca609800c2e847df16d',
+      files: [
+        { path: 'src/react/ToolPanels.tsx', description: '해설을 문항별로 고정하고 휴대폰에서는 탭으로 전환합니다.' },
+        { path: 'src/react/study-workspace.css', description: '창과 본문의 폭, 버튼과 입력창, 글꼴을 화면에 맞게 적용합니다.' },
+        { path: 'src/react/session/SessionExitDialog.tsx', description: '현재 페이지 초기화와 풀이 종료를 확인합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...panelRelease, version: '6.8.4', scope: 'industrial' },
+    { ...panelRelease, version: '4.0.5', scope: 'jewelry' },
     { ...cbtPracticeRelease, version: '6.8.3', scope: 'industrial' },
     { ...cbtPracticeRelease, version: '4.0.4', scope: 'jewelry' },
     { ...studyWorkspaceRelease, version: '6.8.2', scope: 'industrial' },
@@ -9408,8 +9431,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.3';
-  changelog.versions.jewelry = '4.0.4';
-  changelog.currentVersion = '6.8.3';
+  changelog.versions.industrial = '6.8.4';
+  changelog.versions.jewelry = '4.0.5';
+  changelog.currentVersion = '6.8.4';
   window.CBT_CHANGELOG = changelog;
 })();
