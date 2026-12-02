@@ -559,6 +559,7 @@ body > .shared-menu-backdrop {
 :root
   :is(
     .study-glass-panel,
+    .android-apk-popup,
     dialog.settings-hub,
     dialog.subject-dialog,
     dialog.book-navigator,
@@ -581,6 +582,7 @@ body > .shared-menu-backdrop {
   border-radius: 15px 15px 0 0;
 }
 :root .study-glass-panel :is(button, select),
+:root .android-apk-popup :is(button, .android-apk-popup-actions a),
 :root dialog.session-exit-dialog button,
 :root
   :is(
@@ -634,4 +636,10 @@ body > .shared-menu-backdrop {
 /* 겹친 창은 마우스 또는 키보드로 선택한 쪽을 맨 앞으로 보낸다. */
 .study-glass-panel[data-active='true'] {
   z-index: 171;
+}
+
+:root .android-apk-popup-actions a {
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: none;
 }
