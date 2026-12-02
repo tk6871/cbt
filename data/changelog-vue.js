@@ -113,7 +113,38 @@
     },
   };
 
+  const cbtPracticeRelease = {
+    date: '2026.12.02',
+    title: 'CBT 계산 문제 제외와 모바일 문항 도구',
+    summary: '회차와 연도 범위에서 계산 문제를 뺄 수 있고, 휴대폰에서는 문항 버튼이 한 줄로 표시됩니다.',
+    changes: [
+      '회차별 학습·CBT 시험과 연도 범위·랜덤 출제에서 계산 문제 제외를 선택할 수 있습니다. 마지막 선택은 기기에 저장합니다.',
+      '해설에 세로 분수가 있는 문항도 계산 문제로 분류합니다.',
+      '모바일 풀이와 설정에서 문자 크기 조절기를 숨기고, 문항 도구는 한 줄에 배치했습니다.',
+    ],
+    source: {
+      base: 'e5ca1dc1874c71a358be7ef4b8c8f36c20687230',
+      commit: '3c117a897440ae8f2c1bf7421e10fae67f106bc2',
+      files: [
+        {
+          path: 'src/cbt/studyController.ts',
+          description: '선택한 과목과 회차에서 계산 문제를 제외한 뒤 학습이나 시험을 시작합니다.',
+        },
+        {
+          path: 'src/cbt/textbookPracticeFilters.ts',
+          description: '인쇄 해설과 문제은행의 MathML·TeX에서 세로 분수를 인식합니다.',
+        },
+        {
+          path: 'src/react/study-workspace.css',
+          description: '좁은 화면의 도구를 한 줄에 두고 버튼마다 최소 44픽셀의 터치 영역을 확보합니다.',
+        },
+      ],
+    },
+  };
+
   const entries = [
+    { ...cbtPracticeRelease, version: '6.8.3', scope: 'industrial' },
+    { ...cbtPracticeRelease, version: '4.0.4', scope: 'jewelry' },
     { ...studyWorkspaceRelease, version: '6.8.2', scope: 'industrial' },
     { ...studyWorkspaceRelease, version: '4.0.3', scope: 'jewelry' },
     { ...patchDetailRelease, version: '6.8.1', scope: 'industrial' },
@@ -9377,8 +9408,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.2';
-  changelog.versions.jewelry = '4.0.3';
-  changelog.currentVersion = '6.8.2';
+  changelog.versions.industrial = '6.8.3';
+  changelog.versions.jewelry = '4.0.4';
+  changelog.currentVersion = '6.8.3';
   window.CBT_CHANGELOG = changelog;
 })();
