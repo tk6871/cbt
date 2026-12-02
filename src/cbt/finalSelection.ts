@@ -4,7 +4,7 @@ import { authoredMeta, type FinalSubject } from './finalCourseBank';
 import type { QuestionItem } from './types';
 import { energyKey, energyPick, energyPool } from './energyFinal';
 import { forkliftQuota } from './forkliftFinal';
-import { filterBookPractice, type BookPracticeFilters } from './textbookPracticeFilters';
+import { filterBookPractice, type BookPracticeFilters, type ReviewMatch } from './textbookPracticeFilters';
 import { questionSubject } from './printedSubject';
 import { coolingAppendixRound } from './textbookRoundInfo';
 
@@ -218,7 +218,7 @@ export function metalBlock(i: QuestionItem) {
     return 'materials';
   return thermalGroups.has(group) ? 'thermal' : tttGroups.has(group) ? 'ttt' : 'phase';
 }
-export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, options: FinalOptions) {
+export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, options: FinalOptions, onMatch?: (match: ReviewMatch) => void) {
   if (subject === 'forklift' && options.expected) {
     const paper: QuestionItem[] = [];
     for (const [topic, count] of Object.entries(forkliftQuota)) {
@@ -241,7 +241,7 @@ export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, opt
         : options.expected
           ? all.filter((i) => curated(i, subject))
           : all;
-    const kept = filterBookPractice(eligible, options.bookFilters);
+    const kept = filterBookPractice(eligible, options.bookFilters, true, onMatch);
     return options.expected ? shuffle(kept).slice(0, limit) : kept;
   }
   if (subject === 'energy') {
@@ -298,10 +298,10 @@ export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, opt
     return shuffle(out);
   }
   if (!options.exclude) return options.expected ? pool.slice(0, limit) : pool;
-  const keys = new Set<string>(),
+  const keys = new Map<string, QuestionItem>(),
     results: QuestionItem[] = [];
   // Only compare near-identical stems with the same answer, numeric conditions and polarity.
-  const near = new Map<string, Set<string>[]>();
+  const near = new Map<string, { grams: Set<string>; item: QuestionItem }[]>();
   for (const i of pool) {
     const s = stem(i),
       q = i.question,
@@ -327,22 +327,33 @@ export function selectFinalItems(all: QuestionItem[], subject: FinalSubject, opt
         ? new Set(Array.from({ length: s.length - 2 }, (_, j) => s.slice(j, j + 3)))
         : undefined;
     const peers = near.get(bucket) || [];
-    if (
-      keysHere.some((k) => keys.has(k)) ||
-      (grams &&
-        peers.some((old) => {
-          if (Math.min(old.size, grams.size) < 0.84 * Math.max(old.size, grams.size)) return false;
-          let n = 0;
-          for (const g of grams) if (old.has(g)) n++;
-          return n / (old.size + grams.size - n) >= 0.82;
-        }))
-    )
+    const key = keysHere.find((value) => keys.has(value));
+    if (key) {
+      const grouped = key.startsWith('author:') || key.startsWith('skill:');
+      onMatch?.({
+        first: keys.get(key)!,
+        other: i,
+        kind: grouped ? '유사' : '중복',
+        reason: grouped ? '같은 출제 유형으로 등록된 문항' :
+          key.startsWith('source:') ? '같은 원문 문항 ID' : '지문과 정답 내용 일치',
+      });
       continue;
+    }
+    const similar = grams && peers.find(({ grams: old }) => {
+      if (Math.min(old.size, grams.size) < 0.84 * Math.max(old.size, grams.size)) return false;
+      let n = 0;
+      for (const g of grams) if (old.has(g)) n++;
+      return n / (old.size + grams.size - n) >= 0.82;
+    });
+    if (similar) {
+      onMatch?.({ first: similar.item, other: i, kind: '유사', reason: '지문 표현·수치·질문 방향과 정답 내용이 유사' });
+      continue;
+    }
     if (grams) {
-      peers.push(grams);
+      peers.push({ grams, item: i });
       near.set(bucket, peers);
     }
-    keysHere.forEach((k) => keys.add(k));
+    keysHere.forEach((k) => keys.set(k, i));
     results.push(i);
     if (options.expected && results.length === limit) break;
   }

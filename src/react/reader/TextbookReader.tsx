@@ -1,5 +1,6 @@
 /* 교재 쪽의 로딩, 탐색과 문항 표시를 조합한다. */
 
+import { QuestionComparison } from '../QuestionComparison';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { HansolRecovery } from '../../cbt/hansolRecovery';
 import { useSnapshot } from 'valtio';
@@ -68,6 +69,7 @@ const inRange = (page: string, start: string, end: string) =>
 
 export default function TextbookReader(p: Props) {
   const { book, items } = p;
+  const reviewItems = useMemo(() => items.filter((item) => item.round.id.startsWith('textbook-' + book + '-')), [items, book]);
   const [paper, setPaper] = useState('');
   const [filters, setFilters] = useState(emptyBookPracticeFilters);
   const { data: verifiedPrint, waiting: filterWaiting } = usePrintedStudyForFilters(
@@ -352,6 +354,7 @@ export default function TextbookReader(p: Props) {
               {!p.loading && (
                 <details className="final-tool">
                   <summary>범위 풀이 설정</summary>
+                  <QuestionComparison items={reviewItems} scope={book === 'energy' ? '에너지 교재 전체' : '공조 교재 전체'} />
                   <BookPracticeFilterControls value={filters} onChange={setFilters} />
                   {filterWaiting && <small role="status">전사 확인 중…</small>}
                 </details>

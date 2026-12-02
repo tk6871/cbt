@@ -1,5 +1,6 @@
 /* 학습 앱의 공통 레이아웃과 화면별 렌더러를 연결한다. */
 
+import { QuestionComparison } from '../react/QuestionComparison';
 import { StudyConfirmationHost } from '../react/session/StudyConfirmationHost';
 import { GemLighting } from '../react/GemLighting';
 import { Fragment, lazy, Suspense } from 'react';
@@ -2481,7 +2482,10 @@ export function renderStudy(m: StudyController['model']) {
                                 key={selectedKey}
                                 rows={roundCards}
                                 theme={visualStyle}
-                                filterControl={calculationToggle}
+                                filterControl={<>
+                                  {calculationToggle}
+                                  <QuestionComparison items={m.selectedItems} scope={selectedCatalog.name + ' · 선택한 범위'} />
+                                </>}
                               />
                             </div>
                           </Fragment>
