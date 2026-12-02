@@ -377,9 +377,9 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
         style={{ display: matches('fontScale') ? undefined : 'none' }}
         className="setting-group"
       >
-        <span>문자 크기</span>
-        <p className="setting-description">문제·보기·해설 글씨만 80%부터 160%까지 조절합니다.</p>
-        <div className="font-options">
+        <span>글씨 크기</span>
+        <p className="setting-description">문제·보기·해설 글씨를 80%부터 160%까지 조절합니다.</p>
+        <div className="font-options" role="group" aria-label="글씨 크기">
           <button
             aria-pressed={fontScale === 0.8}
             onClick={() => {

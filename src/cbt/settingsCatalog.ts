@@ -68,7 +68,7 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
   theme:
     '기기 설정은 운영체제의 밝기 모드를 따라갑니다. 사진 속 문제의 밝기는 해설·이미지의 문제 이미지 다크 표시에서 따로 바꿀 수 있습니다.',
   fontScale:
-    '글씨가 작은 FHD 반쪽 창이나 큰 모니터에서는 120~130%부터 비교해 보세요. 사진에 인쇄된 글자는 글꼴 설정으로 바뀌지 않으므로 문제의 크게보기를 이용하세요.',
+    '문제·보기·해설의 글씨 크기를 바꿉니다. 사진에 인쇄된 글씨는 이미지 보기에서 확대할 수 있습니다.',
   answerLayout:
     '기존 번호 버튼은 사진 아래에서 1~4번을 고릅니다. 이미지 직접 선택은 좌표가 준비된 문제의 보기를 바로 누릅니다. 답안 문구는 추출된 보기 내용을 버튼으로 표시합니다. 지원하지 않는 문제는 번호 버튼을 사용합니다.',
   visualStyle: '색상과 캐릭터 표현을 바꿉니다. 정답·해설·학습 기록에는 영향을 주지 않습니다.',
@@ -165,10 +165,10 @@ export const settingGroups: SettingGroup[] = [
   },
   {
     key: 'fontScale',
-    title: '문자 크기',
+    title: '글씨 크기',
     category: 'appearance',
     quick: true,
-    description: '문제·답안·해설에 적용됩니다. 큰 모니터에서도 직접 조절하세요.',
+    description: '문제·보기·해설의 문자 크기와 글자 크기를 조절합니다.',
     options: [0.8, 1, 1.2, 1.3, 1.4, 1.6].map((value) => ({
       value,
       label: `${Math.round(value * 100)}%${value === 1 ? ' · 기본' : ''}`,
@@ -312,6 +312,8 @@ export function visibleSettings(category: SettingsCategory, query: string, conte
     if ((item.key === 'omr' && !context.exam) || (item.key === 'recovery' && context.native)) continue;
     include(item.key, item.category, [item.title]);
   }
+  // 풀이에서 설정을 열면 풀이·답안 분류에서도 글씨 크기를 바로 찾을 수 있다.
+  if (!needle && context.session && category === 'solving') keys.add('fontScale');
   if (keys.has('indicator')) keys.add('answerLayout');
   return keys;
 }

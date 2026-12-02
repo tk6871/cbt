@@ -21,17 +21,10 @@ test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에
   await expect(page.locator('.display-mode-options button').first()).toContainText('기기 자동 인식');
   await expect(page.locator('[data-setting=fontScale]')).toBeHidden();
   await page.getByRole('button', { name: '테마·글씨', exact: true }).click();
-  if (
-    await page.evaluate(() => matchMedia('(max-width: 820px), (hover: none) and (max-height: 500px)').matches)
-  ) {
-    await expect(page.locator('[data-setting=fontScale]')).toBeHidden();
-  } else {
-    await page.getByRole('button', { name: '크게', exact: true }).click();
-    await expect(page.getByRole('button', { name: '크게', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-  }
+  const larger = page.getByRole('group', { name: '글씨 크기', exact: true })
+    .getByRole('button', { name: '크게', exact: true });
+  await larger.click();
+  await expect(larger).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.settings-page')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.patch-timeline')).toHaveCount(0);
@@ -54,6 +47,45 @@ test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에
   await expect(page.locator('.settings-page')).toBeVisible({ timeout: 90000 });
   await page.getByLabel('설정 찾기', { exact: true }).fill('D2Coding');
   await expect(page.getByRole('button', { name: /D2Coding Bold/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('휴대폰 설정에서 문제·보기·해설 크기를 조절하고 새로고침 후 유지한다', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?safe=1#/study/school-sports');
+  const full = page.locator('.final-tool').filter({ hasText: '전체 문제' });
+  await full.locator('summary').click();
+  await full.getByRole('button', { name: '학습모드', exact: true }).click();
+  const card = page.locator('#session-question-1');
+  const answer = card.locator('.choice-button').nth(2);
+  await answer.click();
+  const explanation = page.getByRole('region', { name: '해설', exact: true });
+  await explanation.getByRole('button', { name: '해설 고정', exact: true }).click();
+  const stem = card.locator('.question-text');
+  const choice = answer.locator('.choice-copy');
+  const preview = explanation.locator('.study-glass-preview');
+  await expect(preview).toBeVisible();
+  const fontSize = (element: ReturnType<Page['locator']>) =>
+    element.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+  const before = await Promise.all([stem, choice, preview].map(fontSize));
+
+  await page.getByRole('button', { name: '풀이 메뉴 열기' }).click();
+  await page.locator('.sidebar').getByRole('button', { name: /전체 설정/ }).click();
+  const sizes = page.getByRole('group', { name: '글씨 크기', exact: true });
+  await page.getByRole('button', { name: '풀이·답안', exact: true }).click();
+  await expect(sizes).toBeVisible();
+  await page.getByLabel('설정 찾기', { exact: true }).fill('글씨 크기');
+  await sizes.getByRole('button', { name: '아주 크게', exact: true }).click();
+  await page.getByRole('button', { name: '풀이로 돌아가기', exact: true }).click();
+
+  await expect(answer).toHaveAttribute('aria-pressed', 'true');
+  const after = await Promise.all([stem, choice, preview].map(fontSize));
+  after.forEach((size, index) => expect(size / before[index]).toBeCloseTo(1.6, 1));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.reload();
+  await expect(answer).toHaveAttribute('aria-pressed', 'true');
+  expect(await fontSize(stem)).toBe(after[0]);
 });
 
 test('풀이 중 전체 설정은 답안을 유지하고 원래 풀이로 닫힌다', async ({ page }) => {

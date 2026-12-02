@@ -163,7 +163,7 @@
   display: none;
 }
 
-/* 휴대폰 가로·세로 모두 텍스트 크기 설정을 숨기고 문항 도구는 한 줄로 둔다. */
+/* 휴대폰 도구줄을 짧게 유지하고 글씨 크기는 전체 설정에서 조절한다. */
 @media (max-width: 820px), (hover: none) and (max-height: 500px) {
   .session-topbar .session-font-control,
   .question-card .tool-label {
@@ -707,7 +707,8 @@ body > .shared-menu-backdrop {
     padding: 5px 10px 7px;
   }
   .study-glass-panel[data-tool='explanation'] :is(.study-glass-preview, .explanation-copy, .printed-study) {
-    font-size: 0.875rem;
+    /* 100%에서 모바일 기본 크기를 유지하면서 선택한 크기에 비례한다. */
+    font-size: calc(var(--explanation-text-size, 0.9rem) * 0.875 / 0.9);
     line-height: 1.55;
   }
   .study-glass-panel[data-tool='explanation'] .study-glass-tabs button {

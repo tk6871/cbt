@@ -40,15 +40,6 @@ export default function StudySettings({
   children,
 }: Props) {
   const embedded = mode === 'page';
-  const [phoneQuery] = useState(() =>
-    matchMedia('(max-width: 820px), (hover: none) and (max-height: 500px)')
-  );
-  const [compact, setCompact] = useState(phoneQuery.matches);
-  useEffect(() => {
-    const update = () => setCompact(phoneQuery.matches);
-    phoneQuery.addEventListener('change', update);
-    return () => phoneQuery.removeEventListener('change', update);
-  }, [phoneQuery]);
   const [query, setQuery] = useState('');
   const [section, setSection] = useState<SettingsCategory>(() => {
     try {
@@ -77,7 +68,6 @@ export default function StudySettings({
   }, [section, query]);
   const visible = visibleSettings(section, query, context),
     searching = !!query.trim();
-  if (compact) visible.delete('fontScale');
   function selectCategory(id: SettingsCategory) {
     setSection(id);
     setQuery('');
