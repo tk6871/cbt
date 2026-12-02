@@ -1131,9 +1131,6 @@
   .layout-combat .omr-sheet {
     inset: 126px 0 0;
   }
-  .compact-choice-grid {
-    grid-template-columns: 1fr;
-  }
   .calculation-explanation > div {
     grid-template-columns: 1fr;
   }
