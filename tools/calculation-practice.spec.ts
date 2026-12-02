@@ -58,3 +58,26 @@ test('유력 계산 문제만 풀고 정답 숫자를 계산기에서 다시 사
   await history.click();
   await expect(calc.locator('#historyList button')).toHaveCount(0);
 });
+
+test('유력 범위를 왕복해도 전체 범위에서 선택한 답이 복원된다', async ({ page }) => {
+  await page.goto('./?safe=1#/study/school-cooling');
+  await page.getByRole('button', { name: '계산 문제 모아보기', exact: true }).click();
+  const controls = page.getByRole('group', { name: '계산 문제 표시' });
+  const card = page.locator('#session-question-1');
+  await expect(card.locator('.calculation-answer')).toBeVisible();
+  const nonPriority = page
+    .locator('.question-columns .question-card')
+    .filter({
+      hasNot: page.locator('.calculation-reason'),
+    })
+    .first();
+  const id = await nonPriority.getAttribute('id');
+  await nonPriority.locator('.choice-button').first().click();
+  await controls.getByRole('button', { name: /^유력 / }).click();
+  await controls.getByRole('button', { name: /^계산 전체 / }).click();
+  await expect(page.locator('#' + id + ' .choice-button').first()).toHaveAttribute('aria-pressed', 'true');
+  await controls.getByRole('button', { name: '문제와 답만' }).click();
+  await page.locator('.pager-next').click();
+  await expect(page.locator('#session-question-7 .calculation-answer')).toBeVisible();
+  await expect(page.locator('#session-question-7 .choice-button')).toHaveCount(0);
+});

@@ -241,7 +241,28 @@
       ],
     },
   };
+  const calculationSessionRelease = {
+    date: '2026.12.02',
+    title: '계산 문제 CBT와 문제·답 간단 보기',
+    summary: '계산 목록을 익숙한 풀이 화면으로 열고 문제와 정답만 골라 볼 수 있습니다.',
+    changes: [
+      '문제 카드·보기·페이지 이동·계산기를 기존 CBT와 함께 사용합니다.',
+      '문제와 답만 켜면 지문과 정답을 같이 보고 그 자리에서 숫자를 계산기에 저장합니다.',
+      '전체·유력 범위와 정렬을 같은 풀이에서 바꿀 수 있습니다.',
+    ],
+    source: {
+      base: 'bf53bd6932f62c15e7bd47dd4422cf33caf5862b',
+      commit: '56907c97118e21455b9097222db3023cd63f84c9',
+      files: [
+        { path: 'src/react/session/CalculationReview.tsx', description: '문제와 정답을 함께 표시하고 답을 계산기로 보냅니다.' },
+        { path: 'src/react/session/ExamSessionView.tsx', description: '기존 CBT 카드와 페이지 이동에 계산 모아보기를 연결합니다.' },
+        { path: 'src/cbt/studyController.ts', description: '유력 범위·정렬·간단 표시와 선택한 답을 보존합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...calculationSessionRelease, version: '6.8.9', scope: 'industrial' },
+    { ...calculationSessionRelease, version: '4.1', scope: 'jewelry' },
     { ...studyControlsRelease, version: '6.8.8', scope: 'industrial' },
     { ...studyControlsRelease, version: '4.0.9', scope: 'jewelry' },
     { ...calculationRelease, version: '6.8.7', scope: 'industrial' },
@@ -9517,8 +9538,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.8';
-  changelog.versions.jewelry = '4.0.9';
-  changelog.currentVersion = '6.8.8';
+  changelog.versions.industrial = '6.8.9';
+  changelog.versions.jewelry = '4.1';
+  changelog.currentVersion = '6.8.9';
   window.CBT_CHANGELOG = changelog;
 })();
