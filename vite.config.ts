@@ -10,7 +10,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { zodCommentCompat } from './tools/zod-comment-compat.mjs';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
-const buildVersion = '861';
+const buildVersion = '862';
 const analyzeBundle = process.env.npm_lifecycle_event === 'analyze';
 
 export default defineConfig({

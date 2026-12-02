@@ -292,7 +292,37 @@
       ],
     },
   };
+  const bookmarksRelease = {
+    date: '2026.12.02',
+    title: '메인 메뉴에서 즐겨찾기 복습',
+    summary: '즐겨찾기에서 저장한 문제를 종목과 교재에 관계없이 한 번에 엽니다.',
+    changes: [
+      'PC와 모바일의 메인 메뉴, Android 앱의 더보기에 즐겨찾기를 추가했습니다.',
+      '저장한 문제를 한 문항씩 열거나 즐겨찾기만 모아 학습 모드에서 풀 수 있습니다.',
+      '즐겨찾기 메뉴와 복습 버튼에 현재 테마의 메뉴 스타일과 공통 버튼 스타일을 적용했습니다.',
+    ],
+    source: {
+      base: '568e94d86d805d2347082c8c28a2b5c05006e706',
+      commit: 'd13607feb3d3f579649f93137d0827f7270e01d3',
+      files: [
+        {
+          path: 'src/cbt/StudyView.tsx',
+          description: '메인 메뉴와 Android 더보기에 즐겨찾기를 연결했습니다.',
+        },
+        {
+          path: 'src/cbt/studyController.ts',
+          description: '저장한 문항 ID가 속한 종목과 교재 자료를 불러옵니다.',
+        },
+        {
+          path: 'src/react/tools/SearchView.tsx',
+          description: '검색과 같은 미리보기를 사용하고 즐겨찾기 복습을 시작합니다.',
+        },
+      ],
+    },
+  };
   const entries = [
+    { ...bookmarksRelease, version: '6.9.1', scope: 'industrial' },
+    { ...bookmarksRelease, version: '4.1.2', scope: 'jewelry' },
     { ...calculationAnswerRelease, version: '6.9', scope: 'industrial' },
     { ...calculationAnswerRelease, version: '4.1.1', scope: 'jewelry' },
     { ...calculationSessionRelease, version: '6.8.9', scope: 'industrial' },
@@ -9572,8 +9602,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.9';
-  changelog.versions.jewelry = '4.1.1';
-  changelog.currentVersion = '6.9';
+  changelog.versions.industrial = '6.9.1';
+  changelog.versions.jewelry = '4.1.2';
+  changelog.currentVersion = '6.9.1';
   window.CBT_CHANGELOG = changelog;
 })();

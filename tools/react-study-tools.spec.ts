@@ -21,13 +21,10 @@ test('메인 메뉴에서 저장한 문제만 열고 새로고침 후에도 복�
 
   await page.goto('about:blank');
   await page.goto('./?safe=1');
-  const menu = page.locator('.sidebar nav');
-  const bookmarks = menu.getByRole('button', { name: '즐겨찾기', exact: true });
-  await bookmarks.waitFor({ state: 'attached' });
-  if (!(await bookmarks.isVisible())) {
-    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
-  }
-  await bookmarks.click();
+  await expect(page.getByRole('heading', { name: '나의 학습 홈' })).toBeVisible();
+  const menuTrigger = page.getByRole('button', { name: '메뉴 열기', exact: true });
+  if (await menuTrigger.isVisible()) await menuTrigger.click();
+  await page.locator('.sidebar nav').getByRole('button', { name: '즐겨찾기', exact: true }).click();
   const favorites = page.locator('[data-react-view="bookmarks"]');
   await expect(favorites.getByRole('heading', { name: '즐겨찾기', exact: true })).toBeVisible();
   await expect(favorites.locator('.question-library article')).toHaveCount(1);
