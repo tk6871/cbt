@@ -134,14 +134,22 @@ test('에너지 교재 415쪽 24번 지문·보기·원문·해설', async ({ pa
 });
 
 test('에너지 397쪽 16번의 중첩분수를 해설 미리보기와 고정에서 유지한다', async ({ page }, info) => {
-  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1600, height: 1000 });
+  if (info.project.name === 'desktop') {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+  }
   const card = await openFinal(page, 'energy', 'energy::397::16');
   const choices = await verifyStudyText(card, '가역단열변화');
   await choices.first().click();
   const pane = page.locator('.study-glass-panel[data-tool=explanation]');
-  await expect(pane.locator('.study-glass-preview math mfrac').last()).toBeVisible();
-  await pane.getByRole('button', { name: '해설 고정', exact: true }).click();
-  await expect(pane.locator('.explanation-box math mfrac').last()).toBeVisible();
+  const bottom = pane.and(page.locator('[data-placement="bottom"]'));
+  await expect(bottom.locator('.study-glass-preview math mfrac').last()).toBeVisible();
+  await bottom.getByRole('button', { name: '해설 고정', exact: true }).click();
+  await expect(bottom.locator('.explanation-box math mfrac').last()).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const beside = pane.and(page.locator(':is([data-placement="left"], [data-placement="right"])'));
+    await expect(beside.locator('.explanation-box math mfrac').last()).toBeVisible();
+  }
   for (const annotation of await pane.locator('math annotation').all()) {
     await expect(annotation).toBeHidden();
   }
