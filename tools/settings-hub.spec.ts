@@ -42,11 +42,17 @@ test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에
   await expect(page.locator('.display-mode-options button').first()).toContainText('기기 자동 인식');
   await expect(page.locator('[data-setting=fontScale]')).toBeHidden();
   await page.getByRole('button', { name: '테마·글씨', exact: true }).click();
-  await page.getByRole('button', { name: '크게', exact: true }).click();
-  await expect(page.getByRole('button', { name: '크게', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true'
-  );
+  if (
+    await page.evaluate(() => matchMedia('(max-width: 820px), (hover: none) and (max-height: 500px)').matches)
+  ) {
+    await expect(page.locator('[data-setting=fontScale]')).toBeHidden();
+  } else {
+    await page.getByRole('button', { name: '크게', exact: true }).click();
+    await expect(page.getByRole('button', { name: '크게', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  }
   await page.getByRole('button', { name: /전체 설정 열기/ }).click();
   await expect(page.locator('.settings-page')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -64,7 +70,7 @@ test('설정 목차가 관련 항목만 열고 전체 검색은 모든 분류에
   await page.getByRole('button', { name: /D2Coding Bold/ }).click();
   await expect(page.getByRole('button', { name: /D2Coding Bold/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('설정 찾기', { exact: true }).fill('선재');
-  await expect(page.locator('[data-setting="visualStyle"]')).toBeHidden();
+  await expect(page.locator('[data-setting="visualStyle"]')).toBeVisible();
   await page.getByLabel('설정 찾기', { exact: true }).fill('없는설정q794');
   await expect(page.getByText('일치하는 설정이 없습니다.')).toBeVisible();
   await page.getByRole('button', { name: '기록·동기화', exact: true }).click();

@@ -115,8 +115,7 @@
   }
 }
 
-.question-utilities,
-.book-question-tools {
+.question-card :is(.question-utilities, .book-question-tools) {
   align-items: center;
   flex-wrap: nowrap;
 }
@@ -150,13 +149,43 @@
 .question-card button[data-tooltip]:is(:hover, :focus-visible)::after {
   opacity: 1;
 }
-@media (max-width: 820px) {
+.cbt-calculation-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+.cbt-calculation-filter input {
+  accent-color: var(--primary);
+}
+.question-card .compact-tool-icon {
+  display: none;
+}
+
+/* 휴대폰 가로·세로 모두 텍스트 크기 설정을 숨기고 문항 도구는 한 줄로 둔다. */
+@media (max-width: 820px), (hover: none) and (max-height: 500px) {
+  .session-topbar .session-font-control,
+  .question-card .tool-label {
+    display: none;
+  }
+  .question-card .compact-tool-icon {
+    display: block;
+  }
   .question-source-page {
     display: none;
   }
   .question-card :is(.question-utilities, .book-question-tools) {
+    min-width: 0;
     max-width: 100%;
+    gap: 3px;
+    justify-content: safe flex-end;
     overflow-x: auto;
+  }
+  .question-card :is(.question-utilities, .book-question-tools) > button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 5px;
   }
   .study-glass-panel > header button,
   .study-glass-tabs button {

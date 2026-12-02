@@ -2,7 +2,7 @@
 
 import type { QuestionItem } from './types';
 import { energyFamily, energyKey, energyLabel } from './energyFinal';
-import { printedQuestion } from './printedStudy';
+import { printedExplanationFromPhotos, printedQuestion, printedSolutionHtml } from './printedStudy';
 import { coolingAppendixRound } from './textbookRoundInfo';
 
 export type BookPracticeFilters = { duplicates: boolean; similar: boolean; calculations: boolean };
@@ -25,9 +25,13 @@ const tidy = (s = '') =>
     .toLowerCase()
     .replace(/\s+/g, '')
     .replace(/[?？。]+$/, '');
-function wording(i: QuestionItem) {
+function readingFor(i: QuestionItem) {
   const q = i.question;
-  const print = typeof window !== 'undefined' ? printedQuestion(i) : q.reviewedPrint;
+  return typeof window !== 'undefined' ? printedQuestion(i) : q.reviewedPrint;
+}
+
+function wording(i: QuestionItem, print: ReturnType<typeof readingFor>) {
+  const q = i.question;
   if (print && !print.partial && print.stemHtml.trim()) {
     return {
       stem: plain(print.stemHtml),
@@ -63,13 +67,28 @@ function hasFormula(markup: string) {
 }
 
 export function isTextbookCalculation(i: QuestionItem) {
-  const q = i.question,
-    { stem: raw, choices, formulaChoices } = wording(i);
+  const q = i.question;
+  if (q.midtermCalculation) return true;
+  const print = readingFor(i);
+  const solution =
+    printedSolutionHtml(print) ||
+    (typeof window !== 'undefined' && printedExplanationFromPhotos(i)) ||
+    q.explanationHtml ||
+    q.explanation ||
+    '';
+  // 단위나 Q/W에 쓰인 슬래시와 구분해 실제 세로 분수 표기를 찾는다.
+  const verticalFraction = /<mfrac\b|\\(?:d|t)?frac\s*\{|class=["'][^"']*\bmfrac\b/i;
+  if (
+    [solution, q.explanationFormula?.tex, print?.learningSolution?.html].some(
+      (value) => value && verticalFraction.test(value)
+    )
+  )
+    return true;
+  const { stem: raw, choices, formulaChoices } = wording(i, print);
   const stem = raw
     .replace(/얼\s*마/g, '얼마')
     .replace(/계\s*산/g, '계산')
     .replace(/일\s*때/g, '일 때');
-  if (q.midtermCalculation) return true;
   const asksForFormula =
     /(?:구하(?:는|기\s*위한)|계산하(?:는|기\s*위한)|산출하(?:는|기\s*위한))\s*(?:공식|계산식|식)(?!품|사)|(?:공식|계산식|관계식|상태방정식|표현식)\s*(?:으로|은|는|중|을)|(어느|어떤)\s*식/.test(
       stem
@@ -100,7 +119,7 @@ export function isTextbookCalculation(i: QuestionItem) {
     return true;
   }
   // Image/OCR questions can have a short stem but a reviewed numeric derivation.
-  return numerical && goal && inputCount > 0 && /\d\s*[×÷=]\s*[-+]?\d/.test(plain(q.explanation));
+  return numerical && goal && inputCount > 0 && /\d\s*[×÷=]\s*[-+]?\d/.test(plain(solution));
 }
 
 const label = (i: QuestionItem) => {
@@ -132,7 +151,7 @@ function rank(i: QuestionItem) {
 }
 function facts(i: QuestionItem) {
   const q = i.question,
-    { stem: raw, choices, visual: hasFigures } = wording(i),
+    { stem: raw, choices, visual: hasFigures } = wording(i, readingFor(i)),
     stem = tidy(raw).replace(/^다음중/, '');
   const answer = choices[q.answer - 1];
   const visual =

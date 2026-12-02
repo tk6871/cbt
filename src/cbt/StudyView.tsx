@@ -170,7 +170,7 @@ export function renderStudy(m: StudyController['model']) {
     selectQualification,
     selectTextbook,
     selectedCatalog,
-    selectedItems,
+    rangePracticeItems,
     selectedKey,
     selectedSubjects,
     session,
@@ -713,6 +713,28 @@ export function renderStudy(m: StudyController['model']) {
     </StudyPortal>
   );
 
+  // 회차 풀이와 연도 범위 출제가 같은 설정을 공유한다.
+  const calculationToggle = selectedKey !== 'energy-midterm' && (
+    <label className="cbt-calculation-filter">
+      <input
+        type="checkbox"
+        checked={m.cbtExcludeCalculations}
+        onChange={(event) => {
+          m.cbtExcludeCalculations = event.currentTarget.checked;
+        }}
+      />
+      계산 문제 제외
+      {m.cbtExcludeCalculations && (
+        <small role="status">
+          {m.cbtFilterSource === 'loading'
+            ? '문항 확인 중'
+            : m.cbtFilterSource === 'bank'
+              ? '기본 문제 자료 기준'
+              : ''}
+        </small>
+      )}
+    </label>
+  );
   return (
     <>
       {visualStyle !== 'default' && (
@@ -1088,6 +1110,7 @@ export function renderStudy(m: StudyController['model']) {
                                       </select>
                                     </label>
                                   </div>
+                                  {calculationToggle}
                                   <div className={'sunjae-ticket-summary'}>
                                     <span>
                                       <b>
@@ -1102,7 +1125,7 @@ export function renderStudy(m: StudyController['model']) {
                                       {'회차'}
                                     </span>
                                     <span>
-                                      <b>{selectedItems.length.toLocaleString()}</b>
+                                      <b>{rangePracticeItems.length.toLocaleString()}</b>
                                       {'문제'}
                                     </span>
                                   </div>
@@ -1545,6 +1568,7 @@ export function renderStudy(m: StudyController['model']) {
                                 </select>
                               </label>
                             </div>
+                            {calculationToggle}
                             <div className={'scope-summary'}>
                               <div>
                                 <span>{'선택 범위'}</span>
@@ -1562,7 +1586,7 @@ export function renderStudy(m: StudyController['model']) {
                               <div>
                                 <span>{'출제 가능'}</span>
                                 <strong>
-                                  {selectedItems.length.toLocaleString()}
+                                  {rangePracticeItems.length.toLocaleString()}
                                   {'문제'}
                                 </strong>
                                 <small>
@@ -2459,7 +2483,12 @@ export function renderStudy(m: StudyController['model']) {
                               </section>
                             ) : null}
                             <div data-react-view="round-list-host">
-                              <RoundList key={selectedKey} rows={roundCards} theme={visualStyle} />
+                              <RoundList
+                                key={selectedKey}
+                                rows={roundCards}
+                                theme={visualStyle}
+                                filterControl={calculationToggle}
+                              />
                             </div>
                           </Fragment>
                         )}

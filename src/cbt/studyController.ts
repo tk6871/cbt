@@ -16,7 +16,14 @@ import { updateWallpaperContext } from '../react/wallpaper';
 import { glassMaterial, setGlassMaterial } from '../react/glassMaterial';
 import { shallow } from 'deepsignal/core';
 import { pageNavigationStep } from './pageNavigationKey';
-import { energyFinalInScope, filterBookPractice, type BookPracticeFilters } from './textbookPracticeFilters';
+import {
+  emptyBookPracticeFilters,
+  energyFinalInScope,
+  filterBookPractice,
+  isTextbookCalculation,
+  type BookPracticeFilters,
+} from './textbookPracticeFilters';
+import { loadPrintedStudy } from '../react/session/usePrintedStudy';
 import { handleStudyOverlayHistory } from './studyOverlayHistory';
 import { readStudyPreference, writeStudyPreference } from './studyInputPreferences';
 import { bindMacHorizontalSwipe, blockedStudyKey } from './studyGestures';
@@ -208,6 +215,31 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (name === 'explanation') pinnedSolution.value = null;
   }
 
+  const cbtExcludeCalculations = ref(readStudyPreference('cbt-exclude-calculations', false));
+  const cbtFilterSource = ref<'bank' | 'loading' | 'printed'>('bank');
+
+  // 미리보기와 출제는 같은 전사를 사용하고, 저장된 풀이는 원래 ID로 복원한다.
+  async function prepareCbtFilter() {
+    if (!cbtExcludeCalculations.value || selectedKey.value === 'energy-midterm') return true;
+    if (window.CBT_PRINTED_STUDY) {
+      cbtFilterSource.value = 'printed';
+      return true;
+    }
+    const origin = view.value;
+    const qualification = selectedKey.value;
+    cbtFilterSource.value = 'loading';
+    await loadPrintedStudy();
+    cbtFilterSource.value = window.CBT_PRINTED_STUDY ? 'printed' : 'bank';
+    return origin === view.value && qualification === selectedKey.value;
+  }
+
+  function cbtPracticeItems(items: QuestionItem[]) {
+    if (!cbtExcludeCalculations.value || selectedKey.value === 'energy-midterm') return items;
+    // 전사 다운로드가 끝나면 이미 열린 회차 카드의 문항 수도 다시 계산한다.
+    if (cbtFilterSource.value === 'loading') return items;
+    return items.filter((item) => !isTextbookCalculation(item));
+  }
+
   const roundCards = computed(() =>
     visibleRounds.value.map((round) => {
       const energy = selectedKey.value === 'energy-midterm';
@@ -215,14 +247,19 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       const excluded = energy && energyCalculationExcluded.value.includes(round.id);
       const calculations = energy ? round.questions.filter((q) => q.midtermCalculation).length : 0;
       const record = roundRecordMap.value.get(round.id);
-      const total = round.questions.length;
-      const answered = roundAnswered(round);
-      const subjectItems = !school && !energy && round.subjects.length > 1 ? roundToItems(round) : undefined;
+      const eligible =
+        !school && cbtExcludeCalculations.value ? cbtPracticeItems(roundToItems(round)) : undefined;
+      const total = eligible?.length ?? round.questions.length;
+      const saved = savedRoundLearning(round);
+      const answered = eligible
+        ? eligible.filter((item) => saved?.answers[item.id] || roundLearningChoice(round, item.id)).length
+        : roundAnswered(round);
+      const subjectItems =
+        !school && !energy && round.subjects.length > 1 ? (eligible ?? roundToItems(round)) : undefined;
       const subjectCounts = subjectItems
         ? round.subjects.flatMap((name) => {
             const list = subjectItems.filter((i) => questionSubject(i).name === name);
             if (!list.length) return [];
-            const saved = savedRoundLearning(round);
             return [
               {
                 name,
@@ -246,7 +283,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         restored: isRestoredRound(round),
         description: energy
           ? `${energyTopicQuestions(round).length}문제 선택${excluded ? ' · 전체' + total + '문제 중 계산 제외' : ''}`
-          : `${total}문제 · ${round.subjects.length}과목 · 시험 ${roundExamMinutes(round)}분`,
+          : `${total}문제 · ${round.subjects.length}과목 · 시험 ${roundExamMinutes(eligible ? { ...round, questions: eligible.map((item) => item.question) } : round)}분`,
         scope: school
           ? `시험범위${round.questions.filter((q) => q.midtermMatch === 'direct').length} · 관련 예상${round.questions.filter((q) => q.midtermMatch === 'related').length}${['school-energy-topic-6', 'school-energy-topic-11'].includes(round.id) ? ' · 계산 출제 예상' : ''}`
           : '',
@@ -1010,6 +1047,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         )
       : questionItems(selectedCatalog.value, yearFrom.value, yearTo.value, curriculum.value)
   );
+  const rangePracticeItems = computed(() => cbtPracticeItems(selectedItems.value));
   const targetItemMap = new Map(
     (catalogs.find((catalog) => catalog.key === GEM_APPRAISER_TARGET_KEY)?.rounds || [])
       .flatMap((round) =>
@@ -3773,7 +3811,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       showToast('선택한 한솔 기출 회차를 찾을 수 없습니다.');
       return;
     }
-    await startRound(round, 'learn', undefined, filters);
+    await startRound(round, 'learn', undefined, filters ?? emptyBookPracticeFilters);
     if (number !== undefined) {
       const index = session.value?.items.findIndex(
         (item) => item.round.id === id && item.question.number === number
@@ -4260,9 +4298,12 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       textbookReaderOpen.value = true;
       void loadTextbookPages();
     }
-    const resumeId = !openUpdatesAfterRefresh && current?.view === initialView ? current.sessionId : undefined;
+    const resumeId =
+      !openUpdatesAfterRefresh && current?.view === initialView ? current.sessionId : undefined;
     history.replaceState(
-      viewHistoryState(initialView, resumeId), '', studyHref(initialView, activePatchRelease.value)
+      viewHistoryState(initialView, resumeId),
+      '',
+      studyHref(initialView, activePatchRelease.value)
     );
     return resumeId;
   }
@@ -4355,7 +4396,9 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (preserveForForward) {
       const active = session.value;
       // A deepsignal proxy cannot be observed a second time on Forward.
-      suspendedSession = active ? { ...active, answers: { ...active.answers }, kept: [...active.kept] } : null;
+      suspendedSession = active
+        ? { ...active, answers: { ...active.answers }, kept: [...active.kept] }
+        : null;
       suspendedPosition = {
         item: activeSessionItemId.value,
         scrollY: window.scrollY,
@@ -4855,10 +4898,16 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     only?: string,
     filters?: BookPracticeFilters
   ): Promise<void> {
+    const regularRound = round.kind !== 'school-midterm' && !filters;
+    if (regularRound && !(await prepareCbtFilter())) return;
     const scope = roundToItems(
       selectedKey.value === 'energy-midterm' ? { ...round, questions: energyTopicQuestions(round) } : round
     ).filter((i) => !only || questionSubject(i).name === only);
-    const items = filters ? filterBookPractice(scope, filters) : scope;
+    const items = filters
+      ? filterBookPractice(scope, filters)
+      : regularRound
+        ? cbtPracticeItems(scope)
+        : scope;
     if (only && !scope.length) {
       showToast('이 회차에는 선택한 과목의 문제가 없습니다.');
       return;
@@ -5055,17 +5104,18 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   }
 
   function randomSessionPool(): QuestionItem[] {
-    if (selectedKey.value !== 'hvac') return selectedItems.value;
-    if (!includeHansolInRandom.value) return deduplicateRandomPool(selectedItems.value);
+    if (selectedKey.value !== 'hvac') return rangePracticeItems.value;
+    if (!includeHansolInRandom.value) return deduplicateRandomPool(rangePracticeItems.value);
     const hansolCatalog = catalogs.find((catalog) => catalog.key === 'hvac-hansol');
-    if (!hansolCatalog?.rounds.length) return selectedItems.value;
+    if (!hansolCatalog?.rounds.length) return rangePracticeItems.value;
     return deduplicateRandomPool([
-      ...selectedItems.value,
-      ...questionItems(hansolCatalog, yearFrom.value, yearTo.value, curriculum.value),
+      ...rangePracticeItems.value,
+      ...cbtPracticeItems(questionItems(hansolCatalog, yearFrom.value, yearTo.value, curriculum.value)),
     ]);
   }
 
-  function startBalancedExam(): void {
+  async function startBalancedExam() {
+    if (!(await prepareCbtFilter())) return;
     const items = randomSessionPool();
     const subjects = selectedSubjects.value;
     if (!items.length || !subjects.length) {
@@ -5134,15 +5184,17 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return selected;
   }
 
-  function startRangeLearning(): void {
+  async function startRangeLearning() {
+    if (!(await prepareCbtFilter())) return;
     beginSession(
       'learn',
       `${selectedCatalog.value.shortName || selectedCatalog.value.name} · ${yearFrom.value}~${yearTo.value} 학습`,
-      selectedItems.value
+      rangePracticeItems.value
     );
   }
 
-  function startRandomLearning60(): void {
+  async function startRandomLearning60() {
+    if (!(await prepareCbtFilter())) return;
     const pool = randomSessionPool();
     const subjects = selectedSubjects.value;
     if (!pool.length || !subjects.length) {
@@ -6659,7 +6711,7 @@ ${savedExplanation}
   }
 
   function subjectQuestionCount(subject: string): number {
-    return selectedItems.value.filter((item) => item.subject === subject).length;
+    return rangePracticeItems.value.filter((item) => item.subject === subject).length;
   }
 
   function roundAnswered(round: Round): number {
@@ -6683,6 +6735,15 @@ ${savedExplanation}
   watch([yearFrom, yearTo], () => {
     if (yearFrom.value > yearTo.value) [yearFrom.value, yearTo.value] = [yearTo.value, yearFrom.value];
   });
+
+  watch(
+    cbtExcludeCalculations,
+    (exclude) => {
+      writeStudyPreference('cbt-exclude-calculations', exclude);
+      if (exclude) void prepareCbtFilter();
+    },
+    { immediate: true }
+  );
 
   watch(includeHansolInRandom, (enabled) => {
     localStorage.setItem('unified-cbt-random-include-hansol', String(enabled));
@@ -7621,6 +7682,9 @@ ${savedExplanation}
       resumeCoolingArchived,
       resumeSavedLearning,
       retryStudyGuide,
+      cbtExcludeCalculations,
+      cbtFilterSource,
+      rangePracticeItems,
       roundCards,
       roundsCollection,
       savedLearningSession,

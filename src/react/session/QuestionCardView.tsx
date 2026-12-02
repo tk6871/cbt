@@ -4,7 +4,17 @@ import { assetReading } from '../../cbt/printedStudy';
 import { removeExamProvider } from '../../cbt/examDisplayText';
 import { SourceImageStage } from '../reader/SourceImageStage';
 import { questionSubject, subjectLabel } from '../../cbt/printedSubject';
-import { Check, Flag, Pin, Sparkles, Star } from 'lucide-react';
+import {
+  Check,
+  Flag,
+  Image as ImageIcon,
+  Maximize2,
+  Minimize2,
+  Pin,
+  Sparkles,
+  Star,
+  Text,
+} from 'lucide-react';
 import { clsx as normalizeClass } from 'clsx';
 import { problemImage, problemImageHtml } from '../../cbt/problemImages';
 import { createPortal } from 'react-dom';
@@ -83,9 +93,18 @@ export function renderQuestionCardView(
   const canSwitch = Boolean(
     (m.hasPartReading || printAvailable || sourceTranscription?.question) && (sourcePhoto || m.hasPartReading)
   );
+  const sourceLabel = showingText ? '이미지로 보기' : '텍스트로 보기';
+  const SourceIcon = showingText ? ImageIcon : Text;
+  const FocusIcon = m.readingSize === 1 ? Minimize2 : Maximize2;
   const switchSource = canSwitch && (
-    <button type="button" onClick={() => m.setSourceImageOverride(!sourceImageOverride)}>
-      {showingText ? '이미지로 보기' : '텍스트로 보기'}
+    <button
+      type="button"
+      aria-label={sourceLabel}
+      title={sourceLabel}
+      onClick={() => m.setSourceImageOverride(!sourceImageOverride)}
+    >
+      <SourceIcon className="compact-tool-icon" size={16} aria-hidden="true" />
+      <span className="tool-label">{sourceLabel}</span>
     </button>
   );
   const reportOpen = workspace?.tools.some((entry) => entry.id === 'report:' + item.id);
@@ -207,11 +226,13 @@ export function renderQuestionCardView(
                   onClick={() => {
                     m.onAskAi?.();
                   }}
+                  aria-label="AI 질문"
+                  title="AI 질문"
                   className="ai-question-button"
                 >
                   <span className="utility-face">
                     <Sparkles size={15} aria-hidden="true" />
-                    AI 질문
+                    <span className="tool-label">AI 질문</span>
                   </span>
                 </button>
               ) : null}
@@ -224,7 +245,8 @@ export function renderQuestionCardView(
                   }
                   onClick={m.onReadingFocus}
                 >
-                  {m.readingSize === 1 ? '목록 보기' : '집중 보기'}
+                  <FocusIcon className="compact-tool-icon" size={16} aria-hidden="true" />
+                  <span className="tool-label">{m.readingSize === 1 ? '목록 보기' : '집중 보기'}</span>
                 </button>
               )}
               <button

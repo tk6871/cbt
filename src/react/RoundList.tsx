@@ -1,6 +1,6 @@
 /* 연도와 회차로 문제은행을 탐색하고 학습이나 시험을 열 수 있게 한다. */
 
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { LayoutGrid, List } from 'lucide-react';
 import type { VisualStyle } from '../cbt/storage';
 import { roundPhoto } from './themePhotos';
@@ -150,7 +150,15 @@ function RoundCard({ r, theme }: { r: StudyRound; theme: VisualStyle }) {
     </article>
   );
 }
-export function RoundList({ rows, theme }: { rows: StudyRound[]; theme: VisualStyle }) {
+export function RoundList({
+  rows,
+  theme,
+  filterControl,
+}: {
+  rows: StudyRound[];
+  theme: VisualStyle;
+  filterControl?: ReactNode;
+}) {
   const [list, setList] = useState(() => {
     try {
       return localStorage.getItem('cbt-round-view') === 'list';
@@ -179,6 +187,7 @@ export function RoundList({ rows, theme }: { rows: StudyRound[]; theme: VisualSt
   return (
     <div className={grouped ? 'round-library' : 'round-library-plain'}>
       <div className="round-library-tools">
+        {filterControl}
         {grouped && (
           <label className="round-year-picker">
             연도

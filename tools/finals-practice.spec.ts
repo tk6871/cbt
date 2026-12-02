@@ -128,6 +128,24 @@ test('에너지 기말 경계, 최신 중복 유지 및 숫자만 바뀐 계산 
     []
   );
 });
+test('해설의 세로 분수는 제외하고 단위와 Q/W를 설명하는 개념 문항은 남긴다', () => {
+  const concept = finalAuthoredItems[0];
+  const question = {
+    ...concept.question,
+    text: '효율의 정의로 옳은 것은?',
+    choices: ['열량', '동력', '온도', '압력'].map((text) => ({ text })),
+  };
+  for (const [html, expected] of [
+    ['Q/W, 단위는 kJ/kg', false],
+    ['<math><mfrac><mi>Q</mi><mi>W</mi></mfrac></math>', true],
+    [String.raw`\dfrac{Q}{W}`, true],
+  ] as const) {
+    expect(isTextbookCalculation({ ...concept, question: { ...question, explanationHtml: html } })).toBe(
+      expected
+    );
+  }
+});
+
 test('수업 예상 후보 선택과 같은 유형 제외는 원본을 바꾸지 않는다', () => {
   for (const subject of ['sports', 'metal'] as const) {
     const all = finalAuthoredItems.filter((i) => i.round.id.endsWith(subject));

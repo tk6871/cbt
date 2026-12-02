@@ -32,14 +32,14 @@ function expand<T>(groups: Groups<T>): Record<string, T> {
   return records;
 }
 
-let loading = false;
+let pending: Promise<void> | undefined;
 let retryAfter = 0;
 const failedSnapshot = () => retryAfter > 0;
 
 export function retryPrintedStudy() {
   clearRetry();
   retryAfter = 0;
-  return load();
+  return loadPrintedStudy();
 }
 let retryTimer: number | undefined;
 function clearRetry() {
@@ -48,11 +48,18 @@ function clearRetry() {
 }
 
 // 같은 전사 묶음을 여러 카드가 요청해도 하나의 공유 스냅샷만 만든다.
-async function load(retry = true) {
-  if (snapshot() || loading || Date.now() < retryAfter) return;
+export function loadPrintedStudy(retry = true): Promise<void> {
+  if (pending) return pending;
+  if (snapshot() || Date.now() < retryAfter) return Promise.resolve();
+  pending = fetchArchive(retry).finally(() => {
+    pending = undefined;
+  });
+  return pending;
+}
+
+async function fetchArchive(retry: boolean) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="cbt-study-data"]');
   if (!meta || document.documentElement.dataset.bundledAssets === 'true') return;
-  loading = true;
   try {
     const archive = await fetchJson<Archive>(meta.content, 60000, {
       integrity: meta.dataset.integrity,
@@ -74,11 +81,9 @@ async function load(retry = true) {
     if (retry && listeners.size) {
       retryTimer = window.setTimeout(() => {
         retryTimer = undefined;
-        if (listeners.size) void load(false);
+        if (listeners.size) void loadPrintedStudy(false);
       }, 10000);
     }
-  } finally {
-    loading = false;
   }
 }
 
@@ -86,12 +91,12 @@ if (typeof window !== 'undefined')
   window.addEventListener('online', () => {
     clearRetry();
     retryAfter = 0;
-    if (listeners.size) void load();
+    if (listeners.size) void loadPrintedStudy();
   });
 
 export function usePrintedStudy(enabled = true) {
   useEffect(() => {
-    if (enabled) void load();
+    if (enabled) void loadPrintedStudy();
   }, [enabled]);
   return useSyncExternalStore(subscribe, snapshot);
 }
