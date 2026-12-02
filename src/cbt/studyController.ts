@@ -124,7 +124,7 @@ import {
 } from './schoolQuestionBank';
 import { coolingCalculation, coolingPracticeSelection } from './coolingPractice';
 import { orderCoolingSimilar } from './coolingSimilarOrder';
-import { applyUiLabPreferences, useUiLab } from './uiLab';
+import { applyStudyAccent, setStudyAccent, studyAccent } from './studyAccent';
 import { isCalculationItem } from './calculationGuide';
 import {
   SCHOOL_EXAM_CATALOG_KEY,
@@ -641,12 +641,13 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const resolvedDisplayMode = window.CBT_DISPLAY_MODE || 'desktop';
   const savedFontFamily = localStorage.getItem('unified-cbt-font-family');
   const fontFamilyPreference = ref<FontFamilyPreference>(
-    savedFontFamily === 'regular' ||
+    savedFontFamily === 'clear-sans' ||
+      savedFontFamily === 'regular' ||
       savedFontFamily === 'bold' ||
       savedFontFamily === 'd2coding' ||
       savedFontFamily === 'd2coding-bold'
       ? savedFontFamily
-      : 'clear-sans'
+      : 'regular'
   );
   document.documentElement.dataset.fontFamily = fontFamilyPreference.value;
   const view = ref<ViewName>('home');
@@ -692,7 +693,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     sunjaeRotationChoices.includes(savedSunjaeRotationSeconds) ? savedSunjaeRotationSeconds : 180
   );
   const dynamicUiEnabled = ref(currentDynamicUiEnabled());
-  const { active: uiLabActive, motion: uiLabMotion } = useUiLab();
+  document.documentElement.dataset.uiMotion = 'full';
   const experimentalFeaturesEnabled = ref(
     localStorage.getItem('unified-cbt-experimental-features') !== 'false'
   );
@@ -1523,8 +1524,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const motionAllowed = computed(
     () =>
       dynamicUiEnabled.value &&
-      !prefersReducedMotion.value &&
-      (!uiLabActive.value || uiLabMotion.value !== 'off')
+      !prefersReducedMotion.value
   );
   const viewTransitionName = computed(() =>
     motionAllowed.value ? (navigationDirection.value > 0 ? 'view-forward' : 'view-backward') : ''
@@ -6761,7 +6761,7 @@ ${savedExplanation}
       sunjaeResultPhase.value = 'reveal';
       return;
     }
-    if (uiLabActive.value && result.passed && uiLabMotion.value !== 'off' && !prefersReducedMotion.value) {
+    if (result.passed && !prefersReducedMotion.value) {
       void import('canvas-confetti').then(({ default: confetti }) => {
         confetti({
           particleCount: 72,
@@ -6887,7 +6887,7 @@ ${savedExplanation}
   watch([view, roundsCollection], ([next, collection]) => {
     if (next === 'rounds' && collection === 'cooling' && !isJewelry) void loadCoolingMidterm();
   });
-  watch([theme, visualStyle], () => void nextTick(applyUiLabPreferences));
+  watch([theme, visualStyle], () => void nextTick(applyStudyAccent));
 
   async function requestStudyGuide(): Promise<void> {
     try {
@@ -7024,6 +7024,7 @@ ${savedExplanation}
     mobileModel: allowMobileModel.value,
     theme: theme.value,
     fontScale: fontScale.value,
+    accent: studyAccent.value,
     trackpadPaging: trackpadPaging.value,
     highDefinitionReading: highDefinitionReading.value,
     automaticExplanation: automaticExplanation.value,
@@ -7061,6 +7062,9 @@ ${savedExplanation}
       case 'theme':
         theme.value = change.value;
         applyTheme(change.value);
+        break;
+      case 'accent':
+        setStudyAccent(change.value);
         break;
       case 'trackpadPaging':
         trackpadPaging.value = change.value;

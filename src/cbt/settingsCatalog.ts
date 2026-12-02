@@ -2,7 +2,10 @@
 
 import { glassMaterials, type GlassMaterial } from '../react/glassMaterial';
 
+import type { StudyAccent } from './studyAccent';
+
 export interface SettingsValues {
+  accent: StudyAccent;
   trackpadPaging: boolean;
   glass: GlassMaterial;
   mobileModel: boolean;
@@ -71,6 +74,7 @@ export const settingsCategories: Array<{
 export const settingsHelp: Record<keyof SettingsValues, string> = {
   glass: '학습과 관리자 화면에 함께 적용합니다.',
   mobileModel: '설정을 켜도 해설에서 직접 열 때까지 3D 모형을 내려받지 않습니다.',
+  accent: '라이트·다크 화면에 적용할 강조 색상입니다.',
   trackpadPaging: 'Mac 트랙패드를 좌우로 밀어 풀이 페이지를 이동합니다.',
   highDefinitionReading: '이 기기에서 문제와 해설의 글씨, 줄 간격과 작은 안내의 대비를 높입니다.',
   automaticExplanation: '답을 맞히면 해설을 미리 보여줍니다.',
@@ -83,7 +87,7 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
   visualStyle:
     '색상과 캐릭터 표현을 바꿉니다. 정답·해설·학습 기록에는 영향을 주지 않습니다. 동적 UI를 켠 테마는 메뉴 배치와 전환 연출도 달라질 수 있습니다.',
   fontFamily:
-    '기본 글꼴은 맑은 고딕입니다. 기기에 맑은 고딕이 없으면 Noto Sans KR로 표시합니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 사진 속 글씨는 이미지 확대에서 확인할 수 있습니다.',
+    '기본 글꼴은 나눔고딕입니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 사진 속 글씨는 이미지 확대에서 확인할 수 있습니다.',
   display:
     '자동은 기기에 맞는 화면을 선택합니다. 원하는 화면이 아니면 직접 고를 수 있습니다. 이 항목은 화면을 다시 불러오므로 시험 중에는 다른 표시 설정부터 조절하는 것을 권장합니다.',
   dynamic:
@@ -104,6 +108,16 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '베타 학습 도구를 유지하면서 내 판단·메모 입력란만 숨길 수 있습니다. 킵·즐겨찾기·답안 선택과는 별개입니다.',
 };
 export const settingGroups: SettingGroup[] = [
+  {
+    key: 'accent',
+    title: '강조 색상',
+    description: '버튼과 선택한 항목의 색상을 고릅니다.',
+    category: 'appearance',
+    options: [
+      { value: 'blue', label: '블루' }, { value: 'emerald', label: '에메랄드' },
+      { value: 'violet', label: '바이올렛' }, { value: 'pink', label: '핑크' }, { value: 'yellow', label: '옐로' },
+    ],
+  },
   {
     key: 'trackpadPaging',
     title: '트랙패드로 문항 넘기기',
@@ -203,7 +217,7 @@ export const settingGroups: SettingGroup[] = [
     category: 'appearance',
     description: '메뉴와 문제 글꼴을 함께 바꿉니다.',
     options: [
-      { value: 'clear-sans', label: '맑은 고딕 (기본)' },
+      { value: 'clear-sans', label: '맑은 고딕' },
       { value: 'regular', label: '나눔고딕' },
       { value: 'bold', label: '나눔고딕 Bold' },
       { value: 'd2coding', label: 'D2Coding' },
