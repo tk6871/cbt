@@ -305,7 +305,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         answered,
         total,
         progress: total ? Math.round((answered / total) * 100) : 0,
-        canReset: answered > 0 || !!savedRoundLearning(round),
+        canReset: answered > 0 || !!saved || (!!eligible && roundAnswered(round) > 0),
         wrong: roundWrongGroupMap.value.get(round.id)?.items.length ?? 0,
         start: (s?: string) => startRound(round, 'learn', s),
         reset: () => resetRoundLearning(round),
@@ -770,6 +770,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     /iPad|iPhone|iPod/i.test(platformUserAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroidDevice = /Android/i.test(platformUserAgent);
+  const confirmCbtExit = () =>
+    !isNativeApp &&
+    !isIosDevice &&
+    !isAndroidDevice &&
+    !matchMedia('(max-width: 820px), (pointer: coarse)').matches;
   const installedWebApp = matchMedia('(display-mode: standalone)').matches;
   const showAndroidApkPopup = isAndroidDevice && !isNativeApp && !installedWebApp;
   const showAndroidApkPatchDownload = !isIosDevice;
@@ -3473,10 +3478,65 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   }
   function finalChoice(item: QuestionItem) {
     const saved = savedLearningSession.value;
-    if (saved?.title.startsWith('기말고사 · ') && saved.answers?.[item.id]) return saved.answers[item.id];
+    if (saved?.mode !== 'exam' && saved?.title.startsWith('기말고사 · ') && saved.answers[item.id]) {
+      return saved.answers[item.id];
+    }
     return bookForStudyId(item.id)
       ? textbookAnswers.value[item.id] || 0
       : roundLearningChoice(item.round, item.id);
+  }
+
+  function isSavedFinalRange(saved: SavedLearningSession | null, ids: Set<string>): boolean {
+    const savedIds = saved?.calculationReview?.answerOrder ?? saved?.itemIds ?? [];
+    return Boolean(
+      saved?.mode !== 'exam' &&
+      saved?.title.startsWith('기말고사 · ') &&
+      savedIds.length &&
+      savedIds.every((id) => ids.has(id))
+    );
+  }
+
+  function canResetFinalRange(items: QuestionItem[]): boolean {
+    return items.some((item) => finalChoice(item)) ||
+      isSavedFinalRange(savedLearningSession.value, new Set(items.map((item) => item.id)));
+  }
+
+  async function resetFinalRange(title: string, items: QuestionItem[]): Promise<void> {
+    if (!canResetFinalRange(items)) return;
+    if (!(await confirmStudyAction(
+      title + '의 학습 답안과 이어풀기 위치를 지울까요? 누적 학습 기록과 북마크는 유지됩니다.'
+    ))) return;
+
+    const ids = new Set(items.map((item) => item.id));
+    for (const item of items) saveLearningChoice(item, 0);
+
+    const saved = savedLearningSession.value;
+    if (isSavedFinalRange(saved, ids)) clearSavedLearningSession();
+    else if (
+      saved &&
+      saved.mode !== 'exam' &&
+      (saved.calculationReview?.answerOrder ?? saved.itemIds).some((id) => ids.has(id))
+    ) {
+      // 전체 문제 풀이처럼 여러 회차를 담은 경우 이 회차의 선택만 제거한다.
+      const { calculationReview } = saved;
+      writeSavedLearningSession({
+        ...saved,
+        answers: Object.fromEntries(Object.entries(saved.answers).filter(([id]) => !ids.has(id))),
+        calculationReview: calculationReview && {
+          ...calculationReview,
+          hiddenAnswers: Object.fromEntries(
+            Object.entries(calculationReview.hiddenAnswers).filter(([id]) => !ids.has(id))
+          ),
+        },
+        savedAt: Date.now(),
+      });
+    }
+    if (suspendedSession?.mode === 'learn' && suspendedSession.items.some((item) => ids.has(item.id))) {
+      suspendedSession = null;
+      suspendedExamResult = null;
+    }
+    void persistStudyStoreNow();
+    showToast('이 회차의 학습을 초기화했습니다.');
   }
   async function startFinalExam(
     subject: FinalSubject,
@@ -4076,7 +4136,10 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       void leaveSession();
       return;
     }
-    if (session.value && !session.value.finished && !target.sessionId && !approvedSessionBack) {
+    if (
+      session.value && !session.value.finished && !target.sessionId && !approvedSessionBack &&
+      confirmCbtExit()
+    ) {
       restoringSessionCursor = true;
       history.forward();
       return;
@@ -4324,6 +4387,11 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       calculationReview: active.calculationReview,
       savedAt: Date.now(),
     };
+    writeSavedLearningSession(saved);
+    saveCoolingArchive(saved);
+  }
+
+  function writeSavedLearningSession(saved: SavedLearningSession): void {
     try {
       localStorage.setItem(learningSessionStorageKey, JSON.stringify(saved));
       localSaveState.value = 'saved';
@@ -4333,7 +4401,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     studyStore.progress ||= {};
     studyStore.progress[learningSessionProgressKey] = saved;
     savedLearningSession.value = saved;
-    saveCoolingArchive(saved);
   }
 
   function scheduleLearningSessionSave(): void {
@@ -5395,11 +5462,15 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     if (!active || active.finished || active.mode !== 'learn') return;
     if (choice) active.answers[item.id] = choice;
     else delete active.answers[item.id];
+    saveLearningChoice(item, choice);
+  }
+
+  function saveLearningChoice(item: QuestionItem, choice: number): void {
     const progress = (studyStore.progress ||= {});
     if (bookForStudyId(item.id)) saveTextbookAnswer(progress, item.id, choice);
     const resets = (progress.learningAnswerResetAtV1 ||= {}) as Record<string, number>;
     // A positive timestamp suppresses the old attempt on re-entry. A negative one undoes a reset.
-    const at = Math.max(Date.now(), Math.abs(resets[item.id] || 0) + 1);
+    const at = Math.max(Date.now(), Math.abs(resets[item.id] || 0) + 1, studyStore.attempts[item.id]?.at || 0);
     resets[item.id] = choice ? -at : at;
   }
 
@@ -5594,21 +5665,30 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   async function leaveSession(nextView?: ViewName): Promise<void> {
     const active = session.value;
     if (!active || experienceTransitionPhase.value === 'session-leaving' || resolveLeaveRequest) return;
-    if (!active.finished) {
+    if (!active.finished && confirmCbtExit()) {
       leaveConfirmation.value = active.mode;
       const leave = await new Promise<boolean>((resolve) => {
         resolveLeaveRequest = resolve;
       });
       if (!leave || session.value !== active) return;
+    }
+    experienceTransitionPhase.value = 'session-leaving';
+    if (!active.finished) {
       saveActiveLearningSession();
       if (localSaveState.value === 'error') {
+        experienceTransitionPhase.value = null;
         showToast('답을 이 기기에 저장하지 못했어요.');
         return;
       }
-      await persistStudyStoreNow();
+      try {
+        await persistStudyStoreNow();
+      } catch {
+        experienceTransitionPhase.value = null;
+        showToast('학습 기록을 이 기기에 저장하지 못했어요.');
+        return;
+      }
     }
     sendCurrentSessionOnExit();
-    experienceTransitionPhase.value = 'session-leaving';
     await waitForMotion(180);
     const current = ownHistoryState();
     if (!nextView && current?.sessionId === session.value?.id) {
@@ -7268,6 +7348,8 @@ ${savedExplanation}
       openPwaRecoveryFromError,
       openQualificationRounds,
       startFinalExam,
+      canResetFinalRange,
+      resetFinalRange,
       loadFinalPool,
       finalChoice,
       openRegularRounds,

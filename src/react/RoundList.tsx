@@ -1,7 +1,7 @@
 /* 연도와 회차로 문제은행을 탐색하고 학습이나 시험을 열 수 있게 한다. */
 
 import { Fragment, useState, type ReactNode } from 'react';
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, RotateCcw } from 'lucide-react';
 import type { VisualStyle } from '../cbt/storage';
 import { roundPhoto } from './themePhotos';
 import { StudyChoiceOverlay } from './StudyChoiceOverlay';
@@ -59,18 +59,7 @@ function RoundCard({ r, theme }: { r: StudyRound; theme: VisualStyle }) {
       )}
       <header>
         <span>{r.qualification}</span>
-        <div className="round-header-actions">
-          {!r.school && <b>{r.year}년</b>}
-          <button
-            type="button"
-            className="round-reset"
-            aria-label={r.title + ' 학습 초기화'}
-            disabled={!r.canReset}
-            onClick={r.reset}
-          >
-            초기화
-          </button>
-        </div>
+        {!r.school && <b>{r.year}년</b>}
       </header>
       {r.record && (
         <div className={'round-record-badge' + (r.record.latest ? ' latest' : '')}>
@@ -146,6 +135,16 @@ function RoundCard({ r, theme }: { r: StudyRound; theme: VisualStyle }) {
             오답 {r.wrong}개
           </button>
         )}
+        <button
+          type="button"
+          className="study-control round-mode-button round-reset"
+          aria-label={'회차 초기화 · ' + r.title}
+          disabled={!r.canReset}
+          onClick={r.reset}
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          회차 초기화
+        </button>
       </footer>
     </article>
   );

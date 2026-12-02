@@ -7,6 +7,7 @@ const saved = (page: Page) =>
 
 test('에너지 실제 회차를 문항 수로 전환하고 제외·과목 선택의 실시간 개수와 같은 범위를 연다', async ({
   page,
+  hasTouch,
 }) => {
   await page.goto('./?safe=1#/study/school-energy');
   const total = page.locator('[data-final-filter-count]'),
@@ -39,7 +40,7 @@ test('에너지 실제 회차를 문항 수로 전환하고 제외·과목 선�
   await expect(page.locator('#session-question-1 .subject-divider')).toContainText('2과목');
   await expect.poll(async () => (await saved(page)).itemIds?.length).toBe(count);
   await page.goBack();
-  await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  if (!hasTouch) await page.getByRole('button', { name: '저장하고 나가기' }).click();
   await expect(first.getByRole('button', { name: /풀이 과목.*2과목/ })).toBeVisible();
   await expect(page.getByLabel('계산문제 제외', { exact: true })).toBeChecked();
   await expect(first.locator('[data-range-count]')).toHaveAttribute('data-range-count', String(count));

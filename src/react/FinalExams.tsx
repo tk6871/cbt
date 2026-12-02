@@ -4,7 +4,7 @@ import { CalculationPractice } from './CalculationPractice';
 import { QuestionComparison } from './QuestionComparison';
 import { confirmStudyAction } from '../cbt/studyConfirmation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Flame, Forklift, Layers, Snowflake, Trophy, Shuffle } from 'lucide-react';
+import { ArrowRight, BookOpen, Flame, Forklift, Layers, RotateCcw, Snowflake, Trophy, Shuffle } from 'lucide-react';
 import type { QuestionItem, StudyMode } from '../cbt/types';
 import { finalNames, type FinalSubject } from '../cbt/finalCourseBank';
 import {
@@ -45,12 +45,22 @@ type Props = {
   pool: (s: FinalSubject) => Promise<QuestionItem[]>;
   choice: (i: QuestionItem) => number;
   start: (s: FinalSubject, m: StudyMode, o: FinalOptions) => Promise<void>;
+  canReset: (items: QuestionItem[]) => boolean;
+  reset: (title: string, items: QuestionItem[]) => Promise<void>;
   open: (v: StudyView) => void;
   children: ReactNode;
   subject?: FinalSubject;
 };
 
-function ModeButtons({ go, disabled = false }: { go: (m: StudyMode) => void; disabled?: boolean }) {
+function ModeButtons({
+  go,
+  disabled = false,
+  reset,
+}: {
+  go: (m: StudyMode) => void;
+  disabled?: boolean;
+  reset?: { disabled: boolean; run: () => void };
+}) {
   return (
     <div className="final-mode-actions">
       {(['learn', 'exam'] as const).map((m) => (
@@ -64,6 +74,17 @@ function ModeButtons({ go, disabled = false }: { go: (m: StudyMode) => void; dis
           {m === 'learn' ? '학습모드' : 'CBT 시험모드'}
         </button>
       ))}
+      {reset && (
+        <button
+          type="button"
+          className="study-control round-mode-button round-reset"
+          disabled={reset.disabled}
+          onClick={reset.run}
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          회차 초기화
+        </button>
+      )}
     </div>
   );
 }
@@ -73,7 +94,9 @@ function SubjectRoom({
   pool,
   choice,
   start,
-}: Pick<Props, 'open' | 'pool' | 'choice' | 'start'> & { subject: FinalSubject }) {
+  canReset,
+  reset,
+}: Pick<Props, 'open' | 'pool' | 'choice' | 'start' | 'canReset' | 'reset'> & { subject: FinalSubject }) {
   const [items, setItems] = useState<QuestionItem[] | null>(null),
     [retry, setRetry] = useState(0),
     [error, setError] = useState(false);
@@ -490,6 +513,13 @@ function SubjectRoom({
                   <footer>
                     <ModeButtons
                       disabled={busy || filterWaiting || !r.playable.length}
+                      reset={{
+                        disabled: busy || !canReset(r.items),
+                        run: async () => {
+                          await reset(finalNames[subject] + ' · ' + r.title, r.items);
+                          refresh((value) => value + 1);
+                        },
+                      }}
                       go={(m) =>
                         void launch(m, {
                           range: r.index,

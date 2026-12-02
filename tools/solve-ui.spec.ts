@@ -162,7 +162,7 @@ test('교재 풀이의 저장·AI 질문·신고도 같은 글꼴과 버튼 크�
   await visibleButtonStyles(buttons, defaultFont, buttonHeight(info.project.name), true);
 });
 
-test('10문제·4문제 배치와 풀이 저장을 마우스 전후 이동 및 새로고침 뒤에 복원한다', async ({ page }, info) => {
+test('10문제·4문제 배치와 풀이 저장을 뒤로·앞으로 이동 및 새로고침 뒤에 복원한다', async ({ page, hasTouch }, info) => {
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('./?safe=1#/study/school-sports');
   const full = page.locator('.final-tool').filter({ hasText: '전체 문제' });
@@ -185,12 +185,15 @@ test('10문제·4문제 배치와 풀이 저장을 마우스 전후 이동 및 �
   await expect(card.locator('.choice-button').first()).toHaveAttribute('aria-pressed', 'true');
   await page.goBack();
   const exit = page.getByRole('dialog', { name: '풀이를 나갈까요?' });
-  await expect(exit.getByRole('button', { name: '계속 풀기' })).toBeFocused();
-  await exit.press('Escape');
-  await expect(card).toBeVisible();
-  await page.goBack();
-  await exit.getByRole('button', { name: '저장하고 나가기' }).click();
+  if (!hasTouch) {
+    await expect(exit.getByRole('button', { name: '계속 풀기' })).toBeFocused();
+    await exit.press('Escape');
+    await expect(card).toBeVisible();
+    await page.goBack();
+    await exit.getByRole('button', { name: '저장하고 나가기' }).click();
+  }
   await expect(full).toBeVisible();
+  await expect(exit).toHaveCount(0);
   await page.goForward();
   await expect(card.locator('.choice-button').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(count).toHaveValue('4');

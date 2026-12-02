@@ -641,30 +641,10 @@
   justify-content: space-around;
 }
 
-.round-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-.round-header-actions .round-reset {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 0.35rem;
-  background: transparent;
-  color: var(--muted);
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-}
-.round-reset:enabled:hover {
-  color: var(--text);
-  text-decoration: underline;
-}
-.round-reset:focus-visible {
-  outline: 2px solid var(--primary);
-}
-.round-reset:disabled {
-  opacity: 0.5;
+.round-card footer button.round-reset {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding-inline: 0.7rem;
 }
 .question-card .explanation-title {
   flex-wrap: wrap;

@@ -238,7 +238,7 @@ test('주관식 두 문제와 체육·제관 예상 연습이 열린다', async 
     await page.goto('./?safe=1#/study/school');
   }
 });
-test('냉동 교재 8개 범위에서 선택한 60문제와 쪽수·풀이 기록을 다시 연다', async ({ page }) => {
+test('냉동 교재 8개 범위에서 선택한 60문제와 쪽수·풀이 기록을 다시 연다', async ({ page, hasTouch }) => {
   await page.goto('./?safe=1#/study/school');
   await page.getByRole('button', { name: '냉동공학', exact: true }).click();
   await expect(page.locator('.final-range')).toHaveCount(8);
@@ -261,7 +261,7 @@ test('냉동 교재 8개 범위에서 선택한 60문제와 쪽수·풀이 기�
     )
     .toBe(1);
   await page.goBack();
-  await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  if (!hasTouch) await page.getByRole('button', { name: '저장하고 나가기' }).click();
   await expect(page).toHaveURL(/school-cooling$/);
   await expect(course).toContainText('최근 선택');
   await expect(course).toContainText('풀이 1/60');

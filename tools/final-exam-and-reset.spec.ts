@@ -223,7 +223,7 @@ test('회차 카드의 초기화는 확인한 회차의 학습 답과 이어풀�
       return { attempts, wrong, history, bookmarks };
     });
   await page.goto(route);
-  const reset = card(target).getByRole('button', { name: /학습 초기화$/ });
+  const reset = card(target).getByRole('button', { name: /^회차 초기화/ });
   await expect(reset).toBeDisabled();
   await pick(target, 1);
   await pick(other, 2);
@@ -249,6 +249,39 @@ test('회차 카드의 초기화는 확인한 회차의 학습 답과 이어풀�
   await card(target).getByRole('button', { name: '학습모드', exact: true }).click();
   await expect.poll(async () => (await saved(page)).page).toBe(0);
   expect((await saved(page)).answers).toEqual({});
+});
+
+test('기말 회차 초기화는 선택한 범위의 교재 답만 지운다', async ({ page, hasTouch }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?safe=1#/study/school-cooling');
+  const rounds = page.locator('.final-range');
+  const first = rounds.nth(0);
+  const second = rounds.nth(1);
+  const reset = first.getByRole('button', { name: '회차 초기화', exact: true });
+  await expect(reset).toBeVisible();
+  await expect(reset).toBeDisabled();
+
+  for (const round of [first, second]) {
+    await round.getByRole('button', { name: '학습모드', exact: true }).click();
+    await page.locator('#session-question-1 .choice-button:visible').first().click();
+    await page.getByRole('button', { name: '뒤로가기', exact: true }).click();
+    const exit = page.getByRole('dialog', { name: '풀이를 나갈까요?' });
+    if (!hasTouch) await exit.getByRole('button', { name: '저장하고 나가기' }).click();
+    await expect(round).toBeVisible();
+    await expect(exit).toHaveCount(0);
+    await expect(round.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  }
+
+  const other = await saved(page);
+  await reset.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('냉동공학 · 1회');
+  await dialog.getByRole('button', { name: '확인', exact: true }).click();
+  await expect(reset).toBeDisabled();
+  await page.reload();
+  await expect(first.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await expect(second.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  expect((await saved(page)).answers).toEqual(other.answers);
 });
 
 test('풀이 도구와 해설 버튼을 좁은 화면에서도 읽고 사용할 수 있다', async ({ page }, info) => {

@@ -1992,6 +1992,8 @@ export function renderStudy(m: StudyController['model']) {
                         start={m.startFinalExam}
                         pool={m.loadFinalPool}
                         choice={m.finalChoice}
+                        canReset={m.canResetFinalRange}
+                        reset={m.resetFinalRange}
                       >
                         {savedLearningSession?.qualificationKey === SCHOOL_EXAM_CATALOG_KEY &&
                         !coolingSavedSession ? (
