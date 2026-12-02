@@ -1,12 +1,124 @@
-/* 학습 검색어와 보기 조건을 입력받고 조회 결과를 표시한다. */
+/* 문제 검색과 즐겨찾기 화면에 같은 문항 미리보기를 표시한다. */
 
 import type { SearchViewModel } from '../../cbt/studyController';
-import { clsx as normalizeClass } from 'clsx';
+import type { QuestionItem } from '../../cbt/types';
+import { Star } from 'lucide-react';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
-export function renderSearchView(m: SearchViewModel) {
+
+function QuestionResults({
+  model,
+  items,
+  showSchoolActions = false,
+}: {
+  model: SearchViewModel;
+  items: QuestionItem[];
+  showSchoolActions?: boolean;
+}) {
   const {
     addSearchItemToSchool,
     beginSession,
+    isJewelry,
+    normalizedSchoolSubject,
+    restoredImageTheme,
+    schoolExamData,
+    searchSetId,
+  } = model;
+  return (
+    <div className="question-library search-library">
+      {items.map((item) => (
+        <article key={item.id}>
+          <header>
+            <span>
+              {[
+                item.round.shortQualification || item.round.qualification,
+                item.round.year ? `${item.round.year}년` : '',
+                normalizedSchoolSubject(item),
+              ].filter(Boolean).join(' · ')}
+            </span>
+            <b>{item.question.number}번</b>
+          </header>
+          <QuestionLibraryPreview
+            item={item}
+            text={item.question.text || ''}
+            imageTheme={restoredImageTheme}
+          />
+          <footer>
+            <span>{item.question.sourcePage || item.round.session || item.round.title}</span>
+            <button
+              type="button"
+              className="study-control"
+              onClick={() => {
+                const label = item.round.year ? `${item.round.year}년 ` : '';
+                void beginSession('learn', label + item.question.number + '번', [item]);
+              }}
+            >
+              문제 열기 →
+            </button>
+            {showSchoolActions && !isJewelry ? (
+              <button
+                type="button"
+                onClick={() => {
+                  addSearchItemToSchool(item);
+                }}
+              >
+                {schoolExamData.questionSets
+                  ?.find((set) => set.id === searchSetId)
+                  ?.itemIds.includes(item.id)
+                  ? '✓ 시험지에 담음'
+                  : '+ 시험지에 담기'}
+              </button>
+            ) : null}
+          </footer>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function renderBookmarksView(model: SearchViewModel) {
+  const { beginSession, bookmarksLoading, loadBookmarks, missingBookmarkCount, savedBookmarkItems } = model;
+  return (
+    <>
+      <section className="search-command">
+        <h1>즐겨찾기</h1>
+        <p role="status">
+          {bookmarksLoading ? '저장한 문제를 불러오는 중입니다…' : `저장한 문제 ${savedBookmarkItems.length}개`}
+        </p>
+        {savedBookmarkItems.length > 0 && (
+          <button
+            type="button"
+            className="study-control"
+            disabled={bookmarksLoading}
+            onClick={() => void beginSession('learn', '즐겨찾기 복습', savedBookmarkItems)}
+          >
+            즐겨찾기 풀기
+          </button>
+        )}
+        {!bookmarksLoading && missingBookmarkCount > 0 && (
+          <p>
+            문제 {missingBookmarkCount}개를 불러오지 못했습니다.{' '}
+            <button type="button" className="study-control" onClick={() => void loadBookmarks()}>
+              다시 불러오기
+            </button>
+          </p>
+        )}
+      </section>
+      {savedBookmarkItems.length > 0 && <QuestionResults model={model} items={savedBookmarkItems} />}
+      {!bookmarksLoading && !missingBookmarkCount && !savedBookmarkItems.length && (
+        <section className="empty-state">
+          <span>
+            <Star aria-hidden="true" />
+          </span>
+          <h2>즐겨찾기에 저장한 문제가 없습니다</h2>
+          <p>풀이 화면에서 별표를 눌러 문제를 저장할 수 있어요.</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+export function renderSearchView(m: SearchViewModel) {
+  const {
     bookmarkRoundFilter,
     bookmarkRounds,
     bookmarkedCatalogItems,
@@ -14,11 +126,9 @@ export function renderSearchView(m: SearchViewModel) {
     displayedSearchResults,
     isJewelry,
     newSearchSetTitle,
-    normalizedSchoolSubject,
     openView,
     prepareSearchScope,
     requestSearch,
-    restoredImageTheme,
     schoolExamData,
     searchBookmarksOnly,
     searchCatalogKeys,
@@ -174,9 +284,9 @@ export function renderSearchView(m: SearchViewModel) {
           onClick={() => {
             m.searchBookmarksOnly = !searchBookmarksOnly;
           }}
-          className={normalizeClass(['bookmark-search-toggle', { active: searchBookmarksOnly }])}
+          className="study-control bookmark-search-toggle"
         >
-          {'★ '}
+          <Star size={15} aria-hidden="true" />
           {searchBookmarksOnly ? '즐겨찾기만 보는 중' : '즐겨찾기 문제만 보기'}
         </button>
         {searchBookmarksOnly ? (
@@ -224,52 +334,7 @@ export function renderSearchView(m: SearchViewModel) {
         )}
       </div>
       {displayedSearchResults.length ? (
-        <div className="question-library search-library">
-          {displayedSearchResults.map((item) => (
-            <article key={item.id}>
-              <header>
-                <span>
-                  {item.round.shortQualification || item.round.qualification}
-                  {' · '}
-                  {item.round.year}
-                  {'년 · '}
-                  {normalizedSchoolSubject(item)}
-                </span>
-                <b>{item.question.number}번</b>
-              </header>
-              <QuestionLibraryPreview
-                item={item}
-                text={item.question.text || ''}
-                imageTheme={restoredImageTheme}
-              />
-              <footer>
-                <span>{item.round.session || item.round.title}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    beginSession('learn', `${item.round.year}년 ${item.question.number}번`, [item]);
-                  }}
-                >
-                  문제 열기 →
-                </button>
-                {!isJewelry ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addSearchItemToSchool(item);
-                    }}
-                  >
-                    {schoolExamData.questionSets
-                      ?.find((set) => set.id === searchSetId)
-                      ?.itemIds.includes(item.id)
-                      ? '✓ 시험지에 담음'
-                      : '+ 시험지에 담기'}
-                  </button>
-                ) : null}
-              </footer>
-            </article>
-          ))}
-        </div>
+        <QuestionResults model={m} items={displayedSearchResults} showSchoolActions />
       ) : searchBookmarksOnly ? (
         <section className="empty-state">
           <span>★</span>

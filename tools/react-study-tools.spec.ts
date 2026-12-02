@@ -8,6 +8,40 @@ async function open(page: Page, view: string) {
   await page.goto('./?safe=1#/study/' + view);
 }
 
+test('메인 메뉴에서 저장한 문제만 열고 새로고침 후에도 복습한다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  page.setDefaultTimeout(15000);
+  await page.route('**/functions/v1/cbt-analytics', (route) => route.abort());
+  await page.goto('./?safe=1#/study/rounds');
+  const round = page.locator('#round-card-hvac-20160306');
+  await round.getByRole('button', { name: '학습모드', exact: true }).click();
+  const card = page.locator('#session-question-1');
+  await card.getByRole('button', { name: '북마크 추가', exact: true }).click();
+  await expect(card.getByRole('button', { name: '북마크 제거', exact: true })).toBeVisible();
+
+  await page.goto('about:blank');
+  await page.goto('./?safe=1');
+  const menu = page.locator('.sidebar nav');
+  const bookmarks = menu.getByRole('button', { name: '즐겨찾기', exact: true });
+  await bookmarks.waitFor({ state: 'attached' });
+  if (!(await bookmarks.isVisible())) {
+    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+  }
+  await bookmarks.click();
+  const favorites = page.locator('[data-react-view="bookmarks"]');
+  await expect(favorites.getByRole('heading', { name: '즐겨찾기', exact: true })).toBeVisible();
+  await expect(favorites.locator('.question-library article')).toHaveCount(1);
+
+  await page.reload();
+  await expect(favorites.getByRole('status')).toHaveText('저장한 문제 1개');
+  await favorites.getByRole('button', { name: '즐겨찾기 풀기' }).click();
+  await expect(page.locator('.question-columns .question-card')).toHaveCount(1);
+  await card.getByRole('button', { name: '북마크 제거', exact: true }).click();
+  await page.goto('about:blank');
+  await page.goto('./?safe=1#/study/bookmarks');
+  await expect(favorites.getByRole('heading', { name: '즐겨찾기에 저장한 문제가 없습니다' })).toBeVisible();
+});
+
 test('검색·복수 출처·계산 연습과 보조 화면의 정상 진입', async ({ page }) => {
   await open(page, 'search');
   const query = page.getByPlaceholder(/냉동사이클/);

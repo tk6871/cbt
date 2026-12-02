@@ -30,7 +30,7 @@ import { handleStudyOverlayHistory } from './studyOverlayHistory';
 import { readStudyPreference, writeStudyPreference } from './studyInputPreferences';
 import { bindMacHorizontalSwipe, blockedStudyKey } from './studyGestures';
 import { saveTextbookAnswer, textbookAnswersIn } from './textbookAnswerProgress';
-import { renderSearchView } from '../react/tools/SearchView';
+import { renderBookmarksView, renderSearchView } from '../react/tools/SearchView';
 import { renderCalculationView } from '../react/tools/CalculationView';
 import { renderGuideView } from '../react/tools/GuideView';
 import { renderCoachView } from '../react/tools/CoachView';
@@ -834,6 +834,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     'history',
     'wrong',
     'search',
+    'bookmarks',
     'calculation',
     'guide',
     'coach',
@@ -1411,6 +1412,14 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const bookmarkedCatalogItems = computed(() =>
     searchableCatalogItems.value.filter((item) => studyStore.bookmarks.includes(item.id))
   );
+  const savedBookmarkIds = computed(() => [...new Set(studyStore.bookmarks)].reverse());
+  const savedBookmarkItems = computed(() =>
+    savedBookmarkIds.value.flatMap((id) => itemMap.value.get(id) ?? targetItemMap.get(id) ?? [])
+  );
+  const missingBookmarkCount = computed(
+    () => savedBookmarkIds.value.length - savedBookmarkItems.value.length
+  );
+  const bookmarksLoading = ref(false);
   const bookmarkRounds = computed(() => {
     const rows = new Map<string, { id: string; label: string; year: number; count: number }>();
     bookmarkedCatalogItems.value.forEach((item) => {
@@ -1525,6 +1534,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         history: '학습 내역',
         wrong: '오답노트',
         search: '문제 검색',
+        bookmarks: '즐겨찾기',
         calculation: '계산문제만 풀기',
         guide: studyGuidePages.value[selectedKey.value]?.title || '시험 자료실',
         coach: '합격 엔진',
@@ -3175,6 +3185,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       home: '.android-app-promo,.simpsons-home-hero,.qualification-card,.study-builder,.subject-strip article,.start-actions button,.progress-panel dl > div,.home-release-card',
       wrong: '.tool-hero,.question-library article,.empty-state',
       search: '.search-command,.search-summary,.question-library article,.empty-state',
+      bookmarks: '.search-command,.search-summary,.question-library article,.empty-state',
       stats: '.stats-hero,.stats-grid article,.subject-report,.subject-row',
       updates: '.patch-heading,.patch-timeline article',
     };
@@ -4250,6 +4261,23 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         searchError.value = '선택한 문제 자료를 불러오지 못했습니다. 다시 시도해 주세요.';
     } finally {
       if (sequence === searchLoadSequence) searchLoading.value = false;
+    }
+  }
+
+  let bookmarkLoadSequence = 0;
+  async function loadBookmarks(): Promise<void> {
+    const sequence = ++bookmarkLoadSequence;
+    // 저장된 문제의 종목과 교재만 연다. 검색의 종목·검색어와 독립적으로 복습할 수 있다.
+    const resolvedIds = new Set(savedBookmarkItems.value.map((item) => item.id));
+    const missingIds = savedBookmarkIds.value.filter((id) => !resolvedIds.has(id));
+    bookmarksLoading.value = missingIds.length > 0;
+    if (!missingIds.length) return;
+    try {
+      await ensureItemSources(missingIds);
+    } catch {
+      // 이미 읽은 문항은 보여 주고 아직 못 연 문항 수와 다시 불러오기 버튼을 표시한다.
+    } finally {
+      if (sequence === bookmarkLoadSequence) bookmarksLoading.value = false;
     }
   }
 
@@ -6565,6 +6593,9 @@ ${savedExplanation}
   watch(view, (next) => {
     if (next === 'search') void prepareSearchScope();
   });
+  watch([view, savedBookmarkIds], ([next]) => {
+    if (next === 'bookmarks') void loadBookmarks();
+  });
   watch([view, roundsCollection], ([next, collection]) => {
     if (next === 'rounds' && collection === 'cooling' && !isJewelry) void loadCoolingMidterm();
   });
@@ -6959,15 +6990,19 @@ ${savedExplanation}
     bookmarkRoundFilter,
     bookmarkRounds,
     bookmarkedCatalogItems,
+    bookmarksLoading,
     catalogs,
     displayedSearchResults,
     isJewelry,
+    loadBookmarks,
+    missingBookmarkCount,
     newSearchSetTitle,
     normalizedSchoolSubject,
     openView,
     prepareSearchScope,
     requestSearch,
     restoredImageTheme,
+    savedBookmarkItems,
     schoolExamData,
     searchBookmarksOnly,
     searchCatalogKeys,
@@ -7270,6 +7305,7 @@ ${savedExplanation}
       rangeRounds,
       reactHome,
       renderCalculationView,
+      renderBookmarksView,
       renderCoachView,
       renderExamSessionView,
       renderGradeView,

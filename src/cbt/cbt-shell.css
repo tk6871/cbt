@@ -3163,7 +3163,7 @@ img {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
-.question-library article footer button {
+.question-library article footer button:not(.study-control) {
   color: var(--primary);
   background: transparent;
   font-size: 0.61rem;
@@ -5334,24 +5334,7 @@ img {
   font-size: 0.52rem;
 }
 .bookmark-search-toggle {
-  min-height: 40px;
   margin-top: 14px;
-  padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line));
-  border-radius: 999px;
-  color: var(--primary);
-  background: var(--surface);
-  font-size: 0.62rem;
-  font-weight: 850;
-}
-.bookmark-search-toggle.active {
-  border-color: #e4a51a;
-  color: #7d5500;
-  background: #fff3c8;
-}
-:root[data-theme='dark'] .bookmark-search-toggle.active {
-  color: #ffd978;
-  background: #4a370d;
 }
 .bookmark-round-filter {
   width: min(520px, 100%);

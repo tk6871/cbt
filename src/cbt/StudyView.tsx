@@ -7,6 +7,7 @@ import { GemLighting } from '../react/GemLighting';
 import { Fragment, lazy, Suspense } from 'react';
 import type { QuestionItem, StudyMode } from './types';
 import { clsx as normalizeClass } from 'clsx';
+import { Star } from 'lucide-react';
 import { problemImage, problemImageHtml } from './problemImages';
 import QuestionCard from '../react/session/QuestionCard';
 import RoundsLoading from '../react/RoundsLoading';
@@ -139,6 +140,7 @@ export function renderStudy(m: StudyController['model']) {
     quickPreset,
     rangeRounds,
     reactHome,
+    renderBookmarksView,
     renderCalculationView,
     renderCoachView,
     renderExamSessionView,
@@ -531,6 +533,17 @@ export function renderStudy(m: StudyController['model']) {
                   )}
                 </span>
                 {'문제 검색'}
+              </button>
+              <button
+                type="button"
+                onClick={() => routeFromMenu('bookmarks')}
+                aria-current={view === 'bookmarks' ? 'page' : undefined}
+                className={normalizeClass([{ active: view === 'bookmarks' }])}
+              >
+                <span data-theme-symbol="★">
+                  <Star size={19} aria-hidden="true" />
+                </span>
+                즐겨찾기
               </button>
               <button
                 onClick={() => {
@@ -2521,6 +2534,10 @@ export function renderStudy(m: StudyController['model']) {
                       <div style={{ display: 'contents' }} data-react-view={'search-view'}>
                         {renderSearchView(searchViewModel)}
                       </div>
+                    ) : view === 'bookmarks' ? (
+                      <div style={{ display: 'contents' }} data-react-view="bookmarks">
+                        {renderBookmarksView(searchViewModel)}
+                      </div>
                     ) : view === 'calculation' ? (
                       <div style={{ display: 'contents' }} data-react-view={'calculation-view'}>
                         {renderCalculationView(calculationViewModel)}
@@ -2921,6 +2938,20 @@ export function renderStudy(m: StudyController['model']) {
                         <strong>기말고사</strong>
                       </button>
                     )}
+                    <button
+                      type={'button'}
+                      onClick={() => {
+                        m.nativeMoreOpen = false;
+                        openView('bookmarks');
+                      }}
+                      aria-current={view === 'bookmarks' ? 'page' : undefined}
+                      className={normalizeClass([{ active: view === 'bookmarks' }])}
+                    >
+                      <span>
+                        <Star size={19} aria-hidden="true" />
+                      </span>
+                      <strong>즐겨찾기</strong>
+                    </button>
                     <button
                       type={'button'}
                       onClick={() => {

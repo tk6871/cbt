@@ -16,6 +16,7 @@ export const studyViews = [
   'history',
   'wrong',
   'search',
+  'bookmarks',
   'calculation',
   'guide',
   'coach',
