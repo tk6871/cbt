@@ -97,3 +97,42 @@
     min-height: 40px;
   }
 }
+
+/* 계산 세션은 풀이 카드 안에 같은 글꼴로 인쇄식과 답을 표시한다. */
+.calculation-reason {
+  display: inline-block;
+  margin-inline-start: 0.6rem;
+  color: var(--primary);
+  font-size: 0.85em;
+}
+.calculation-working {
+  overflow-x: auto;
+  margin-block: 6px;
+}
+.calculation-answer-section img,
+.calculation-compact-card img {
+  max-width: 100%;
+  height: auto;
+}
+.calculation-answer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--primary);
+  margin-block: 6px;
+}
+
+.calculation-review-controls {
+  margin-block: 8px;
+}
+.calculation-review-controls select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 0;
+}
+.calculation-answer-section {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}

@@ -284,11 +284,11 @@ function SubjectRoom({
             <CalculationPractice
               items={items}
               subject={subject}
-              start={(set, label) =>
+              start={(set, label, review) =>
                 start(subject, 'learn', {
                   expected: false,
                   exclude: false,
-                  calculationSet: { ids: set.map((item) => item.id), label },
+                  calculationSet: { ids: set.map((item) => item.id), label, review },
                 })
               }
             />

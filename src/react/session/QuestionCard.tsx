@@ -55,6 +55,7 @@ export interface QuestionCardFields {
 }
 export interface QuestionCardProps extends QuestionCardFields {
   id?: string;
+  calculationFooter?: import('react').ReactNode;
   readingSize?: number;
   onReadingFocus?: () => void;
   onChoose?: (choice: number) => void;

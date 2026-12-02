@@ -149,6 +149,17 @@ export type QuestionItem = {
 export type StudyMode = 'learn' | 'exam';
 export type CurriculumScope = 'all-mapped' | 'current' | 'legacy-original';
 
+// 계산 목록에서 범위를 바꿔도 숨겨진 문항의 답·킵과 정렬을 복원한다.
+export type CalculationReview = {
+  answerOrder: string[];
+  reasons: Record<string, string>;
+  priority: boolean;
+  sort: 'answer' | 'number';
+  compact: boolean;
+  hiddenAnswers: Record<string, number>;
+  hiddenKept: string[];
+};
+
 export type SessionState = {
   qualificationKey?: string;
   id: string;
@@ -164,6 +175,7 @@ export type SessionState = {
   finished: boolean;
   resultSent: boolean;
   calculationMode?: boolean;
+  calculationReview?: CalculationReview;
 };
 
 export type AttemptRecord = {

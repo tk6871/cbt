@@ -192,6 +192,7 @@ import type {
   QuestionItem,
   Round,
   SessionState,
+  CalculationReview,
   StudyMode,
 } from './types';
 
@@ -423,6 +424,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     startedAt: number;
     remainingSeconds?: number;
     calculationMode?: boolean;
+    calculationReview?: CalculationReview;
     savedAt: number;
   };
   type ClearedLearningSession = {
@@ -3525,6 +3527,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     const saved = savedLearningSession.value;
     if (
       saved?.title === title &&
+      Boolean(saved.calculationReview) === Boolean(options.calculationSet) &&
       saved.mode === mode &&
       saved.itemIds.length === items.length &&
       items.every((item, index) => item.id === saved.itemIds[index])
@@ -3541,6 +3544,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     await beginSession(mode, title, items, answers, {
       qualificationKey: SCHOOL_EXAM_CATALOG_KEY,
       calculationMode: Boolean(options.calculationSet),
+      calculationReview: options.calculationSet?.review,
       anchor,
     });
     if (options.expected && session.value?.title === title)
@@ -4303,6 +4307,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       startedAt: active.startedAt,
       remainingSeconds: active.remainingSeconds,
       calculationMode: active.calculationMode,
+      calculationReview: active.calculationReview,
       savedAt: Date.now(),
     };
     try {
@@ -4351,6 +4356,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       qualificationKey?: string;
       sessionId?: string;
       calculationMode?: boolean;
+      calculationReview?: CalculationReview;
       page?: number;
       pageSize?: number;
       activeItemId?: string;
@@ -4392,6 +4398,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     examResult.value = null;
     sessionMenuOpen.value = false;
     learningJumpNumber.value = '';
+    calculationReviewItems = new Map(options.calculationReview ? items.map(item => [item.id, item]) : []);
     shallow(items);
     session.value = {
       qualificationKey: options.qualificationKey,
@@ -4422,6 +4429,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       finished: false,
       resultSent: false,
       calculationMode: options.calculationMode,
+      calculationReview: options.calculationReview,
     };
     const initialIndex =
       options.page != null
@@ -4486,7 +4494,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       };
     }
     try {
-      await ensureItemSources(saved.itemIds);
+      await ensureItemSources(saved.calculationReview?.answerOrder ?? saved.itemIds);
     } catch {
       showToast('이어풀기 문제를 불러오지 못했습니다. 저장 기록은 유지됩니다.');
       return;
@@ -4516,6 +4524,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return beginSession(saved.mode || 'learn', saved.title, items, saved.answers, {
       anchor,
       calculationMode: saved.calculationMode,
+      calculationReview: saved.calculationReview,
       page: saved.page,
       pageSize: saved.pageSize,
       activeItemId: saved.activeItemId,
@@ -5075,6 +5084,41 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function sessionSubjectNumber(item: QuestionItem): number {
     if (!session.value) return 1;
     return [...new Set(session.value.items.map((entry) => entry.subject))].indexOf(item.subject) + 1;
+  }
+
+  // 전체/유력 전환은 현재 세션 안에서 처리해 풀이 이력과 브라우저 뒤로가기를 유지한다.
+  let calculationReviewItems = new Map<string, QuestionItem>();
+  function updateCalculationReview(change: Partial<Pick<CalculationReview, 'compact' | 'sort' | 'priority'>>) {
+    const active = session.value;
+    const review = active?.calculationReview;
+    if (!active || !review) return;
+    const next = { ...review, ...change };
+    if (change.sort !== undefined || change.priority !== undefined) {
+      const ids = next.answerOrder.filter(id => !next.priority || next.reasons[id]);
+      const items = ids.flatMap(id =>
+        calculationReviewItems.get(id) ?? itemMap.value.get(id) ?? targetItemMap.get(id) ?? []
+      );
+      if (!items.length || items.length !== ids.length) {
+        showToast('이 범위의 문항을 불러오지 못했습니다.');
+        return;
+      }
+      if (next.sort === 'number') items.sort((a, b) => a.question.number - b.question.number);
+      const visible = new Set(ids);
+      const answers = Object.entries({ ...review.hiddenAnswers, ...active.answers });
+      const kept = [...new Set([...review.hiddenKept, ...active.kept])];
+      next.hiddenAnswers = Object.fromEntries(answers.filter(([id]) => !visible.has(id)));
+      next.hiddenKept = kept.filter(id => !visible.has(id));
+      active.answers = Object.fromEntries(answers.filter(([id]) => visible.has(id)));
+      active.kept = kept.filter(id => visible.has(id));
+      shallow(items);
+      active.items = items;
+      active.page = 0;
+      activeSessionItemId.value = items[0].id;
+      explicitSessionItemId = '';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    active.calculationReview = next;
+    saveActiveLearningSession();
   }
 
   function goToPage(page: number): void {
@@ -6749,6 +6793,8 @@ ${savedExplanation}
   });
 
   const examSessionViewModel = proxyRefs({
+    updateCalculationReview,
+    spaceScope,
     activateSessionItem,
     activeSessionItem,
     adjustFontScale,

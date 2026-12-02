@@ -2490,8 +2490,11 @@ export function renderStudy(m: StudyController['model']) {
                                       key={selectedKey}
                                       items={m.selectedItems}
                                       space={spaceScope}
-                                      start={(items, label) =>
-                                        beginSession('learn', selectedCatalog.name + ' · ' + label, items, {}, { calculationMode: true })
+                                      start={(items, label, review) =>
+                                        beginSession('learn', selectedCatalog.name + ' · ' + label, items, {}, {
+                                          calculationMode: true,
+                                          calculationReview: review,
+                                        })
                                       }
                                     />
                                     <QuestionComparison
@@ -3037,8 +3040,11 @@ export function renderStudy(m: StudyController['model']) {
               onChoose: chooseTextbookAnswer,
               onBookmark: toggleBookmark,
               onAi: prepareAiQuestion,
-              onStart: (payload: { items: QuestionItem[]; mode: StudyMode; label: string }) =>
-                beginSession(payload.mode, payload.label, payload.items),
+              onStart: (payload) =>
+                beginSession(payload.mode, payload.label, payload.items, {}, {
+                  calculationMode: Boolean(payload.calculationReview),
+                  calculationReview: payload.calculationReview,
+                }),
             }}
           />
         </Suspense>

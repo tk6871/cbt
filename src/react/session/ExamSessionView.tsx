@@ -4,6 +4,7 @@ import './session.css';
 import { clsx as normalizeClass } from 'clsx';
 import { ArrowLeft, RotateCcw, Calculator, Menu, NotebookPen, Settings } from 'lucide-react';
 import QuestionCard from './QuestionCard';
+import { CalculationReading, CalculationReviewControls } from './CalculationReview';
 import type { ExamSessionViewModel } from '../../cbt/studyController';
 import { useState } from 'react';
 import { useStudyWorkspace } from '../StudyWorkspace';
@@ -325,6 +326,12 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             </details>
           ) : null}
           <>
+            {session.calculationReview && (
+              <CalculationReviewControls
+                review={session.calculationReview}
+                change={m.updateCalculationReview}
+              />
+            )}
             <div
               key={`${session.page}-${session.pageSize}`}
               className={normalizeClass(['question-columns', { 'reading-one': session.pageSize === 1 }])}
@@ -344,49 +351,66 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                       custom={session.items.indexOf(item) % session.pageSize}
                       className="study-question-motion"
                     >
-                      <QuestionCard
-                        {...{
-                          id: `session-question-${session.items.indexOf(item) + 1}`,
-                          item: item,
-                          mode: session.mode,
-                          selected: session.answers[item.id],
-                          readingSize: session.pageSize,
-                          onReadingFocus: () => toggleSessionQuestionFocus(item),
-                          subjectStart: isSubjectStart(item),
-                          subjectNumber: sessionSubjectNumber(item),
-                          displayNumber: session.items.indexOf(item) + 1,
-                          bookmarked: studyStore.bookmarks.includes(item.id),
-                          kept: session.kept.includes(item.id),
-                          calculationMode: session.calculationMode,
-                          imageAnswerMode: answerLayout === 'hotspot' ? 'hotspot' : 'buttons',
-                          answerLayout: answerLayout,
-                          hotspotIndicator: hotspotIndicator,
-                          restoredImageTheme: restoredImageTheme,
-                          solveLayout: solveLayoutMode,
-                          active:
-                            (solveLayoutMode === 'comcbt' ||
-                              sessionTitle.startsWith('기말고사 · ') ||
-                              item.round.kind === 'textbook-pages') &&
-                            activeSessionItem?.id === item.id,
-                          finalBook:
-                            sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
-                          onChoose: (event: Parameters<typeof chooseAnswer>[1]) => {
-                            chooseAnswer(item, event);
-                          },
-                          onToggleBookmark: () => {
-                            toggleBookmark(item);
-                          },
-                          onToggleKeep: () => {
-                            toggleKeep(item);
-                          },
-                          onAskAi: () => {
-                            prepareAiQuestion(item);
-                          },
-                          onActivate: () => {
-                            activateSessionItem(item);
-                          },
-                        }}
-                      />
+                      {session.calculationReview?.compact ? (
+                        <CalculationReading
+                          item={item}
+                          number={session.items.indexOf(item) + 1}
+                          review={session.calculationReview}
+                          space={m.spaceScope}
+                        />
+                      ) : (
+                        <QuestionCard
+                          {...{
+                            id: `session-question-${session.items.indexOf(item) + 1}`,
+                            item: item,
+                            calculationFooter: session.calculationReview && (
+                              <CalculationReading
+                                item={item}
+                                number={session.items.indexOf(item) + 1}
+                                review={session.calculationReview}
+                                space={m.spaceScope}
+                              />
+                            ),
+                            mode: session.mode,
+                            selected: session.answers[item.id],
+                            readingSize: session.pageSize,
+                            onReadingFocus: () => toggleSessionQuestionFocus(item),
+                            subjectStart: isSubjectStart(item),
+                            subjectNumber: sessionSubjectNumber(item),
+                            displayNumber: session.items.indexOf(item) + 1,
+                            bookmarked: studyStore.bookmarks.includes(item.id),
+                            kept: session.kept.includes(item.id),
+                            calculationMode: session.calculationMode,
+                            imageAnswerMode: answerLayout === 'hotspot' ? 'hotspot' : 'buttons',
+                            answerLayout: answerLayout,
+                            hotspotIndicator: hotspotIndicator,
+                            restoredImageTheme: restoredImageTheme,
+                            solveLayout: solveLayoutMode,
+                            active:
+                              (solveLayoutMode === 'comcbt' ||
+                                sessionTitle.startsWith('기말고사 · ') ||
+                                item.round.kind === 'textbook-pages') &&
+                              activeSessionItem?.id === item.id,
+                            finalBook:
+                              sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
+                            onChoose: (event: Parameters<typeof chooseAnswer>[1]) => {
+                              chooseAnswer(item, event);
+                            },
+                            onToggleBookmark: () => {
+                              toggleBookmark(item);
+                            },
+                            onToggleKeep: () => {
+                              toggleKeep(item);
+                            },
+                            onAskAi: () => {
+                              prepareAiQuestion(item);
+                            },
+                            onActivate: () => {
+                              activateSessionItem(item);
+                            },
+                          }}
+                        />
+                      )}
                     </motion.div>
                   ))}
                 </div>

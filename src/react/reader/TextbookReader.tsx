@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { HansolRecovery } from '../../cbt/hansolRecovery';
 import { useSnapshot } from 'valtio';
 import QuestionCard from '../session/QuestionCard';
-import type { QuestionItem, StudyMode } from '../../cbt/types';
+import type { CalculationReview, QuestionItem, StudyMode } from '../../cbt/types';
 import { BookSurface } from './BookSurface';
 import { ContentsTree } from './ContentsTree';
 import type { NavigationTab } from './BookNavigator';
@@ -59,7 +59,7 @@ interface Props {
   onChoose(item: QuestionItem, choice: number): void;
   onBookmark(item: QuestionItem): void;
   onAi(item: QuestionItem): void;
-  onStart(payload: { items: QuestionItem[]; mode: StudyMode; label: string }): Promise<void>;
+  onStart(payload: { items: QuestionItem[]; mode: StudyMode; label: string; calculationReview?: CalculationReview }): Promise<void>;
 }
 const directById = new Map(textbookDirectSources.map((row) => [row.id, row]));
 const latest = bookContents.hansol.find((node) => node.id === 'hansol-latest')!.children!;
@@ -357,8 +357,8 @@ export default function TextbookReader(p: Props) {
                   <summary>범위 풀이 설정</summary>
                   <CalculationPractice
                     items={reviewItems}
-                    start={(items, label) =>
-                      p.onStart({ items, mode: 'learn', label: textbookNames[book] + ' · ' + label })
+                    start={(items, label, review) =>
+                      p.onStart({ items, mode: 'learn', calculationReview: review, label: textbookNames[book] + ' · ' + label })
                     }
                   />
                   <QuestionComparison items={reviewItems} scope={book === 'energy' ? '에너지 교재 전체' : '공조 교재 전체'} />

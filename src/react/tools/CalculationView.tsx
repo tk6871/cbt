@@ -48,13 +48,13 @@ export function renderCalculationView(m: CalculationViewModel) {
           <CalculationPractice
             items={m.selectedItems}
             space={m.spaceScope}
-            start={(items, label) =>
+            start={(items, label, review) =>
               beginSession(
                 'learn',
                 selectedCatalog.name + ' · ' + label,
                 items,
                 {},
-                { calculationMode: true }
+                { calculationMode: true, calculationReview: review }
               )
             }
           />

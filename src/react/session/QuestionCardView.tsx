@@ -572,6 +572,7 @@ export function renderQuestionCardView(
             document.body
           )}
         </>
+        {m.calculationFooter}
       </article>
     </>
   );

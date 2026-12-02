@@ -1,5 +1,5 @@
 /* 계산 제외와 같은 판정으로 문항을 모으고 교재·회차의 확인 가능한 근거로 우선 학습 대상을 표시한다. */
-import type { QuestionItem } from './types';
+import type { CalculationReview, QuestionItem } from './types';
 import { energyFamily, energyPick } from './energyFinal';
 import { curated, originalRound } from './finalSelection';
 import type { FinalSubject } from './finalCourseBank';
@@ -88,4 +88,23 @@ export function calculatorAnswer(item: QuestionItem) {
   const unit = match[2].replace(/^\[(.+)\]$/, '$1').replace(/\s+/g, '');
   if (unit && !units.test(unit)) return;
   return match[1].replaceAll(',', '');
+}
+
+// 최초 목록의 정답값 순서를 저장해 범위를 바꾸거나 풀이를 다시 열 때도 공유한다.
+export function prepareCalculationReview(items: QuestionItem[], subject?: FinalSubject) {
+  const rows = calculationRows(items, subject).map((row) => ({
+    ...row,
+    number: Number(calculatorAnswer(row.item) ?? Infinity),
+  }));
+  rows.sort((a, b) => a.number - b.number || a.item.question.number - b.item.question.number);
+  const review: CalculationReview = {
+    answerOrder: rows.map((row) => row.item.id),
+    reasons: Object.fromEntries(rows.filter((row) => row.reason).map((row) => [row.item.id, row.reason])),
+    priority: false,
+    sort: 'answer',
+    compact: false,
+    hiddenAnswers: {},
+    hiddenKept: [],
+  };
+  return { items: rows.map((row) => row.item), review };
 }

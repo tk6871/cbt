@@ -1,7 +1,7 @@
 /* 기말 선택에서 공유하는 자료와 처리 규칙을 정의한다. */
 
 import { authoredMeta, type FinalSubject } from './finalCourseBank';
-import type { QuestionItem } from './types';
+import type { CalculationReview, QuestionItem } from './types';
 import { energyKey, energyPick, energyPool } from './energyFinal';
 import { forkliftQuota } from './forkliftFinal';
 import { filterBookPractice, type BookPracticeFilters, type ReviewMatch } from './textbookPracticeFilters';
@@ -73,7 +73,7 @@ export function curated(i: QuestionItem, subject?: FinalSubject) {
 export const finalRangeSizes = ['actual', '20', '30', '40', '50', '60', '70', '80'] as const;
 export type FinalRangeSize = (typeof finalRangeSizes)[number];
 export type FinalOptions = {
-  calculationSet?: { ids: string[]; label: string };
+  calculationSet?: { ids: string[]; label: string; review: CalculationReview };
   expected: boolean;
   exclude: boolean;
   count?: number;
