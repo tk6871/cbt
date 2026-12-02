@@ -344,7 +344,35 @@
       ],
     },
   };
+  const roundResetRelease = {
+    date: '2026.12.03',
+    title: '회차 초기화와 모바일 뒤로가기',
+    summary: '회차 카드에서 학습 답을 초기화하고 휴대전화에서 풀이를 저장한 뒤 바로 돌아갑니다.',
+    changes: [
+      '기출과 기말 연습 회차의 학습 버튼 옆에 회차 초기화를 표시합니다.',
+      '휴대전화와 태블릿 CBT에서 확인창 없이 풀이를 저장하고 뒤로 이동합니다.',
+    ],
+    source: {
+      base: '0d7c4fc1e5b90856f4979ff392cf0af234bfa7de',
+      commit: '233b07b9cfa6026bad0dfc26a9d3ff1f0810ef74',
+      files: [
+        { path: 'src/react/RoundList.tsx', description: '기출 회차 초기화를 학습 버튼 아래에 표시합니다.' },
+        { path: 'src/react/FinalExams.tsx', description: '기말 연습 회차를 각각 초기화할 수 있습니다.' },
+        { path: 'src/cbt/studyController.ts', description: '선택 회차의 답을 초기화하고 모바일 뒤로가기에서 풀이를 저장합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...roundResetRelease, version: '6.9.3', scope: 'industrial' },
+    {
+      ...roundResetRelease,
+      version: '4.1.4',
+      scope: 'jewelry',
+      changes: [
+        '기출 회차의 학습 버튼 옆에 회차 초기화를 표시합니다.',
+        '휴대전화와 태블릿 CBT에서 확인창 없이 풀이를 저장하고 뒤로 이동합니다.',
+      ],
+    },
     { ...bookmarkSubjectsRelease, version: '6.9.2', scope: 'industrial' },
     {
       ...bookmarkSubjectsRelease,
@@ -9635,8 +9663,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.9.2';
-  changelog.versions.jewelry = '4.1.3';
-  changelog.currentVersion = '6.9.2';
+  changelog.versions.industrial = '6.9.3';
+  changelog.versions.jewelry = '4.1.4';
+  changelog.currentVersion = '6.9.3';
   window.CBT_CHANGELOG = changelog;
 })();
