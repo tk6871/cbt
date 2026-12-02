@@ -276,11 +276,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                     <X size={15} />
                   </button>
                 </header>
-                <motion.div
-                  key={active.id}
-                  initial={motionEnabled ? { opacity: 0 } : false}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.16 }}
+                <div
                   className="study-glass-body"
                   hidden={folded}
                   onFocusCapture={activeExplanation ? stopAutoClose : undefined}
@@ -305,12 +301,23 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                       ))}
                     </div>
                   )}
-                  {activeExplanation && !activeExplanation.expanded ? (
-                    <div className="study-glass-preview">{activeExplanation.preview}</div>
+                  {activeExplanation ? (
+                    <motion.div
+                      key={active.id}
+                      initial={motionEnabled ? { opacity: 0 } : false}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      {activeExplanation.expanded ? (
+                        active.content
+                      ) : (
+                        <div className="study-glass-preview">{activeExplanation.preview}</div>
+                      )}
+                    </motion.div>
                   ) : (
                     active.content
                   )}
-                </motion.div>
+                </div>
               </motion.section>
             )
           : tools.map((tool, order) => (

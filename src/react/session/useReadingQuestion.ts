@@ -10,6 +10,7 @@ export function useReadingQuestion(enabled: boolean, onChange: (card: HTMLElemen
     if (!enabled) return;
     let previous: HTMLElement | null = null;
     let frame = 0;
+    let lastScrollY = window.scrollY;
     function follow(card: HTMLElement | null) {
       if (!card || card === previous) return;
       previous = card;
@@ -41,6 +42,8 @@ export function useReadingQuestion(enabled: boolean, onChange: (card: HTMLElemen
     function scroll(event: Event) {
       if (event.target instanceof Element && event.target.closest('[data-react-view="study-tools"], dialog'))
         return;
+      if (window.scrollY === lastScrollY) return;
+      lastScrollY = window.scrollY;
       if (!frame) frame = requestAnimationFrame(measure);
     }
     document.addEventListener('pointerdown', select, true);
