@@ -56,15 +56,6 @@ export function renderPatchView(m: PatchViewModel) {
           ) : null}
           <button
             type="button"
-            onClick={() => {
-              openView('showcase');
-            }}
-            className="feature-lab-entry"
-          >
-            ◉ 신기술 학습관 NEW
-          </button>
-          <button
-            type="button"
             disabled={updateChecking}
             onClick={() => {
               checkForUpdate(true);

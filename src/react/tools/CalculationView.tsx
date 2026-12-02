@@ -5,9 +5,7 @@ import { clsx as normalizeClass } from 'clsx';
 import QuestionLibraryPreview from '../QuestionLibraryPreview';
 import { problemImage } from '../../cbt/problemImages';
 import { lazy, Suspense } from 'react';
-import { OptionalTool } from '../OptionalTool';
 const MathFormula = lazy(() => import('../practical/MathFormula'));
-const FormulaWorkbench = lazy(() => import('./FormulaWorkbench'));
 export function renderCalculationView(m: CalculationViewModel) {
   const {
     beginSession,
@@ -49,14 +47,6 @@ export function renderCalculationView(m: CalculationViewModel) {
         <div>
           <button
             type="button"
-            onClick={() => {
-              m.formulaWorkbenchOpen = !formulaWorkbenchOpen;
-            }}
-          >
-            {formulaWorkbenchOpen ? '수식 실험실 닫기' : '수식 계산 실험'}
-          </button>
-          <button
-            type="button"
             disabled={!filteredCalculationRows.length}
             onClick={() => {
               startCalculationLearning(20);
@@ -66,15 +56,6 @@ export function renderCalculationView(m: CalculationViewModel) {
           </button>
         </div>
       </section>
-      {formulaWorkbenchOpen ? (
-        <OptionalTool title="수식 계산 실험실">
-          <FormulaWorkbench
-            onClose={() => {
-              m.formulaWorkbenchOpen = false;
-            }}
-          />
-        </OptionalTool>
-      ) : null}
       {selectedCatalog.key === 'hvac' || selectedCatalog.key === 'hvac-hansol' ? (
         <section className="calculator-memory-sheet">
           <header>

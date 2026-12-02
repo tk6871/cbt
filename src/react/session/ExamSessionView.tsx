@@ -35,15 +35,11 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
     adjustFontScale,
     answerLayout,
     answeredCount,
-    betaModeMeta,
-    betaQuestionMeta,
     chooseAnswer,
     coolingSessionActive,
     currentItemColumns,
     darkActive,
-    examPace,
     examSheetOpen,
-    experimentalFeaturesEnabled,
     fontScale,
     formattedTime,
     goToNextKept,
@@ -65,7 +61,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
     panelCalculator,
     panelNotes,
     prepareAiQuestion,
-    questionJudgmentEnabled,
     questionTransitionName,
     resetLearning,
     restoredImageTheme,
@@ -77,9 +72,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
     sessionSubjectNumber,
     sessionTitle,
     setFontScale,
-    setQuestionConfidence,
-    setQuestionMistakeReason,
-    setQuestionStudyNote,
     toggleSessionQuestionFocus,
     settingsOpen,
     solveLayoutMode,
@@ -269,13 +261,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
             <strong>{keptCount}</strong>
           </button>
         </div>
-        {examPace ? (
-          <div aria-live="polite" className={normalizeClass(['beta-exam-pace', `is-${examPace.tone}`])}>
-            <b>β 속도 예측</b>
-            <strong>{examPace.label}</strong>
-            <span>{examPace.detail}</span>
-          </div>
-        ) : null}
       </header>
       <main className="session-main">
         <StudySessionControls model={m} />
@@ -357,10 +342,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                             activeSessionItem?.id === item.id,
                           finalBook:
                             sessionTitle.startsWith('기말고사 · ') && item.round.kind === 'textbook-pages',
-                          experimentalFeatures: experimentalFeaturesEnabled && questionJudgmentEnabled,
-                          confidence: betaModeMeta(item.id, session.mode).confidence,
-                          mistakeReason: betaModeMeta(item.id, session.mode).reason,
-                          studyNote: betaQuestionMeta(item.id).note,
                           onChoose: (event: Parameters<typeof chooseAnswer>[1]) => {
                             chooseAnswer(item, event);
                           },
@@ -375,15 +356,6 @@ export function renderExamSessionView(m: ExamSessionViewModel) {
                           },
                           onActivate: () => {
                             activateSessionItem(item);
-                          },
-                          onSetConfidence: (event: Parameters<typeof setQuestionConfidence>[1]) => {
-                            setQuestionConfidence(item, event);
-                          },
-                          onSetMistakeReason: (event: Parameters<typeof setQuestionMistakeReason>[1]) => {
-                            setQuestionMistakeReason(item, event);
-                          },
-                          onUpdateStudyNote: (event: Parameters<typeof setQuestionStudyNote>[1]) => {
-                            setQuestionStudyNote(item, event);
                           },
                         }}
                       />

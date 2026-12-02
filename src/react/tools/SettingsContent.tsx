@@ -18,13 +18,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
     displayPreference,
     setDisplayPreference,
     matches,
-    dynamicUiEnabled,
-    setDynamicUiEnabled,
-    experimentalFeaturesEnabled,
-    setExperimentalFeatures,
     emit,
-    questionJudgmentEnabled,
-    setQuestionJudgmentEnabled,
     solveLayoutMode,
     setSolveLayoutMode,
     isJewelry,
@@ -147,121 +141,6 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             <strong>PC</strong>
             <span>데스크톱 화면</span>
             <small>PC 배치 고정</small>
-          </button>
-        </div>
-      </section>
-      <section
-        data-setting="dynamic"
-        style={{ display: matches('dynamic') ? undefined : 'none' }}
-        className="setting-group"
-      >
-        <span>동적 UI</span>
-        <p className="setting-description">
-          켜면 새 배치와 자연스러운 화면 전환을 사용합니다. 끄면 v2.4.2 방식의 기존 배치와 즉시 전환으로
-          돌아갑니다.
-        </p>
-        <div className="dynamic-ui-options">
-          <button
-            aria-pressed={dynamicUiEnabled}
-            onClick={() => {
-              setDynamicUiEnabled(true);
-            }}
-            className={dynamicUiEnabled ? 'active' : ''}
-          >
-            <strong>ON</strong>
-            <span>새 동적 UI</span>
-            <small>기본 설정</small>
-          </button>
-          <button
-            aria-pressed={!dynamicUiEnabled}
-            onClick={() => {
-              setDynamicUiEnabled(false);
-            }}
-            className={!dynamicUiEnabled ? 'active' : ''}
-          >
-            <strong>OFF</strong>
-            <span>기존 UI</span>
-            <small>v2.4.2 호환</small>
-          </button>
-        </div>
-      </section>
-      <section
-        data-setting="experimental"
-        style={{ display: matches('experimental') ? undefined : 'none' }}
-        className="setting-group experimental-setting"
-      >
-        <span>실험 기능 전체</span>
-        <p className="setting-description">
-          확신도·실수 원인·문제 메모·시험 속도 예측을 한 번에 켜고 끕니다. OFF하면 기존 v3.5.4 문제 화면과
-          바로 비교할 수 있고 저장한 기록은 지우지 않습니다.
-        </p>
-        <div className="dynamic-ui-options experimental-options">
-          <button
-            aria-pressed={experimentalFeaturesEnabled}
-            onClick={() => {
-              setExperimentalFeatures(true);
-            }}
-            className={experimentalFeaturesEnabled ? 'active' : ''}
-          >
-            <strong>β ON</strong>
-            <span>베타 기능 사용</span>
-            <small>현재 적용</small>
-          </button>
-          <button
-            aria-pressed={!experimentalFeaturesEnabled}
-            onClick={() => {
-              setExperimentalFeatures(false);
-            }}
-            className={!experimentalFeaturesEnabled ? 'active' : ''}
-          >
-            <strong>OFF</strong>
-            <span>기존 화면</span>
-            <small>v3.5.4 비교</small>
-          </button>
-        </div>
-        {experimentalFeaturesEnabled && !context.session ? (
-          <button
-            type="button"
-            onClick={() => {
-              emit('action', 'beta');
-            }}
-            className="experimental-open-button"
-          >
-            베타 학습 도구 열기 →
-          </button>
-        ) : null}
-      </section>
-      <section
-        data-setting="judgment"
-        style={{ display: matches('judgment') ? undefined : 'none' }}
-        className="setting-group experimental-setting"
-      >
-        <span>내 판단·메모</span>
-        <p className="setting-description">
-          문제 아래의 확신도·실수 원인·내 메모만 따로 표시합니다. OFF해도 기존 기록은 삭제하지 않습니다.
-        </p>
-        <div className="dynamic-ui-options experimental-options">
-          <button
-            aria-pressed={questionJudgmentEnabled}
-            onClick={() => {
-              setQuestionJudgmentEnabled(true);
-            }}
-            className={questionJudgmentEnabled ? 'active' : ''}
-          >
-            <strong>ON</strong>
-            <span>판단·메모 표시</span>
-            <small>문제 아래 열기</small>
-          </button>
-          <button
-            aria-pressed={!questionJudgmentEnabled}
-            onClick={() => {
-              setQuestionJudgmentEnabled(false);
-            }}
-            className={!questionJudgmentEnabled ? 'active' : ''}
-          >
-            <strong>OFF</strong>
-            <span>숨기기</span>
-            <small>기본값</small>
           </button>
         </div>
       </section>
@@ -660,7 +539,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
       >
         <span>답안 선택 방식</span>
         <p className="setting-description">
-          베타가 아닌 정식 설정입니다. 복원 이미지 문제의 답안 표시만 바뀌며 학습 기록에는 영향을 주지
+          복원 이미지 문제의 답안 표시만 바뀌며 학습 기록에는 영향을 주지
           않습니다.
         </p>
         <div className="answer-layout-options">
@@ -835,13 +714,10 @@ function settingsModel({
   const setFontFamilyPreference = (value: SettingsValues['fontFamily']) => change('fontFamily', value);
   const setVisualStyle = (value: SettingsValues['visualStyle']) => change('visualStyle', value);
   const setDisplayPreference = (value: SettingsValues['display']) => change('display', value);
-  const setDynamicUiEnabled = (value: SettingsValues['dynamic']) => change('dynamic', value);
   const setSolveLayoutMode = (value: SettingsValues['solveLayout']) => change('solveLayout', value);
   const setAnswerLayout = (value: SettingsValues['answerLayout']) => change('answerLayout', value);
   const setHotspotIndicator = (value: SettingsValues['indicator']) => change('indicator', value);
   const setRestoredImageTheme = (value: SettingsValues['imageTheme']) => change('imageTheme', value);
-  const setExperimentalFeatures = (value: SettingsValues['experimental']) => change('experimental', value);
-  const setQuestionJudgmentEnabled = (value: SettingsValues['judgment']) => change('judgment', value);
   const setSunjaeRotationSeconds = (value: SettingsValues['rotation']) => change('rotation', value);
   function matches(key: string) {
     return visible.has(key);
@@ -867,26 +743,20 @@ function settingsModel({
     fontFamilyPreference: values.fontFamily,
     visualStyle: values.visualStyle,
     displayPreference: values.display,
-    dynamicUiEnabled: values.dynamic,
     solveLayoutMode: values.solveLayout,
     answerLayout: values.answerLayout,
     hotspotIndicator: values.indicator,
     restoredImageTheme: values.imageTheme,
     explanationDisplay: values.explanationDisplay,
-    experimentalFeaturesEnabled: values.experimental,
-    questionJudgmentEnabled: values.judgment,
     sunjaeRotationSeconds: values.rotation,
     setFontScale,
     setFontFamilyPreference,
     setVisualStyle,
     setDisplayPreference,
-    setDynamicUiEnabled,
     setSolveLayoutMode,
     setAnswerLayout,
     setHotspotIndicator,
     setRestoredImageTheme,
-    setExperimentalFeatures,
-    setQuestionJudgmentEnabled,
     setSunjaeRotationSeconds,
   };
 }

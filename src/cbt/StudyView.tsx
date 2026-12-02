@@ -44,7 +44,6 @@ export function renderStudy(m: StudyController['model']) {
     applyUpdate,
     availableYears,
     beginSession,
-    betaViewModel,
     bookForStudyId,
     calculationViewModel,
     canShareAiQuestion,
@@ -91,7 +90,6 @@ export function renderStudy(m: StudyController['model']) {
     examSessionViewModel,
     examSheetOpen,
     experienceTransitionPhase,
-    experimentalFeaturesEnabled,
     gradeViewModel,
     guideError,
     guideLoaded,
@@ -139,7 +137,6 @@ export function renderStudy(m: StudyController['model']) {
     quickPreset,
     rangeRounds,
     reactHome,
-    renderBetaView,
     renderCalculationView,
     renderCoachView,
     renderExamSessionView,
@@ -148,7 +145,6 @@ export function renderStudy(m: StudyController['model']) {
     renderHistoryView,
     renderPatchView,
     renderSearchView,
-    renderShowcaseView,
     renderStatsView,
     renderWrongView,
     replayHistoryRecord,
@@ -182,7 +178,6 @@ export function renderStudy(m: StudyController['model']) {
     shareAiQuestion,
     showAndroidApkPopup,
     showHydrationSkeleton,
-    showcaseViewModel,
     sidebarThemeStyle,
     simpsonsBurnsImage,
     simpsonsFunnyImageAt,
@@ -2525,14 +2520,6 @@ export function renderStudy(m: StudyController['model']) {
                     ) : view === 'coach' ? (
                       <div style={{ display: 'contents' }} data-react-view={'coach-view'}>
                         {renderCoachView(coachViewModel)}
-                      </div>
-                    ) : view === 'beta' ? (
-                      <div style={{ display: 'contents' }} data-react-view={'beta-view'}>
-                        {renderBetaView(betaViewModel)}
-                      </div>
-                    ) : view === 'showcase' ? (
-                      <div style={{ display: 'contents' }} data-react-view={'showcase-view'}>
-                        {renderShowcaseView(showcaseViewModel)}
                       </div>
                     ) : view === 'stats' ? (
                       <div style={{ display: 'contents' }} data-react-view={'stats-view'}>

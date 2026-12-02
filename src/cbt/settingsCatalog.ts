@@ -16,14 +16,11 @@ export interface SettingsValues {
   fontFamily: 'clear-sans' | 'regular' | 'bold' | 'd2coding' | 'd2coding-bold';
   visualStyle: 'default' | 'simpsons' | 'sunjae';
   display: 'auto' | 'mobile' | 'desktop';
-  dynamic: boolean;
   solveLayout: 'standard' | 'comcbt' | 'combat';
   answerLayout: 'classic' | 'inline' | 'hotspot';
   indicator: 'marker' | 'area';
   imageTheme: 'auto' | 'original';
   explanationDisplay: 'text' | 'image' | 'ocr';
-  experimental: boolean;
-  judgment: boolean;
   rotation: number;
 }
 export type SettingChange = {
@@ -32,9 +29,6 @@ export type SettingChange = {
 export type SettingsCategory = 'device' | 'appearance' | 'solving' | 'explanation' | 'tools' | 'data';
 export type SettingsAction =
   | 'close'
-  | 'full'
-  | 'tour'
-  | 'beta'
   | 'recovery'
   | 'export'
   | 'import'
@@ -90,8 +84,6 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '기본 글꼴은 나눔고딕입니다. 나눔고딕은 일반적인 읽기용 글꼴이고, D2Coding은 글자 폭이 일정한 글꼴입니다. Bold는 더 굵게 보입니다. 사진 속 글씨는 이미지 확대에서 확인할 수 있습니다.',
   display:
     '자동은 기기에 맞는 화면을 선택합니다. 원하는 화면이 아니면 직접 고를 수 있습니다. 이 항목은 화면을 다시 불러오므로 시험 중에는 다른 표시 설정부터 조절하는 것을 권장합니다.',
-  dynamic:
-    '메뉴·문제 전환과 테마 연출을 켜고 끕니다. 기기에서 동작 줄이기를 켰다면 일부 모션은 제한됩니다. 강조색·밀도 같은 세부 조절은 기기·모션의 UI·테마 실험실에 있습니다.',
   rotation:
     '현재 테마의 사진이 자동으로 바뀌는 시간입니다. 3분은 180초입니다. 끔을 고르면 자동 교체를 멈춥니다.',
   solveLayout:
@@ -102,10 +94,6 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '눈부심 완화는 다크 모드에서 흰 문제 이미지의 밝기를 낮춥니다. 색상이나 도표를 원래대로 확인하려면 항상 원본을 선택하세요. 원본 이미지 파일은 그대로 보존됩니다.',
   explanationDisplay:
     '확인된 텍스트 우선은 원문과 직접 대조한 전사만 사용합니다. OCR 임시는 지원하는 이미지 문제·해설의 자동 판독도 표시하므로 오타가 있을 수 있습니다. 도표·계산식 또는 판독이 부족한 자료는 이미지로 유지합니다. 각 문제·해설의 이미지로 보기 또는 원문 이미지 설정으로 돌아갈 수 있습니다. 설정은 이 기기에 저장되며 정답·학습 기록은 바뀌지 않습니다.',
-  experimental:
-    '학습·CBT 기록을 바탕으로 확신도와 실수 원인을 남기는 선택 기능입니다. 끄면 관련 입력 도구를 숨기고, 이미 저장한 기록은 지우지 않습니다.',
-  judgment:
-    '베타 학습 도구를 유지하면서 내 판단·메모 입력란만 숨길 수 있습니다. 킵·즐겨찾기·답안 선택과는 별개입니다.',
 };
 export const settingGroups: SettingGroup[] = [
   {
@@ -236,16 +224,6 @@ export const settingGroups: SettingGroup[] = [
     ],
   },
   {
-    key: 'dynamic',
-    title: '동적 UI·모션',
-    category: 'device',
-    description: '기존 테마의 동적 배치와 화면 전환입니다. 끄면 이전 정적 배치로 돌아갑니다.',
-    options: [
-      { value: true, label: '켜기' },
-      { value: false, label: '끄기' },
-    ],
-  },
-  {
     key: 'rotation',
     title: '사진 자동 교체',
     category: 'appearance',
@@ -298,34 +276,9 @@ export const settingGroups: SettingGroup[] = [
       { value: 'image', label: '원문 이미지' },
     ],
   },
-  {
-    key: 'experimental',
-    title: '베타 학습 도구',
-    category: 'tools',
-    description: '확신도·실수 원인·속도 예측을 켜고 끕니다. 저장한 기록은 유지됩니다.',
-    options: [
-      { value: true, label: '켜기' },
-      { value: false, label: '끄기' },
-    ],
-  },
-  {
-    key: 'judgment',
-    title: '내 판단·메모',
-    category: 'tools',
-    description: '문제 아래의 판단·메모만 따로 표시합니다. 베타 도구가 켜져 있어야 보입니다.',
-    options: [
-      { value: true, label: '표시' },
-      { value: false, label: '숨기기' },
-    ],
-  },
 ];
 
 const additionalSettings = [
-  {
-    key: 'studio',
-    category: 'device',
-    title: 'UI 테마 실험실 강조색 밀도 모션 고급 플러그인',
-  },
   { key: 'omr', category: 'solving', title: 'OMR 답안지 열기 닫기' },
   {
     key: 'data',

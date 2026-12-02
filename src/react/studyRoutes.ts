@@ -19,8 +19,6 @@ export const studyViews = [
   'calculation',
   'guide',
   'coach',
-  'beta',
-  'showcase',
   'stats',
   'updates',
   'settings',
@@ -40,6 +38,7 @@ export function studyRouteFromHash(hash: string): { view: StudyView; patchReleas
   const match = matchRoutes(routes, hash.slice(1))?.[0];
   if (match?.params.release) return { view: 'updates', patchRelease: match.params.release };
   const view = match?.params.view;
+  if (view === 'beta' || view === 'showcase') return { view: 'home' };
   return isStudyView(view) ? { view } : undefined;
 }
 

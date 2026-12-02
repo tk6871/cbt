@@ -32,8 +32,6 @@ import { renderSearchView } from '../react/tools/SearchView';
 import { renderCalculationView } from '../react/tools/CalculationView';
 import { renderGuideView } from '../react/tools/GuideView';
 import { renderCoachView } from '../react/tools/CoachView';
-import { renderBetaView } from '../react/tools/BetaView';
-import { renderShowcaseView } from '../react/tools/ShowcaseView';
 import { renderStatsView } from '../react/tools/StatsView';
 import { renderPatchView } from '../react/tools/PatchView';
 
@@ -55,7 +53,6 @@ import { isStudyView, studyHref, studyRouteFromHash, type StudyView } from '../r
 
 import { animate, stagger } from 'motion';
 import { visibleMotionTargets } from './viewMotion';
-import { pluginExperiences } from './pluginExperiences';
 import { responsiveImageAttrs, restoreOriginalImage } from './responsiveImages';
 import {
   computed,
@@ -173,7 +170,6 @@ import {
   applyDynamicUiPreference,
   applyTheme,
   applyVisualStyle,
-  currentDynamicUiEnabled,
   currentTheme,
   currentVisualStyle,
   db,
@@ -392,21 +388,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     stoppedSeconds: number;
     pattern?: PracticalPattern;
     viewedAnswerIds?: string[];
-  };
-  type BetaConfidence = 'sure' | 'unsure' | 'guess';
-  type BetaMistakeReason = 'concept' | 'formula' | 'unit' | 'careless';
-  type BetaModeMeta = {
-    confidence?: BetaConfidence;
-    reason?: BetaMistakeReason;
-    correct?: boolean;
-    at?: number;
-  };
-  type BetaQuestionMeta = {
-    confidence?: BetaConfidence;
-    reason?: BetaMistakeReason;
-    note?: string;
-    at?: number;
-    modes?: Partial<Record<StudyMode, BetaModeMeta>>;
   };
   type CbtHistoryState = {
     cbtSpace: string;
@@ -692,12 +673,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const sunjaeRotationSeconds = ref(
     sunjaeRotationChoices.includes(savedSunjaeRotationSeconds) ? savedSunjaeRotationSeconds : 180
   );
-  const dynamicUiEnabled = ref(currentDynamicUiEnabled());
+  const dynamicUiEnabled = ref(true);
   document.documentElement.dataset.uiMotion = 'full';
-  const experimentalFeaturesEnabled = ref(
-    localStorage.getItem('unified-cbt-experimental-features') !== 'false'
-  );
-  document.documentElement.dataset.experimentalFeatures = experimentalFeaturesEnabled.value ? 'on' : 'off';
   const visualTransitionPhase = ref<VisualTransitionPhase>(null);
   const visualTransitionTarget = ref<VisualStyle>(visualStyle.value);
   const experienceTransitionPhase = ref<ExperienceTransitionPhase>(null);
@@ -744,8 +721,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   const calculationResultFilter = ref<'all' | 'wrong'>('all');
   const calculationPage = ref(1);
   const bookmarkRoundFilter = ref('all');
-  const questionJudgmentEnabled = ref(localStorage.getItem('unified-cbt-question-judgment') === 'true');
-  const betaModeFilter = ref<StudyMode>('learn');
   const learningJumpNumber = ref('');
   const fontScale = ref(Math.min(1.6, Math.max(0.8, Number(studyStore.fontScale) || 1)));
   const recentExamRecords = ref<ExamRecord[]>([]);
@@ -858,10 +833,8 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     'calculation',
     'guide',
     'coach',
-    'beta',
     'stats',
     'updates',
-    'showcase',
     'settings',
   ];
   const viewScrollPositions = new Map<ViewName, number>();
@@ -1551,8 +1524,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         calculation: '계산문제만 풀기',
         guide: studyGuidePages.value[selectedKey.value]?.title || '시험 자료실',
         coach: '합격 엔진',
-        beta: '베타 학습 도구',
-        showcase: '신기술 학습관',
         stats: '학습 분석',
         updates: '패치노트',
         settings: '전체 설정',
@@ -2842,30 +2813,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       rule.totalQuestions || Math.max(1, selectedSubjects.value.length) * (rule.questionsPerSubject || 20);
     return Math.max(60, Math.ceil((questionCount / officialQuestionCount) * rule.examMinutes * 60));
   }
-  const examPace = computed(() => {
-    if (!experimentalFeaturesEnabled.value || session.value?.mode !== 'exam' || session.value.finished)
-      return null;
-    const totalSeconds = examDurationSeconds(session.value.items.length);
-    const elapsedSeconds = Math.max(0, totalSeconds - session.value.remainingSeconds);
-    if (answeredCount.value < 2 || elapsedSeconds < 20) {
-      return {
-        ready: false,
-        label: '2문제부터 계산',
-        detail: '답안 속도 측정 중',
-        tone: 'measuring',
-      };
-    }
-    const secondsPerQuestion = elapsedSeconds / answeredCount.value;
-    const neededSeconds = Math.round(secondsPerQuestion * unansweredCount.value);
-    const marginSeconds = session.value.remainingSeconds - neededSeconds;
-    const tone = marginSeconds >= 15 * 60 ? 'safe' : marginSeconds >= 5 * 60 ? 'steady' : 'risk';
-    return {
-      ready: true,
-      label: `${formatStudyDuration(neededSeconds)} 뒤 완료 예상`,
-      detail: `문제당 ${Math.round(secondsPerQuestion)}초 · ${marginSeconds >= 0 ? `${formatStudyDuration(marginSeconds)} 여유` : `${formatStudyDuration(Math.abs(marginSeconds))} 부족`}`,
-      tone,
-    };
-  });
   const sessionTitle = computed(() => session.value?.title || '산업기사 통합 CBT');
   const subjectStats = computed(() => {
     const subjects = selectedSubjects.value;
@@ -2894,98 +2841,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         dueAt,
         due: Boolean(attempt && dueAt <= Date.now()),
         attempted: Boolean(attempt),
-      };
-    })
-  );
-  const betaTaggedRows = computed(() =>
-    selectedItems.value
-      .map((item) => ({
-        item,
-        meta: betaModeMeta(item.id, betaModeFilter.value),
-        note: betaQuestionMeta(item.id).note,
-      }))
-      .filter((row) => row.meta.confidence || row.note || row.meta.reason)
-  );
-  const betaLowConfidenceRows = computed(() =>
-    betaTaggedRows.value
-      .filter((row) => row.meta.confidence === 'unsure' || row.meta.confidence === 'guess')
-      .sort(
-        (a, b) =>
-          (a.meta.confidence === 'guess' ? -1 : 0) - (b.meta.confidence === 'guess' ? -1 : 0) ||
-          Number(b.meta.at || 0) - Number(a.meta.at || 0)
-      )
-  );
-  const betaMemoRows = computed(() => betaTaggedRows.value.filter((row) => Boolean(row.note?.trim())));
-  const betaFalseConfidenceRows = computed(() =>
-    betaTaggedRows.value.filter((row) => row.meta.confidence === 'sure' && row.meta.correct === false)
-  );
-  const betaReasonRows = computed(() => [
-    {
-      key: 'concept' as const,
-      label: '개념 부족',
-      count: betaTaggedRows.value.filter((row) => row.meta.reason === 'concept').length,
-    },
-    {
-      key: 'formula' as const,
-      label: '공식·계산',
-      count: betaTaggedRows.value.filter((row) => row.meta.reason === 'formula').length,
-    },
-    {
-      key: 'unit' as const,
-      label: '단위 실수',
-      count: betaTaggedRows.value.filter((row) => row.meta.reason === 'unit').length,
-    },
-    {
-      key: 'careless' as const,
-      label: '문제 잘못 읽음',
-      count: betaTaggedRows.value.filter((row) => row.meta.reason === 'careless').length,
-    },
-  ]);
-  const betaWeakRows = computed(() =>
-    selectedItems.value
-      .map((item) => {
-        const meta = betaModeMeta(item.id, betaModeFilter.value);
-        const history = betaModeHistory(item.id, betaModeFilter.value);
-        let score = 0;
-        if (meta.confidence === 'guess') score += 4;
-        else if (meta.confidence === 'unsure') score += 2;
-        if (meta.correct === false) score += 3;
-        if (meta.reason) score += 1;
-        if (history.attempts) score += Math.round(history.wrongRate * 4);
-        if (history.latestWrong) score += 2;
-        return { item, meta, history, score };
-      })
-      .filter((row) => row.score >= 3)
-      .sort(
-        (a, b) =>
-          b.score - a.score ||
-          b.history.wrongRate - a.history.wrongRate ||
-          Number(b.meta.at || 0) - Number(a.meta.at || 0)
-      )
-  );
-  const betaModeSummaries = computed(() =>
-    (['learn', 'exam'] as StudyMode[]).map((mode) => {
-      const rows = selectedItems.value.map((item) => ({
-        item,
-        meta: betaModeMeta(item.id, mode),
-      }));
-      const weak = selectedItems.value.filter((item) => {
-        const meta = betaModeMeta(item.id, mode);
-        const history = betaModeHistory(item.id, mode);
-        const score =
-          (meta.confidence === 'guess' ? 4 : meta.confidence === 'unsure' ? 2 : 0) +
-          (meta.correct === false ? 3 : 0) +
-          (meta.reason ? 1 : 0) +
-          (history.attempts ? Math.round(history.wrongRate * 4) : 0) +
-          (history.latestWrong ? 2 : 0);
-        return score >= 3;
-      }).length;
-      return {
-        mode,
-        sure: rows.filter((row) => row.meta.confidence === 'sure').length,
-        unsure: rows.filter((row) => row.meta.confidence === 'unsure').length,
-        guess: rows.filter((row) => row.meta.confidence === 'guess').length,
-        weak,
       };
     })
   );
@@ -3322,8 +3177,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       home: '.android-app-promo,.simpsons-home-hero,.qualification-card,.study-builder,.subject-strip article,.start-actions button,.progress-panel dl > div,.home-release-card',
       wrong: '.tool-hero,.question-library article,.empty-state',
       search: '.search-command,.search-summary,.question-library article,.empty-state',
-      showcase:
-        '.feature-hero,.feature-theme-preview,.feature-upscale-compare,.feature-tour-card,.feature-action-card,.feature-latest',
       stats: '.stats-hero,.stats-grid article,.subject-report,.subject-row',
       updates: '.patch-heading,.patch-timeline article',
     };
@@ -4039,213 +3892,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     return minutes ? `${minutes}분` : `${seconds}초`;
   }
 
-  function betaQuestionMeta(id: string): BetaQuestionMeta {
-    const value = studyStore.notes[`beta-question:${id}`];
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    const source = value as BetaQuestionMeta;
-    const normalizeMode = (modeValue?: BetaModeMeta): BetaModeMeta | undefined => {
-      if (!modeValue || typeof modeValue !== 'object') return undefined;
-      const normalized: BetaModeMeta = {
-        confidence:
-          modeValue.confidence === 'sure' ||
-          modeValue.confidence === 'unsure' ||
-          modeValue.confidence === 'guess'
-            ? modeValue.confidence
-            : undefined,
-        reason:
-          modeValue.reason === 'concept' ||
-          modeValue.reason === 'formula' ||
-          modeValue.reason === 'unit' ||
-          modeValue.reason === 'careless'
-            ? modeValue.reason
-            : undefined,
-        correct: typeof modeValue.correct === 'boolean' ? modeValue.correct : undefined,
-        at: Number(modeValue.at) || 0,
-      };
-      return normalized.confidence || normalized.reason || normalized.correct !== undefined
-        ? normalized
-        : undefined;
-    };
-    return {
-      confidence:
-        source.confidence === 'sure' || source.confidence === 'unsure' || source.confidence === 'guess'
-          ? source.confidence
-          : undefined,
-      reason:
-        source.reason === 'concept' ||
-        source.reason === 'formula' ||
-        source.reason === 'unit' ||
-        source.reason === 'careless'
-          ? source.reason
-          : undefined,
-      note: typeof source.note === 'string' ? source.note : undefined,
-      at: Number(source.at) || 0,
-      modes: {
-        learn: normalizeMode(source.modes?.learn),
-        exam: normalizeMode(source.modes?.exam),
-      },
-    };
-  }
-
-  function betaModeMeta(id: string, mode: StudyMode): BetaModeMeta {
-    const source = betaQuestionMeta(id);
-    const scoped = source.modes?.[mode];
-    if (scoped) return scoped;
-    if (mode === 'learn') {
-      return {
-        confidence: source.confidence,
-        reason: source.reason,
-        correct:
-          source.confidence && studyStore.attempts[id] ? studyStore.attempts[id].lastCorrect : undefined,
-        at: source.at,
-      };
-    }
-    return {};
-  }
-
-  function betaModeHistory(
-    id: string,
-    mode: StudyMode
-  ): {
-    attempts: number;
-    wrong: number;
-    wrongRate: number;
-    latestWrong: boolean;
-  } {
-    const rows = recentExamRecords.value
-      .filter((record) => (record.mode || 'exam') === mode && record.itemIds?.includes(id))
-      .sort((a, b) => b.finishedAt - a.finishedAt);
-    const wrong = rows.filter((record) => record.wrongAnswers?.some((entry) => entry.id === id)).length;
-    return {
-      attempts: rows.length,
-      wrong,
-      wrongRate: rows.length ? wrong / rows.length : 0,
-      latestWrong: Boolean(rows[0]?.wrongAnswers?.some((entry) => entry.id === id)),
-    };
-  }
-
-  function updateBetaQuestionMeta(id: string, patch: Partial<Pick<BetaQuestionMeta, 'note'>>): void {
-    const key = `beta-question:${id}`;
-    const previous = betaQuestionMeta(id);
-    const next: BetaQuestionMeta = { ...previous, ...patch, at: Date.now() };
-    if (!next.confidence && !next.reason && !next.note?.trim() && !next.modes?.learn && !next.modes?.exam)
-      delete studyStore.notes[key];
-    else studyStore.notes[key] = next;
-  }
-
-  function updateBetaModeMeta(id: string, mode: StudyMode, patch: Partial<BetaModeMeta>): void {
-    const key = `beta-question:${id}`;
-    const previous = betaQuestionMeta(id);
-    const currentMode = betaModeMeta(id, mode);
-    const nextMode: BetaModeMeta = { ...currentMode, ...patch, at: Date.now() };
-    const hasModeValue = Boolean(nextMode.confidence || nextMode.reason || nextMode.correct !== undefined);
-    const modes = {
-      ...(previous.modes || {}),
-      [mode]: hasModeValue ? nextMode : undefined,
-    };
-    const next: BetaQuestionMeta = { ...previous, modes, at: Date.now() };
-    if (!next.confidence && !next.reason && !next.note?.trim() && !modes.learn && !modes.exam)
-      delete studyStore.notes[key];
-    else studyStore.notes[key] = next;
-  }
-
-  function setQuestionConfidence(item: QuestionItem, confidence: BetaConfidence): void {
-    const mode = session.value?.mode || 'learn';
-    const currentMeta = betaModeMeta(item.id, mode);
-    const nextConfidence = currentMeta.confidence === confidence ? undefined : confidence;
-    const selected = session.value?.answers[item.id];
-    updateBetaModeMeta(item.id, mode, {
-      confidence: nextConfidence,
-      correct:
-        nextConfidence || currentMeta.reason
-          ? selected
-            ? selected === item.question.answer
-            : undefined
-          : undefined,
-    });
-  }
-
-  function setQuestionMistakeReason(item: QuestionItem, reason: BetaMistakeReason): void {
-    const mode = session.value?.mode || 'learn';
-    const currentMeta = betaModeMeta(item.id, mode);
-    const nextReason = currentMeta.reason === reason ? undefined : reason;
-    const selected = session.value?.answers[item.id];
-    updateBetaModeMeta(item.id, mode, {
-      reason: nextReason,
-      correct:
-        currentMeta.confidence || nextReason
-          ? selected
-            ? selected === item.question.answer
-            : undefined
-          : undefined,
-    });
-  }
-
-  function setQuestionStudyNote(item: QuestionItem, note: string): void {
-    updateBetaQuestionMeta(item.id, { note: note.slice(0, 500) });
-  }
-
-  function setExperimentalFeatures(enabled: boolean): void {
-    experimentalFeaturesEnabled.value = enabled;
-    localStorage.setItem('unified-cbt-experimental-features', String(enabled));
-    document.documentElement.dataset.experimentalFeatures = enabled ? 'on' : 'off';
-    if (!enabled && view.value === 'beta') openView('home', { replace: true });
-    showToast(
-      enabled
-        ? '실험 기능을 켰습니다. 문제 화면과 베타 학습 도구에 적용합니다.'
-        : '실험 기능을 모두 껐습니다. 기존 CBT 화면으로 돌아갑니다.'
-    );
-  }
-
-  function setQuestionJudgmentEnabled(enabled: boolean): void {
-    questionJudgmentEnabled.value = enabled;
-    localStorage.setItem('unified-cbt-question-judgment', String(enabled));
-    showToast(
-      enabled
-        ? '문제 아래의 내 판단·메모 도구를 표시합니다.'
-        : '내 판단·메모를 숨겼습니다. 기존 기록은 보존됩니다.'
-    );
-  }
-
-  function startBetaReview(
-    kind: 'confidence' | 'memo' | 'false-confidence' | 'weak' | BetaMistakeReason
-  ): void {
-    let title = '베타 맞춤 복습';
-    let rows: QuestionItem[] = [];
-    if (kind === 'confidence') {
-      title = '베타 · 애매하거나 찍은 문제';
-      rows = betaLowConfidenceRows.value.map((row) => row.item);
-    } else if (kind === 'memo') {
-      title = '베타 · 내 메모 문제';
-      rows = betaMemoRows.value.map((row) => row.item);
-    } else if (kind === 'false-confidence') {
-      title = '베타 · 확신했지만 틀린 문제';
-      rows = betaFalseConfidenceRows.value.map((row) => row.item);
-    } else if (kind === 'weak') {
-      title = `베타 · ${betaModeFilter.value === 'exam' ? 'CBT' : '학습'} 자동 취약 문제`;
-      rows = betaWeakRows.value.map((row) => row.item);
-    } else {
-      const label = betaReasonRows.value.find((row) => row.key === kind)?.label || '실수 원인';
-      title = `베타 · ${label} 집중`;
-      rows = betaTaggedRows.value.filter((row) => row.meta.reason === kind).map((row) => row.item);
-    }
-    const unique = [...new Map(rows.map((item) => [item.id, item])).values()];
-    if (!unique.length) {
-      showToast('아직 이 조건으로 기록된 문제가 없습니다. 문제를 풀며 표시해 주세요.');
-      return;
-    }
-    beginSession('learn', title, shuffle([...unique]).slice(0, 20));
-  }
-
-  function startBetaTrial(): void {
-    const rows = shuffle([...selectedItems.value]).slice(0, Math.min(5, selectedItems.value.length));
-    if (!rows.length) {
-      showToast('현재 연도 범위에서 체험할 문제를 찾지 못했습니다.');
-      return;
-    }
-    beginSession('learn', '베타 기능 5문제 비교', rows);
-  }
-
   function ownHistoryState(value: unknown = history.state): CbtHistoryState | null {
     if (!value || typeof value !== 'object') return null;
     const candidate = value as Partial<CbtHistoryState>;
@@ -4280,7 +3926,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
     }
     const route = studyRouteFromHash(location.hash);
     const restoredView = openUpdatesAfterRefresh ? 'updates' : (route?.view ?? current?.view ?? 'home');
-    const initialView = restoredView === 'beta' && !experimentalFeaturesEnabled.value ? 'home' : restoredView;
+    const initialView = restoredView;
     view.value = initialView;
     activePatchRelease.value = openUpdatesAfterRefresh ? undefined : route?.patchRelease;
     choosingTextbook.value = !!current?.choosingTextbook && !current.textbookRoom;
@@ -4316,11 +3962,6 @@ export function createStudyController(initialCatalogs: Catalog[]) {
       patchRelease?: string;
     } = {}
   ): void {
-    if (next === 'beta' && !experimentalFeaturesEnabled.value) {
-      settingsOpen.value = true;
-      showToast('설정에서 실험 기능 전체를 켜면 베타 학습 도구를 비교할 수 있습니다.');
-      return;
-    }
     if (next !== 'rounds') textbookReaderOpen.value = false;
     const previousView = view.value;
     const patchRelease = next === 'updates' ? options.patchRelease : undefined;
@@ -4506,7 +4147,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
         motionAllowed.value ? 520 : 0
       );
     }
-    openView(target.view === 'beta' && !experimentalFeaturesEnabled.value ? 'home' : target.view, {
+    openView(target.view, {
       fromHistory: true,
       patchRelease: route?.patchRelease,
     });
@@ -6203,55 +5844,6 @@ ${savedExplanation}
     return new Promise((resolve) => window.setTimeout(resolve, duration));
   }
 
-  function setDynamicUiEnabled(enabled: boolean): void {
-    dynamicUiEnabled.value = enabled;
-    applyDynamicUiPreference(enabled);
-    visualTransitionPhase.value = null;
-    experienceTransitionPhase.value = null;
-    displayedPassChance.value = passChance.value;
-    showToast(
-      enabled
-        ? '동적 UI를 켰습니다. 새 배치와 화면 전환을 적용합니다.'
-        : '기존 UI 모드로 돌아왔습니다. 화면 전환과 재배치를 끕니다.'
-    );
-  }
-
-  async function startUiTour(): Promise<void> {
-    const { driver } = await import('driver.js');
-    driver({
-      showProgress: true,
-      allowClose: true,
-      overlayOpacity: 0.62,
-      nextBtnText: '다음',
-      prevBtnText: '이전',
-      doneBtnText: '확인',
-      progressText: '{{current}} / {{total}}',
-      steps: [
-        {
-          element: '.settings-hub',
-          popover: {
-            title: '화면과 학습 데이터',
-            description: '설정 목차에서 바꿀 항목을 고르세요. 검색하면 모든 분류에서 찾을 수 있습니다.',
-          },
-        },
-        {
-          element: '.settings-open-full,.settings-hub-search',
-          popover: {
-            title: '전체 설정',
-            description: '같은 설정을 넓게 보고, 목차로 이동하거나 검색할 수 있습니다.',
-          },
-        },
-        {
-          element: '.theme-studio',
-          popover: {
-            title: 'UI·테마 실험실',
-            description: '기존 테마의 색상과 밀도만 조절합니다. 저장한 답안에는 영향을 주지 않습니다.',
-          },
-        },
-      ],
-    }).drive();
-  }
-
   function sunjaeImageAt(offset: number): string {
     return sunjaeImages[(sunjaeImageIndex.value + offset) % sunjaeImages.length] || sunjaeThemeBanner;
   }
@@ -7031,14 +6623,11 @@ ${savedExplanation}
     fontFamily: fontFamilyPreference.value,
     visualStyle: visualStyle.value,
     display: displayPreference.value,
-    dynamic: dynamicUiEnabled.value,
     solveLayout: solveLayoutMode.value,
     answerLayout: answerLayout.value,
     indicator: hotspotIndicator.value,
     imageTheme: restoredImageTheme.value,
     explanationDisplay: explanationDisplay.value,
-    experimental: experimentalFeaturesEnabled.value,
-    judgment: questionJudgmentEnabled.value,
     rotation: sunjaeRotationSeconds.value,
   }));
   const settingsContext = computed(() => ({
@@ -7092,9 +6681,6 @@ ${savedExplanation}
       case 'display':
         setDisplayPreference(change.value);
         break;
-      case 'dynamic':
-        setDynamicUiEnabled(change.value);
-        break;
       case 'solveLayout':
         setSolveLayoutMode(change.value);
         break;
@@ -7110,12 +6696,6 @@ ${savedExplanation}
       case 'explanationDisplay':
         setExplanationDisplay(change.value);
         break;
-      case 'experimental':
-        setExperimentalFeatures(change.value);
-        break;
-      case 'judgment':
-        setQuestionJudgmentEnabled(change.value);
-        break;
       case 'rotation':
         setSunjaeRotationSeconds(change.value);
         break;
@@ -7126,20 +6706,6 @@ ${savedExplanation}
       case 'close':
         if (settingsOpen.value) settingsOpen.value = false;
         else if (view.value === 'settings') openView(settingsReturnView.value);
-        break;
-      case 'full':
-        if (session.value || textbookReaderOpen.value) settingsExpanded.value = true;
-        else {
-          settingsOpen.value = false;
-          openView('settings');
-        }
-        break;
-      case 'tour':
-        void startUiTour();
-        break;
-      case 'beta':
-        settingsOpen.value = false;
-        openView('beta');
         break;
       case 'recovery':
         openPwaRecovery();
@@ -7218,15 +6784,11 @@ ${savedExplanation}
     adjustFontScale,
     answerLayout,
     answeredCount,
-    betaModeMeta,
-    betaQuestionMeta,
     chooseAnswer,
     coolingSessionActive,
     currentItemColumns,
     darkActive,
-    examPace,
     examSheetOpen,
-    experimentalFeaturesEnabled,
     fontScale,
     formattedTime,
     goToNextKept,
@@ -7250,7 +6812,6 @@ ${savedExplanation}
     panelCalculator,
     panelNotes,
     prepareAiQuestion,
-    questionJudgmentEnabled,
     questionTransitionName,
     resetLearning,
     restoredImageTheme,
@@ -7262,9 +6823,6 @@ ${savedExplanation}
     sessionSubjectNumber,
     sessionTitle,
     setFontScale,
-    setQuestionConfidence,
-    setQuestionMistakeReason,
-    setQuestionStudyNote,
     setSessionPageSize,
     toggleSessionQuestionFocus,
     pageSizeOptions,
@@ -7481,54 +7039,6 @@ ${savedExplanation}
     yearTo,
   });
 
-  const betaViewModel = proxyRefs({
-    betaFalseConfidenceRows,
-    betaLowConfidenceRows,
-    betaMemoRows,
-    betaModeFilter,
-    betaModeSummaries,
-    betaReasonRows,
-    betaWeakRows,
-    settingsOpen,
-    startBetaReview,
-    startBetaTrial,
-  });
-
-  const showcaseViewModel = proxyRefs({
-    answerLayout,
-    applyTheme,
-    currentVersion,
-    darkActive,
-    dynamicUiEnabled,
-    isJewelry,
-    openCalculator,
-    openHvacPracticalGuide,
-    openQualificationRounds,
-    openTextbookPages,
-    openView,
-    patchEntries,
-    pluginExperiences,
-    responsiveImageAttrs,
-    restoreOriginalImage,
-    restoredDarkPreviewImage,
-    restoredImageTheme,
-    searchBookmarksOnly,
-    setAnswerLayout,
-    setDynamicUiEnabled,
-    setHotspotIndicator,
-    setRestoredImageTheme,
-    setSolveLayoutMode,
-    settingsOpen,
-    simpsonsThemeImage,
-    solveLayoutMode,
-    startFeatureRound,
-    theme,
-    toggleLightDark,
-    upscaleComparison,
-    upscalePreview,
-    upscalePreviewKind,
-  });
-
   const statsViewModel = proxyRefs({
     selectedCatalog,
     stats,
@@ -7570,7 +7080,6 @@ ${savedExplanation}
       applyUpdate,
       availableYears,
       beginSession,
-      betaViewModel,
       bookForStudyId,
       calculationViewModel,
       canShareAiQuestion,
@@ -7617,7 +7126,6 @@ ${savedExplanation}
       examSessionViewModel,
       examSheetOpen,
       experienceTransitionPhase,
-      experimentalFeaturesEnabled,
       gradeViewModel,
       guideError,
       guideLoaded,
@@ -7669,7 +7177,6 @@ ${savedExplanation}
       quickPreset,
       rangeRounds,
       reactHome,
-      renderBetaView,
       renderCalculationView,
       renderCoachView,
       renderExamSessionView,
@@ -7678,7 +7185,6 @@ ${savedExplanation}
       renderHistoryView,
       renderPatchView,
       renderSearchView,
-      renderShowcaseView,
       renderStatsView,
       renderWrongView,
       replayHistoryRecord,
@@ -7716,7 +7222,6 @@ ${savedExplanation}
       shareAiQuestion,
       showAndroidApkPopup,
       showHydrationSkeleton,
-      showcaseViewModel,
       sidebarThemeStyle,
       simpsonsBurnsImage,
       simpsonsFunnyImageAt,
@@ -7791,7 +7296,5 @@ export type SearchViewModel = StudyController['model']['searchViewModel'];
 export type CalculationViewModel = StudyController['model']['calculationViewModel'];
 export type GuideViewModel = StudyController['model']['guideViewModel'];
 export type CoachViewModel = StudyController['model']['coachViewModel'];
-export type BetaViewModel = StudyController['model']['betaViewModel'];
-export type ShowcaseViewModel = StudyController['model']['showcaseViewModel'];
 export type StatsViewModel = StudyController['model']['statsViewModel'];
 export type PatchViewModel = StudyController['model']['patchViewModel'];
