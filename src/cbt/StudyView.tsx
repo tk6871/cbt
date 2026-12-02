@@ -177,7 +177,6 @@ export function renderStudy(m: StudyController['model']) {
     setAllEnergyCalculations,
     settingsAction,
     settingsContext,
-    settingsExpanded,
     settingsOpen,
     settingsValues,
     shareAiQuestion,
@@ -3139,7 +3138,7 @@ export function renderStudy(m: StudyController['model']) {
         <Suspense fallback={<p role="status">설정을 불러오는 중…</p>}>
           <StudySettings
             {...{
-              mode: settingsExpanded ? 'full' : 'quick',
+              mode: 'full',
               values: settingsValues,
               context: settingsContext,
               onChange: changeSetting,

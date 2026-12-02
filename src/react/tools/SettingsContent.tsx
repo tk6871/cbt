@@ -1,17 +1,17 @@
 /* 설정 항목을 그룹으로 배치하고 사용자가 고른 설정을 적용한다. */
 
 import { GlassScene } from '../GlassScene';
-import { lazy, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { GlassPicker } from '../GlassPicker';
-import { OptionalTool } from '../OptionalTool';
+import { accentColors, type StudyAccent } from '../../cbt/studyAccent';
 import {
-  settingsHelp,
+  settingsHelp, settingGroups,
   type SettingsValues,
   type SettingsContext,
   type SettingsAction,
   type SettingChange,
 } from '../../cbt/settingsCatalog';
-const ThemeStudio = lazy(() => import('./ThemeStudio'));
+
 export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   const {
     context,
@@ -52,6 +52,17 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   } = m;
   return (
     <>
+      {matches('accent') && <section data-setting="accent" className="setting-group">
+        <span>강조 색상</span>
+        <div className="theme-accent-grid">
+          {settingGroups.find((group) => group.key === 'accent')?.options.map((option) => {
+            const color = option.value as StudyAccent;
+            return <button key={color} type="button" aria-pressed={m.values.accent === color} onClick={() => m.change('accent', color)}>
+              <i style={{backgroundColor: accentColors[color]}} />{option.label}
+            </button>;
+          })}
+        </div>
+      </section>}
       {matches('trackpadPaging') && (
         <label className="setting-group">
           <span>트랙패드로 문항 넘기기</span>
@@ -254,11 +265,6 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
           </button>
         </div>
       </section>
-      {matches('studio') ? (
-        <OptionalTool title="UI·테마 실험실">
-          <ThemeStudio onStartTour={() => emit('action', 'tour')} />
-        </OptionalTool>
-      ) : null}
       <section
         data-setting="solveLayout"
         style={{ display: matches('solveLayout') ? undefined : 'none' }}
@@ -529,7 +535,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             className={fontFamilyPreference === 'clear-sans' ? 'active' : ''}
           >
             <strong>맑은 고딕</strong>
-            <small>시스템 글꼴 · 기본</small>
+            <small>시스템 글꼴</small>
           </button>
           <button
             aria-pressed={fontFamilyPreference === 'regular'}
@@ -539,7 +545,7 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
             className={fontFamilyPreference === 'regular' ? 'active' : ''}
           >
             <strong>나눔고딕</strong>
-            <small>Regular · 보통</small>
+            <small>기본 글꼴</small>
           </button>
           <button
             aria-pressed={fontFamilyPreference === 'bold'}

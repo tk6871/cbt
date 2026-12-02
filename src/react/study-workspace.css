@@ -535,3 +535,15 @@ body > .shared-menu-backdrop {
     justify-content: center;
   }
 }
+
+/* 풀이 본문의 기본 크기 규칙보다 읽기 설정을 먼저 적용한다. */
+:root[data-high-definition-reading='on'] .session-shell .question-area .question-card :is(.question-text, .choice-copy, .printed-study),
+:root[data-high-definition-reading='on'] .textbook-reader :is(.question-text, .choice-copy, .printed-study),
+:root[data-high-definition-reading='on'] .study-glass-panel .study-glass-body :is(.explanation-copy, .printed-study, .study-glass-preview) {
+  font-size: calc(var(--question-text-size, 0.96rem) * 1.18);
+  line-height: 1.86;
+  letter-spacing: 0.012em;
+}
+.theme-accent-grid button[aria-pressed='true'] {
+  outline: 2px solid var(--primary);
+}

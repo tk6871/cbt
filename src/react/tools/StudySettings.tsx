@@ -25,7 +25,7 @@ const icons = {
 };
 const sectionKey = 'cbt-settings-section';
 interface Props {
-  mode?: 'quick' | 'full' | 'page';
+  mode?: 'full' | 'page';
   values: SettingsValues;
   context: SettingsContext;
   onChange: (change: SettingChange) => void;
@@ -33,15 +33,14 @@ interface Props {
   children?: ReactNode;
 }
 export default function StudySettings({
-  mode = 'quick',
+  mode = 'full',
   values,
   context,
   onChange,
   onAction,
   children,
 }: Props) {
-  const embedded = mode === 'page',
-    detailed = mode !== 'quick';
+  const embedded = mode === 'page';
   const [phoneQuery] = useState(() =>
     matchMedia('(max-width: 820px), (hover: none) and (max-height: 500px)')
   );
@@ -91,7 +90,7 @@ export default function StudySettings({
     <>
       <header className="settings-hub-header">
         <div>
-          <h2 id="study-settings-heading">{detailed ? '전체 설정' : '화면과 학습 데이터'}</h2>
+          <h2 id="study-settings-heading">전체 설정</h2>
           <p id="study-settings-description">
             {context.session
               ? '답안과 진도는 유지됩니다. 시험 타이머는 계속 진행됩니다.'
@@ -156,13 +155,7 @@ export default function StudySettings({
         </div>
       </div>
       <footer>
-        {detailed ? (
-          <span>v{context.version} · 자동 저장</span>
-        ) : (
-          <button type="button" className="settings-open-full" onClick={() => onAction('full')}>
-            전체 설정 열기 ↗
-          </button>
-        )}
+        <span>v{context.version} · 자동 저장</span>
         <button type="button" onClick={() => onAction('close')}>
           {context.session ? '풀이로 돌아가기' : '돌아가기'}
         </button>
@@ -170,7 +163,7 @@ export default function StudySettings({
     </>
   );
   const cls =
-    'settings-panel settings-hub' + (embedded ? ' settings-page' : '') + (detailed ? '' : ' settings-quick');
+    'settings-panel settings-hub' + (embedded ? ' settings-page' : '');
   if (embedded)
     return (
       <section
