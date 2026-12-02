@@ -94,7 +94,7 @@ function Example({
           교재 {example.pages[0]}쪽 · 문제{' '}
           {html && (
             <button type="button" onClick={() => setOriginalQuestion(!originalQuestion)}>
-              {originalQuestion ? '텍스트로 보기' : '이미지로 보기'}
+              {originalQuestion ? '텍스트 보기' : '이미지 보기'}
             </button>
           )}
         </figcaption>

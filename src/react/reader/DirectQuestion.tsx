@@ -260,14 +260,14 @@ export function DirectQuestion({
                 </div>
                 {printed?.partial && (
                   <details className="direct-solution-original">
-                    <summary>원본 보기</summary>
+                    <summary>이미지 보기</summary>
                     <SolutionImages {...scans} />
                   </details>
                 )}
               </>
             ) : (
               <details className="direct-solution-original">
-                <summary>원본 보기</summary>
+                <summary>이미지 보기</summary>
                 <SolutionImages {...scans} />
               </details>
             )}
@@ -291,7 +291,7 @@ export function DirectQuestion({
     >
       {printed && (
         <button type="button" onClick={() => setShowOriginal(!showOriginal)}>
-          {showOriginal ? '텍스트로 보기' : '이미지로 보기'}
+          {showOriginal ? '텍스트 보기' : '이미지 보기'}
         </button>
       )}
       {!visible && !source.split && (

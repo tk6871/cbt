@@ -93,7 +93,7 @@ export function renderQuestionCardView(
   const canSwitch = Boolean(
     (m.hasPartReading || printAvailable || sourceTranscription?.question) && (sourcePhoto || m.hasPartReading)
   );
-  const sourceLabel = showingText ? '이미지로 보기' : '텍스트로 보기';
+  const sourceLabel = showingText ? '이미지 보기' : '텍스트 보기';
   const SourceIcon = showingText ? ImageIcon : Text;
   const FocusIcon = m.readingSize === 1 ? Minimize2 : Maximize2;
   const switchSource = canSwitch && (
@@ -166,14 +166,6 @@ export function renderQuestionCardView(
             ) : (
               <span aria-hidden="true" className="question-head-spacer" />
             )}
-            {item.round.kind !== 'school-midterm' &&
-            displayNumber &&
-            displayNumber !== item.question.number ? (
-              <span className="source-chip">
-                {'원문 '}
-                {item.question.number}번
-              </span>
-            ) : null}
             {!subjectStart ? (
               <span className="source-chip subject-source-chip">{subjectLabel(questionSubject(item))}</span>
             ) : null}
@@ -198,7 +190,7 @@ export function renderQuestionCardView(
                 {item.question.sourceQualification}
               </span>
             ) : null}
-            {item.round.kind === 'school-midterm' && questionPage ? (
+            {item.round.kind === 'school-midterm' && questionPage && !pageLabel ? (
               <span className="source-chip school-source-chip">{questionPage}</span>
             ) : null}
             {item.question.midtermOccurrences?.length ? (

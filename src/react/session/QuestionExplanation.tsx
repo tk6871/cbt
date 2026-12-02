@@ -125,7 +125,7 @@ function QuestionExplanation({ m }: { m: QuestionCardViewModel }) {
       ) : null}
       {separatePhotos.length > 0 && (
         <details className="original-textbook-explanation">
-          <summary>원본 보기</summary>
+          <summary>이미지 보기</summary>
           <ExplanationFigures
             images={separatePhotos}
             originalOnly={true}

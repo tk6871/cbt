@@ -28,7 +28,7 @@ export function TranscribedFigure({
         교재 원문 해설{' '}
         {(entry || html) && (
           <button type="button" onClick={() => setOriginal(!original)}>
-            {text || (html && !original) ? '이미지로 보기' : '텍스트로 보기'}
+            {text || (html && !original) ? '이미지 보기' : '텍스트 보기'}
           </button>
         )}
       </figcaption>
