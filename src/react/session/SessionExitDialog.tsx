@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import type { StudyMode } from '../../cbt/types';
 
-export function SessionExitDialog({ mode, resolve }: { mode: StudyMode; resolve: (leave: boolean) => void }) {
+export function SessionExitDialog({ mode, resolve, resetCount }: { mode: StudyMode; resolve: (leave: boolean) => void; resetCount?: number }) {
   const node = useRef<HTMLDialogElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
@@ -36,18 +36,18 @@ export function SessionExitDialog({ mode, resolve }: { mode: StudyMode; resolve:
       <span className="session-exit-icon" aria-hidden="true">
         <ArrowLeft size={20} />
       </span>
-      <h2 id="session-exit-title">풀이를 나갈까요?</h2>
+      <h2 id="session-exit-title">{resetCount === undefined ? '풀이를 나갈까요?' : `현재 페이지의 답 ${resetCount}개를 지울까요?`}</h2>
       <p id="session-exit-body">
-        {mode === 'exam'
+        {resetCount !== undefined ? '다른 페이지의 답과 누적 학습 기록은 유지됩니다.' : mode === 'exam'
           ? '답과 남은 시간을 저장해요. 시험은 제출되지 않아요.'
           : '지금까지 푼 답과 보고 있던 위치를 저장해요.'}
       </p>
       <footer>
         <button ref={continueButton} type="button" onClick={() => resolve(false)}>
-          계속 풀기
+          {resetCount === undefined ? '계속 풀기' : '취소'}
         </button>
         <button type="button" className="primary" onClick={() => resolve(true)}>
-          저장하고 나가기
+          {resetCount === undefined ? '저장하고 나가기' : '초기화'}
         </button>
       </footer>
     </motion.dialog>,

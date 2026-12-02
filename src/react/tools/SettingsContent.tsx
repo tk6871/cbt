@@ -52,6 +52,12 @@ export function renderSettingsContent(m: ReturnType<typeof settingsModel>) {
   } = m;
   return (
     <>
+      {matches('trackpadPaging') && (
+        <label className="setting-group">
+          <span>트랙패드로 문항 넘기기</span>
+          <input type="checkbox" checked={m.values.trackpadPaging} onChange={(event) => m.change('trackpadPaging', event.target.checked)} />
+        </label>
+      )}
       {matches('glass') && (
         <section className="setting-group glass-setting" data-setting="glass">
           <span>리퀴드 글라스</span>

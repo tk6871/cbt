@@ -511,3 +511,27 @@
 .study-glass-tabs button {
   flex: none;
 }
+
+/* 메뉴와 닫기 버튼을 풀이 상단바보다 앞에 둔다. */
+body > .sidebar.shared-menu-open {
+  z-index: 320;
+}
+body > .shared-menu-backdrop {
+  z-index: 319;
+  background: transparent;
+  backdrop-filter: none;
+}
+.shared-menu-open .mobile-menu-close {
+  align-self: flex-end;
+  order: -1;
+}
+@media (max-width: 820px) {
+  .session-tools .page-reset-tool span {
+    display: none;
+  }
+  .session-topbar .session-tools > .page-reset-tool {
+    display: inline-flex;
+    min-width: 44px;
+    justify-content: center;
+  }
+}

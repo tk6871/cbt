@@ -2,7 +2,8 @@
 
 @import '../../assets/fonts/study-ui.css';
 /* Leave browser history gestures alone outside the two Mac swipe surfaces. */
-:root:has(.reader-main[data-mac-swipe='true'], .session-gesture-setting input:checked) {
+:root:has(.reader-main[data-mac-swipe='true']),
+:root[data-trackpad-paging='true']:has(.session-shell) {
   overscroll-behavior-x: contain;
 }
 @font-face {

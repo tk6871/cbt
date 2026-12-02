@@ -3,6 +3,7 @@
 import { glassMaterials, type GlassMaterial } from '../react/glassMaterial';
 
 export interface SettingsValues {
+  trackpadPaging: boolean;
   glass: GlassMaterial;
   mobileModel: boolean;
   theme: 'system' | 'light' | 'dark';
@@ -70,6 +71,7 @@ export const settingsCategories: Array<{
 export const settingsHelp: Record<keyof SettingsValues, string> = {
   glass: '학습과 관리자 화면에 함께 적용합니다.',
   mobileModel: '설정을 켜도 해설에서 직접 열 때까지 3D 모형을 내려받지 않습니다.',
+  trackpadPaging: 'Mac 트랙패드를 좌우로 밀어 풀이 페이지를 이동합니다.',
   highDefinitionReading: '이 기기에서 문제와 해설의 글씨, 줄 간격과 작은 안내의 대비를 높입니다.',
   automaticExplanation: '답을 맞히면 해설을 미리 보여줍니다.',
   theme:
@@ -102,6 +104,13 @@ export const settingsHelp: Record<keyof SettingsValues, string> = {
     '베타 학습 도구를 유지하면서 내 판단·메모 입력란만 숨길 수 있습니다. 킵·즐겨찾기·답안 선택과는 별개입니다.',
 };
 export const settingGroups: SettingGroup[] = [
+  {
+    key: 'trackpadPaging',
+    title: '트랙패드로 문항 넘기기',
+    category: 'solving',
+    description: 'Mac에서 가로로 밀어 문항 페이지를 이동합니다.',
+    options: [{ value: true, label: '켬' }, { value: false, label: '끔' }],
+  },
   {
     key: 'highDefinitionReading',
     title: '고해상도 가독성',

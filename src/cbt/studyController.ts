@@ -5658,11 +5658,7 @@ export function createStudyController(initialCatalogs: Catalog[]) {
   function resetLearning(): void {
     if (!session.value || session.value.mode !== 'learn') return;
     const answered = currentItems.value.filter((item) => session.value!.answers[item.id]);
-    if (
-      !answered.length ||
-      !confirm('이 페이지에서 선택한 답만 초기화할까요? 다른 페이지의 답과 누적 기록은 유지됩니다.')
-    )
-      return;
+    if (!answered.length) return;
     for (const item of answered) setLearningChoice(item, 0);
     saveActiveLearningSession();
     void persistStudyStoreNow();
@@ -7017,6 +7013,8 @@ ${savedExplanation}
     animateViewDetails(view.value);
   }
 
+  const trackpadPaging = ref(readStudyPreference('mac-question-swipe', false));
+  document.documentElement.dataset.trackpadPaging = String(trackpadPaging.value);
   const highDefinitionReading = ref(readStudyPreference('high-definition-reading', false));
   const automaticExplanation = ref(readStudyPreference('automatic-explanation', true));
   document.documentElement.dataset.highDefinitionReading = highDefinitionReading.value ? 'on' : 'off';
@@ -7026,6 +7024,7 @@ ${savedExplanation}
     mobileModel: allowMobileModel.value,
     theme: theme.value,
     fontScale: fontScale.value,
+    trackpadPaging: trackpadPaging.value,
     highDefinitionReading: highDefinitionReading.value,
     automaticExplanation: automaticExplanation.value,
     fontFamily: fontFamilyPreference.value,
@@ -7062,6 +7061,11 @@ ${savedExplanation}
       case 'theme':
         theme.value = change.value;
         applyTheme(change.value);
+        break;
+      case 'trackpadPaging':
+        trackpadPaging.value = change.value;
+        writeStudyPreference('mac-question-swipe', change.value);
+        document.documentElement.dataset.trackpadPaging = String(change.value);
         break;
       case 'highDefinitionReading':
         highDefinitionReading.value = change.value;
