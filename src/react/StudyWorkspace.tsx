@@ -15,18 +15,18 @@ export type FloatingEntry = {
 };
 
 type ExplanationPresentation = 'manual' | 'temporary';
-type OpenExplanation = FloatingEntry & { pinned: boolean; expanded: boolean; autoCloseAt?: number };
+export type OpenExplanation = FloatingEntry & { pinned: boolean; expanded: boolean; autoCloseAt?: number };
 const explanationPreviewDuration = 20_000;
 
 type Workspace = {
-  explanation: OpenExplanation | null;
+  explanations: OpenExplanation[];
   tools: FloatingEntry[];
   show: (entry: FloatingEntry, presentation?: ExplanationPresentation) => void;
   close: (id: string) => void;
   refreshExplanation: (entry: FloatingEntry) => void;
-  stopExplanationAutoClose: () => void;
-  pin: () => void;
-  expand: () => void;
+  stopExplanationAutoClose: (id: string) => void;
+  pin: (id: string) => void;
+  expand: (id: string) => void;
   clear: () => void;
   dismissUnpinned: () => void;
 };
@@ -38,27 +38,24 @@ export function useStudyWorkspace() {
 }
 
 export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; sessionKey: string }) {
-  const [explanation, setExplanation] = useState<OpenExplanation | null>(null);
+  const [explanations, setExplanations] = useState<OpenExplanation[]>([]);
   const [tools, setTools] = useState<FloatingEntry[]>([]);
 
   // 다른 풀이로 이동하면 이전 문항의 신고와 해설이 새 화면에 남지 않는다.
   useEffect(() => {
-    setExplanation(null);
+    setExplanations([]);
     setTools([]);
   }, [sessionKey]);
 
-  const autoCloseAt = explanation?.autoCloseAt;
-  const explanationId = explanation?.id;
+  // 고정한 해설은 남기고 가장 가까운 만료 시간에 임시 해설만 정리한다.
   useEffect(() => {
-    if (autoCloseAt === undefined) return;
-    // 해설 창만 닫는다. 문항 높이나 스크롤을 보정할 필요가 없다.
+    const deadline = Math.min(...explanations.map((entry) => entry.autoCloseAt ?? Infinity));
+    if (!Number.isFinite(deadline)) return;
     const timeout = window.setTimeout(() => {
-      setExplanation((current) => {
-        return current?.id === explanationId && current?.autoCloseAt === autoCloseAt ? null : current;
-      });
-    }, Math.max(0, autoCloseAt - Date.now()));
+      setExplanations((entries) => entries.filter((entry) => (entry.autoCloseAt ?? Infinity) > Date.now()));
+    }, Math.max(0, deadline - Date.now()));
     return () => window.clearTimeout(timeout);
-  }, [explanationId, autoCloseAt]);
+  }, [explanations]);
 
   const actions = useMemo(
     () => ({
@@ -67,52 +64,50 @@ export function StudyWorkspace({ children, sessionKey }: { children: ReactNode; 
           const manual = presentation === 'manual';
           const autoCloseAt =
             presentation === 'temporary' ? Date.now() + explanationPreviewDuration : undefined;
-          setExplanation((current) => {
-            if (current?.pinned && !manual) return current;
-            return {
-              ...entry,
-              pinned: current?.id === entry.id && current.pinned,
-              expanded: manual,
-              autoCloseAt,
-            };
+          setExplanations((entries) => {
+            const previous = entries.find((item) => item.id === entry.id);
+            return [
+              ...entries.filter((item) => item.id !== entry.id && item.pinned),
+              { ...entry, pinned: previous?.pinned ?? false, expanded: manual || Boolean(previous?.pinned),
+                autoCloseAt: previous?.pinned ? undefined : autoCloseAt },
+            ];
           });
           return;
         }
         setTools((current) => [...current.filter((tool) => tool.tool !== entry.tool), entry]);
       },
       refreshExplanation(entry: FloatingEntry) {
-        setExplanation((current) =>
-          current?.id === entry.id ? { ...current, content: entry.content, preview: entry.preview } : current
-        );
+        setExplanations((entries) => entries.some((item) => item.id === entry.id)
+          ? entries.map((item) => item.id === entry.id ? { ...item, content: entry.content, preview: entry.preview } : item)
+          : entries);
       },
-      stopExplanationAutoClose() {
-        setExplanation((current) => {
-          return current?.autoCloseAt === undefined ? current : { ...current, autoCloseAt: undefined };
-        });
+      stopExplanationAutoClose(id: string) {
+        setExplanations((entries) => entries.map((item) =>
+          item.id === id ? { ...item, autoCloseAt: undefined } : item));
       },
       close(id: string) {
-        setExplanation((current) => (current?.id === id ? null : current));
+        setExplanations((entries) => entries.filter((item) => item.id !== id));
         setTools((current) => current.filter((tool) => tool.id !== id));
       },
-      pin() {
-        setExplanation(
-          (current) => current && { ...current, pinned: !current.pinned, expanded: true, autoCloseAt: undefined }
-        );
+      pin(id: string) {
+        setExplanations((entries) => entries.map((item) =>
+          item.id === id ? { ...item, pinned: !item.pinned, expanded: true, autoCloseAt: undefined } : item));
       },
-      expand() {
-        setExplanation((current) => current && { ...current, expanded: !current.expanded, autoCloseAt: undefined });
+      expand(id: string) {
+        setExplanations((entries) => entries.map((item) =>
+          item.id === id ? { ...item, expanded: !item.expanded, autoCloseAt: undefined } : item));
       },
       dismissUnpinned() {
-        setExplanation((current) => (current?.pinned ? current : null));
+        setExplanations((entries) => entries.filter((item) => item.pinned));
       },
       clear() {
-        setExplanation(null);
+        setExplanations([]);
         setTools([]);
       },
     }),
     []
   );
 
-  const value = useMemo(() => ({ ...actions, explanation, tools }), [actions, explanation, tools]);
+  const value = useMemo(() => ({ ...actions, explanations, tools }), [actions, explanations, tools]);
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

@@ -89,7 +89,11 @@ export function StudyPanel({
         setDock('bottom');
         return;
       }
-      if (!anchor || positioned.current || (pinned && !document.getElementById(anchor))) {
+      if (positioned.current) {
+        move({ x: x.get(), y: y.get() });
+        return;
+      }
+      if (!anchor || pinned) {
         setDock('right');
         const point = initial(name, order);
         const panels = Array.from(
@@ -192,6 +196,7 @@ export function StudyPanel({
     const { width } = dimensions();
     if (rect.left < 32) move({ x: 8, y: y.get() });
     if (width - rect.right < 32) move({ x: width - rect.width - 8, y: y.get() });
+    if (anchor) return;
     try {
       localStorage.setItem(
         'cbt-panel/' + name,
@@ -286,6 +291,7 @@ export function StudyPanel({
       <div
         className="study-glass-body"
         hidden={folded}
+        onPointerEnter={onStopAutoClose}
         onFocusCapture={onStopAutoClose}
         onPointerDown={onStopAutoClose}
         onScrollCapture={onStopAutoClose}

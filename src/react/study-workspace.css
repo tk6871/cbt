@@ -491,3 +491,23 @@
 .study-glass-panel[data-placement='bottom'][data-expanded='true'] {
   max-height: min(68dvh, 680px);
 }
+
+.study-glass-panel {
+  font-family: var(--app-font-family);
+}
+.study-glass-panel > header button,
+.study-glass-tabs button,
+.study-glass-panel .study-glass-body > button {
+  font: var(--solve-control-font, inherit);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.study-glass-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.study-glass-tabs button {
+  flex: none;
+}

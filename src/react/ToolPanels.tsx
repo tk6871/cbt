@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import type { PanelProps } from './studyModels';
 import { usePagerClearance } from './session/usePagerClearance';
 import { StudyPanel } from './StudyPanel';
-import { useStudyWorkspace } from './StudyWorkspace';
+import { useStudyWorkspace, type OpenExplanation } from './StudyWorkspace';
 
 function Memo({ scope }: { scope: string }) {
   const key = 'cbt-workspace-notes/' + scope;
@@ -29,6 +29,7 @@ function Memo({ scope }: { scope: string }) {
 type Panel = {
   id: string;
   kind: string;
+  explanation?: OpenExplanation;
   title: string;
   chip?: string;
   anchor?: string;
@@ -50,7 +51,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 820px)').matches);
   const [selected, select] = useState('');
   const [folded, fold] = useState(false);
-  const explanation = workspace?.explanation;
+  const latestExplanation = workspace?.explanations.at(-1)?.id;
   const latestTool = workspace?.tools.at(-1)?.id;
 
   useEffect(() => {
@@ -61,11 +62,11 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   }, []);
 
   useEffect(() => {
-    if (explanation) {
-      select('explanation');
+    if (latestExplanation) {
+      select(latestExplanation);
       fold(false);
     }
-  }, [explanation?.id]);
+  }, [latestExplanation]);
 
   useEffect(() => {
     if (latestTool) {
@@ -96,15 +97,16 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   }, [Boolean(ai)]);
 
   const tools: Panel[] = [];
-  if (explanation && workspace) {
+  for (const explanation of workspace?.explanations ?? []) {
     tools.push({
-      id: 'explanation',
+      id: explanation.id,
+      explanation,
       kind: 'explanation',
       title: '해설',
       chip: `${explanation.number}번`,
       anchor: explanation.anchor,
       content: explanation.content,
-      close: () => workspace.close(explanation.id),
+      close: () => workspace?.close(explanation.id),
     });
   }
   if (calculator) {
@@ -145,10 +147,10 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
   }
 
   const active = tools.find((tool) => tool.id === selected) || tools.at(-1);
-  const activeExplanation = active?.kind === 'explanation' && explanation;
+  const activeExplanation = active?.explanation;
   const pagerSpace = usePagerClearance(mobile && Boolean(activeExplanation), workspace?.dismissUnpinned);
   const stopAutoClose =
-    explanation?.autoCloseAt === undefined ? undefined : workspace?.stopExplanationAutoClose;
+    activeExplanation?.autoCloseAt === undefined ? undefined : () => workspace?.stopExplanationAutoClose(activeExplanation.id);
   useEffect(() => {
     if (!active) return;
     function closeActive(event: KeyboardEvent) {
@@ -203,7 +205,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                       type="button"
                       aria-label={activeExplanation.pinned ? '해설 고정 해제' : '해설 고정'}
                       aria-pressed={activeExplanation.pinned}
-                      onClick={workspace?.pin}
+                      onClick={() => workspace?.pin(activeExplanation.id)}
                     >
                       <Pin size={14} />
                     </button>
@@ -239,7 +241,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                           aria-pressed={active.id === tool.id}
                           onClick={() => select(tool.id)}
                         >
-                          {tool.title}
+                          {tool.chip ? tool.chip + ' ' + tool.title : tool.title}
                         </button>
                       ))}
                     </div>
@@ -249,7 +251,7 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
                       {activeExplanation.preview && (
                         <div className="study-glass-preview">{activeExplanation.preview}</div>
                       )}
-                      <button type="button" onClick={workspace?.expand}>
+                      <button type="button" onClick={() => workspace?.expand(activeExplanation.id)}>
                         펼치기
                       </button>
                     </>
@@ -261,28 +263,28 @@ export function ToolPanels({ calculator, notes, scope, close, ai }: ToolPanelPro
             )
           : tools.map((tool, order) => (
               <StudyPanel
-                key={tool.kind === 'explanation' ? explanation?.id : tool.id}
+                key={tool.id}
                 name={tool.kind}
                 title={tool.title}
                 chip={tool.chip}
                 anchor={tool.anchor}
                 order={order}
                 close={tool.close}
-                pinned={tool.kind === 'explanation' ? explanation?.pinned : undefined}
+                pinned={tool.explanation?.pinned}
                 compact={
-                  tool.kind === 'explanation' && explanation && !explanation.expanded ? (
+                  tool.explanation && !tool.explanation.expanded ? (
                     <>
-                      {explanation.preview && (
-                        <div className="study-glass-preview">{explanation.preview}</div>
+                      {tool.explanation.preview && (
+                        <div className="study-glass-preview">{tool.explanation.preview}</div>
                       )}
-                      <button type="button" onClick={workspace?.expand}>
+                      <button type="button" onClick={() => workspace?.expand(tool.id)}>
                         펼치기
                       </button>
                     </>
                   ) : undefined
                 }
-                onPin={tool.kind === 'explanation' ? workspace?.pin : undefined}
-                onStopAutoClose={tool.kind === 'explanation' ? stopAutoClose : undefined}
+                onPin={tool.explanation ? () => workspace?.pin(tool.id) : undefined}
+                onStopAutoClose={tool.explanation?.autoCloseAt ? () => workspace?.stopExplanationAutoClose(tool.id) : undefined}
               >
                 {tool.content}
               </StudyPanel>
