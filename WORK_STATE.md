@@ -11,6 +11,8 @@
 - 플로팅 도구에 반투명 제목줄과 실제 동작하는 닫기·접기 제어점을 적용했다. 정식 Android 앱의 웹 업데이트 안내를 고치고 일반 웹 변경은 APK 자동 발행에서 제외했다.
 - 배포 후보 웹 v857(산업기사 6.8.6·보석관 4.0.7)에서 타입·소스 배치·빌드·PWA·검색 공개 정책 검사를 통과했다. Chromium에서 풀이·문항 검수·Android 설치 안내 등 41건을 통과했다.
 - Linux WebKit 26.5의 iPhone 화면에서 펼치기·축소·고정 탭·하단 이동·다른 문항에서 자동 숨김·20초 후 복귀·직접 닫기 시나리오 3건을 통과했다. 짧은 해설의 창 높이는 약 79px였고, 홈 표시기 여유가 없는 에뮬레이션에서 보이는 화면 끝과의 간격은 4px였다. 실제 iOS Safari·Android APK 기기 검사는 별도다.
+- [웹 v857 배포 완료](https://github.com/tk6871/cbt/actions/runs/46840845327) · [운영 커밋](https://github.com/tk6871/cbt/commit/ddf1a7308c48aae9aa9a4a76d2999fb1345ee9be). 운영 주소에서 WebKit 문항 복귀 1건과 Chromium 풀이·설치 안내 7건을 재검증했다.
+- 배포된 정식 APK 안의 `assets/capacitor.config.json`에서도 `server.url`이 운영 Pages를 가리키는 것을 확인했다.
 
 ### 12월 2일 · 중복·유사 문제 검수와 해설 배치
 
