@@ -163,7 +163,27 @@
       ],
     },
   };
+  const comparisonRelease = {
+    date: '2026.12.02',
+    title: '중복·유사 문제 검수와 해설 창 배치',
+    summary: '두 문항을 비교해 판정을 저장하고, 문제 폭에 맞춘 해설을 함께 읽을 수 있습니다.',
+    changes: [
+      '회차 목록, 기말고사 과목, 교재의 범위 풀이 설정에서 중복·유사 후보를 비교합니다.',
+      '두 문제를 묶은 이유와 보기·정답을 확인하고 중복, 유사, 다른 문제, 보류 중 하나로 기록합니다.',
+      'PC 해설은 문제 열 너비로 열립니다. 같은 자리에 열리는 해설은 위아래로 나누며, 창을 직접 옮기거나 크기를 조절할 수 있습니다.',
+    ],
+    source: {
+      base: 'c271aedddc47aaae01da55bb9d50d59c1556f1cc',
+      commit: '8f548efd2df7e1f664e65030b35d27db7e13f894',
+      files: [
+        { path: 'src/react/QuestionComparisonDialog.tsx', description: '판정 근거와 두 문항을 표시하고 검수 결과를 기기에 저장합니다.' },
+        { path: 'src/react/session/useExplanationLayout.ts', description: '카드 폭, 화면에 남은 높이와 수동 위치를 함께 측정해 해설을 배치합니다.' },
+      ],
+    },
+  };
   const entries = [
+    { ...comparisonRelease, version: '6.8.5', scope: 'industrial' },
+    { ...comparisonRelease, version: '4.0.6', scope: 'jewelry' },
     { ...panelRelease, version: '6.8.4', scope: 'industrial' },
     { ...panelRelease, version: '4.0.5', scope: 'jewelry' },
     { ...cbtPracticeRelease, version: '6.8.3', scope: 'industrial' },
@@ -9431,8 +9451,8 @@
     const source = gitArchive[`${entry.scope || 'industrial'}:${entry.version}:${entry.date}`];
     return source ? { ...entry, source } : entry;
   });
-  changelog.versions.industrial = '6.8.4';
-  changelog.versions.jewelry = '4.0.5';
-  changelog.currentVersion = '6.8.4';
+  changelog.versions.industrial = '6.8.5';
+  changelog.versions.jewelry = '4.0.6';
+  changelog.currentVersion = '6.8.5';
   window.CBT_CHANGELOG = changelog;
 })();
